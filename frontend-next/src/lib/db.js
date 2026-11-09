@@ -1,4 +1,6 @@
 import mysql from 'mysql2/promise';
+import path from 'path';
+import fs from 'fs';
 
 const globalForDb = globalThis;
 
@@ -14,6 +16,7 @@ const resolvedHost =
     ? '127.0.0.1'
     : process.env.DB_HOST;
 
+// MySQL connection pool
 export const pool =
   globalForDb.mysqlPoolV3 ||
   mysql.createPool({
@@ -26,29 +29,105 @@ export const pool =
     connectionLimit: 10,
     queueLimit: 0,
     decimalNumbers: true,
+    connectTimeout: 2000,
   });
 
 if (process.env.NODE_ENV !== 'production') {
   globalForDb.mysqlPoolV3 = pool;
 }
 
+// Fallback SQLite instance for environments without running MySQL (like Windows without Docker)
+let sqliteDb = null;
+let useSqliteFallback = false;
+
+function getSqliteDb() {
+  if (sqliteDb) return sqliteDb;
+
+  const sqliteModule = eval("require('node:sqlite')");
+  const { DatabaseSync } = sqliteModule;
+  const dbPath = path.resolve(process.cwd(), 'database.sqlite');
+  
+  if (!fs.existsSync(dbPath)) {
+    // If database.sqlite doesn't exist yet, run init-sqlite
+    try {
+      require(path.resolve(process.cwd(), 'scripts/init-sqlite.js'));
+    } catch (e) {
+      console.warn('Could not auto-run init-sqlite:', e.message);
+    }
+  }
+
+  sqliteDb = new DatabaseSync(dbPath);
+  
+  // Register MySQL custom functions in SQLite
+  try {
+    sqliteDb.function('now', () => new Date().toISOString().slice(0, 19).replace('T', ' '));
+    sqliteDb.function('concat', (...args) => args.join(''));
+  } catch {}
+
+  // Ensure new feature tables exist in SQLite fallback
+  try {
+    sqliteDb.exec(`
+      CREATE TABLE IF NOT EXISTS book_maintenance_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        book_copy_id INTEGER NOT NULL,
+        book_id INTEGER NOT NULL,
+        librarian_id INTEGER DEFAULT NULL,
+        action_type TEXT NOT NULL DEFAULT 'recover_cover',
+        cover_type TEXT DEFAULT 'plastic_glossy',
+        condition_before TEXT DEFAULT 'good',
+        condition_after TEXT DEFAULT 'new',
+        cost REAL NOT NULL DEFAULT 5000.00,
+        notes TEXT,
+        status TEXT NOT NULL DEFAULT 'in_progress',
+        started_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        completed_at TEXT DEFAULT NULL,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE TABLE IF NOT EXISTS book_find_requests (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reader_id INTEGER NOT NULL,
+        book_title TEXT NOT NULL,
+        author_or_publisher TEXT DEFAULT NULL,
+        purpose TEXT NOT NULL DEFAULT 'both',
+        description TEXT,
+        contact_phone TEXT DEFAULT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        matched_book_id INTEGER DEFAULT NULL,
+        librarian_id INTEGER DEFAULT NULL,
+        librarian_note TEXT,
+        notified_at TEXT DEFAULT NULL,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+  } catch {}
+
+  return sqliteDb;
+}
+
 let innoDbChecked = globalForDb.innoDbCheckedV3 || false;
 
-async function ensureInnoDB() {
+async function checkDatabaseBackend() {
+  if (useSqliteFallback) return;
+  try {
+    // Test MySQL connection with a quick ping
+    const conn = await pool.getConnection();
+    conn.release();
+  } catch (err) {
+    if (!useSqliteFallback) {
+      console.log('>> MySQL server khong kha dung (ECONNREFUSED). Tu dong su dung co so du lieu SQLite noi bo (database.sqlite)!');
+      useSqliteFallback = true;
+    }
+    return;
+  }
+
   if (innoDbChecked) return;
   innoDbChecked = true;
   globalForDb.innoDbCheckedV3 = true;
+
   try {
     const dbName = process.env.DB_NAME || process.env.DB_DATABASE || 'chuyende1';
-    const [myisamTables] = await pool.query(
-      `SELECT TABLE_NAME AS tableName FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND ENGINE = 'MyISAM'`,
-      [dbName]
-    );
-    for (const row of myisamTables) {
-      if (row.tableName) {
-        await pool.query(`ALTER TABLE ${pool.escapeId(row.tableName)} ENGINE=InnoDB`);
-      }
-    }
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS \`book_maintenance_logs\` (
@@ -113,12 +192,43 @@ async function ensureInnoDB() {
     }
   } catch {
     innoDbChecked = false;
-    globalForDb.innoDbChecked = false;
+    globalForDb.innoDbCheckedV3 = false;
   }
 }
 
 export async function query(sql, params = []) {
-  await ensureInnoDB();
+  await checkDatabaseBackend();
+
+  if (useSqliteFallback) {
+    const sdb = getSqliteDb();
+    const cleanSql = sql.trim();
+    const isSelect = /^SELECT\b/i.test(cleanSql) || /^PRAGMA\b/i.test(cleanSql);
+
+    // Format params: replace undefined with null, convert Date to string
+    const safeParams = params.map(p => {
+      if (p === undefined) return null;
+      if (p instanceof Date) return p.toISOString().slice(0, 19).replace('T', ' ');
+      return p;
+    });
+
+    if (isSelect) {
+      const stmt = sdb.prepare(cleanSql);
+      const rows = stmt.all(...safeParams);
+      return rows;
+    } else {
+      const stmt = sdb.prepare(cleanSql);
+      const info = stmt.run(...safeParams);
+      const res = [{
+        insertId: Number(info.lastInsertRowid || 0),
+        affectedRows: Number(info.changes || 0),
+      }];
+      res.insertId = Number(info.lastInsertRowid || 0);
+      res.affectedRows = Number(info.changes || 0);
+      return res;
+    }
+  }
+
+  // MySQL query
   const [rows] = await pool.query(sql, params);
   return rows;
 }
@@ -129,7 +239,25 @@ export async function queryOne(sql, params = []) {
 }
 
 export async function withTransaction(callback) {
-  await ensureInnoDB();
+  await checkDatabaseBackend();
+
+  if (useSqliteFallback) {
+    const sdb = getSqliteDb();
+    sdb.exec('BEGIN TRANSACTION;');
+    try {
+      const tx = {
+        query: async (sql, params = []) => query(sql, params),
+        queryOne: async (sql, params = []) => queryOne(sql, params),
+      };
+      const result = await callback(tx);
+      sdb.exec('COMMIT;');
+      return result;
+    } catch (err) {
+      sdb.exec('ROLLBACK;');
+      throw err;
+    }
+  }
+
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
