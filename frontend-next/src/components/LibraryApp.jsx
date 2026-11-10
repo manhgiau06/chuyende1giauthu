@@ -23,6 +23,7 @@ import NotificationLogModal from './NotificationLogModal';
 import SendNotificationModal from './SendNotificationModal';
 import DigitalLibraryCardModal from './DigitalLibraryCardModal';
 import BookFindRequestModal from './BookFindRequestModal';
+import BookBroadcastEmailModal from './BookBroadcastEmailModal';
 import AIChatWidget from './AIChatWidget';
 
 const LibrarianView = lazy(() => import('./LibrarianView'));
@@ -65,6 +66,7 @@ export default function App() {
   const [isNotificationLogOpen, setIsNotificationLogOpen] = useState(false);
   const [isSendNotificationOpen, setIsSendNotificationOpen] = useState(false);
   const [isFindBookOpen, setIsFindBookOpen] = useState(false);
+  const [isBroadcastEmailOpen, setIsBroadcastEmailOpen] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
   const [paymentInfo, setPaymentInfo] = useState(null);
 
@@ -354,6 +356,7 @@ export default function App() {
           onOpenAddCategory={() => setIsCategoryManageOpen(true)}
           onOpenAddBook={() => setIsAddBookOpen(true)}
           onOpenSendNotification={() => setIsSendNotificationOpen(true)}
+          onOpenBookBroadcastEmail={() => setIsBroadcastEmailOpen(true)}
           onOpenWishlist={() => setIsWishlistOpen(true)}
           onOpenNotifications={() => {
             setIsNotificationLogOpen(true);
@@ -890,6 +893,12 @@ export default function App() {
         initialKeyword={searchKeyword}
         onSelectBook={setSelectedBook}
         onSuccess={(message) => showToast(message)}
+      />
+
+      <BookBroadcastEmailModal
+        isOpen={isBroadcastEmailOpen}
+        onClose={() => setIsBroadcastEmailOpen(false)}
+        onBroadcastSuccess={(data) => showToast(data.message)}
       />
 
       <AIChatWidget onSelectBook={setSelectedBook} />

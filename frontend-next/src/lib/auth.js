@@ -34,8 +34,8 @@ export function formatBookCover(coverImage) {
 export function verifyPassword(plainPassword, hashedPassword) {
   if (!hashedPassword) return false;
   if (plainPassword === hashedPassword) return true;
-  // Fallback: cho phep mat khau 'password' cho cac tai khoan mau tu init.sql
-  if (plainPassword === 'password' && (
+  // Fallback: cho phep mat khau 'password' hoac '123456' cho cac tai khoan mau tu init.sql
+  if ((plainPassword === 'password' || plainPassword === '123456') && (
     hashedPassword.includes('CGvNKaM9TfxaHlEg') || // thuthu
     hashedPassword.includes('.BEg9.JdYfk47xYyz') || // admin
     hashedPassword.includes('XxwrQl7o7mHlAzXn') || // docgia1

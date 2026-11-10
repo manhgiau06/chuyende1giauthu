@@ -59,6 +59,13 @@ export default function NotificationLogModal({ isOpen, onClose }) {
           color: 'bg-emerald-100 text-emerald-800 border-emerald-300',
           iconColor: 'text-emerald-600 bg-emerald-50',
         };
+      case 'new_books_showcase':
+        return {
+          icon: Sparkles,
+          label: '📚 Giới Thiệu Sách Mới',
+          color: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+          iconColor: 'text-indigo-600 bg-indigo-50',
+        };
       case 'event':
         return {
           icon: Sparkles,
@@ -182,9 +189,16 @@ export default function NotificationLogModal({ isOpen, onClose }) {
                       <div className="font-bold text-[11px] text-slate-400 uppercase tracking-wider">
                         Chi tiết nội dung:
                       </div>
-                      <div className="whitespace-pre-wrap font-normal leading-relaxed text-slate-800">
-                        {mail.content}
-                      </div>
+                      {mail.content && mail.content.trim().startsWith('<') ? (
+                        <div
+                          className="font-normal leading-relaxed text-slate-800 bg-white p-2 rounded-xl overflow-x-auto max-h-[400px] overflow-y-auto"
+                          dangerouslySetInnerHTML={{ __html: mail.content }}
+                        />
+                      ) : (
+                        <div className="whitespace-pre-wrap font-normal leading-relaxed text-slate-800">
+                          {mail.content}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

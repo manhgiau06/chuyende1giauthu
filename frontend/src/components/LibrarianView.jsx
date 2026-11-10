@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Plus, BookOpen, CheckCircle, RotateCcw, Truck, Upload, AlertCircle, Trash2, 
   Printer, Search, QrCode, Camera, Clock, Bell, CreditCard, CheckCircle2, 
-  XCircle, Building2, Send, Filter, Sparkles, Layers, ArrowUpRight, Eye, Pencil, Barcode, Package, ShieldCheck
+  XCircle, Building2, Send, Filter, Sparkles, Layers, ArrowUpRight, Eye, Pencil, Barcode, Package, ShieldCheck, Mail
 } from 'lucide-react';
 import api from '../api';
 import PrintReceiptModal from './PrintReceiptModal';
@@ -14,6 +14,7 @@ import BookCopiesModal from './BookCopiesModal';
 import SendNotificationModal from './SendNotificationModal';
 import BookMaintenancePanel from './BookMaintenancePanel';
 import LibrarianFindRequestsPanel from './LibrarianFindRequestsPanel';
+import BookBroadcastEmailModal from './BookBroadcastEmailModal';
 
 export default function LibrarianView({ user }) {
   const [activeTab, setActiveTab] = useState('books'); // 'books', 'borrows', 'orders', 'reservations', 'payments', 'maintenance', 'find_requests'
@@ -53,6 +54,8 @@ export default function LibrarianView({ user }) {
   // Notification states
   const [isSendNotificationOpen, setIsSendNotificationOpen] = useState(false);
   const [targetReaderForNotification, setTargetReaderForNotification] = useState(null);
+  const [isBroadcastEmailOpen, setIsBroadcastEmailOpen] = useState(false);
+  const [selectedBookForBroadcast, setSelectedBookForBroadcast] = useState(null);
 
   const fetchBankConfig = async () => {
     try {
@@ -531,17 +534,32 @@ export default function LibrarianView({ user }) {
                 </p>
               </div>
 
-              {/* Action: Add Book */}
-              <button 
-                onClick={() => setIsAddBookOpen(true)} 
-                className="relative overflow-hidden group px-4 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer w-full sm:w-auto justify-center"
-              >
-                <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer-sweep pointer-events-none" />
-                <span className="relative z-10 flex items-center gap-1.5">
-                  <Plus className="w-4 h-4" />
-                  <span>+ Thêm Đầu Sách Mới</span>
-                </span>
-              </button>
+              {/* Actions: Broadcast Gmail & Add Book */}
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedBookForBroadcast(null);
+                    setIsBroadcastEmailOpen(true);
+                  }}
+                  className="px-3.5 py-2.5 bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/20 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer justify-center"
+                  title="Gửi email giới thiệu sách mới tới độc giả qua Gmail"
+                >
+                  <Mail className="w-4 h-4" />
+                  <span>Giới Thiệu Sách Qua Gmail</span>
+                </button>
+
+                <button 
+                  onClick={() => setIsAddBookOpen(true)} 
+                  className="relative overflow-hidden group px-4 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer justify-center"
+                >
+                  <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer-sweep pointer-events-none" />
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    <Plus className="w-4 h-4" />
+                    <span>+ Thêm Đầu Sách Mới</span>
+                  </span>
+                </button>
+              </div>
             </div>
 
             {/* Filters Row */}
@@ -777,6 +795,18 @@ export default function LibrarianView({ user }) {
                               title="Xem chi tiết & mã vạch barcode"
                             >
                               <Eye className="w-4 h-4" />
+                            </button>
+
+                            {/* Broadcast this book via Gmail */}
+                            <button
+                              onClick={() => {
+                                setSelectedBookForBroadcast(b.id);
+                                setIsBroadcastEmailOpen(true);
+                              }}
+                              className="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-white rounded-lg transition-all cursor-pointer shadow-none hover:shadow-xs"
+                              title="Gửi Gmail giới thiệu riêng cuốn sách này tới độc giả"
+                            >
+                              <Mail className="w-4 h-4" />
                             </button>
 
                             {/* Update / Edit */}
@@ -1407,6 +1437,19 @@ export default function LibrarianView({ user }) {
         }}
         defaultReader={targetReaderForNotification}
         onSuccess={(data) => {
+          setMsg(data.message);
+        }}
+      />
+
+      {/* Book Broadcast Email via Gmail Modal */}
+      <BookBroadcastEmailModal
+        isOpen={isBroadcastEmailOpen}
+        onClose={() => {
+          setIsBroadcastEmailOpen(false);
+          setSelectedBookForBroadcast(null);
+        }}
+        preselectedBookId={selectedBookForBroadcast}
+        onBroadcastSuccess={(data) => {
           setMsg(data.message);
         }}
       />

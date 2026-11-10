@@ -10,6 +10,7 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [msg, setMsg] = useState('');
+  const [broadcastAfterAdd, setBroadcastAfterAdd] = useState(false);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -90,7 +91,21 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
-      setMsg(res.data.message || 'Thêm đầu sách mới thành công!');
+      let extraMsg = '';
+      if (broadcastAfterAdd && res.data.book?.id) {
+        try {
+          await api.post('/admin/books/broadcast-email', {
+            book_ids: [res.data.book.id],
+            subject: `[Sách Mới] 📚 Tác phẩm "${res.data.book.title}" vừa cập bến Thư Viện Online!`,
+            greeting_message: `Ban Quản Trị Thư Viện trân trọng giới thiệu đến bạn đầu sách mới "${res.data.book.title}" của tác giả ${res.data.book.author || 'nổi tiếng'}.`,
+          });
+          extraMsg = ' và đã gửi email giới thiệu tới độc giả qua Gmail!';
+        } catch (e) {
+          console.warn('Lỗi gửi email sau khi thêm sách:', e);
+        }
+      }
+
+      setMsg((res.data.message || 'Thêm đầu sách mới thành công!') + extraMsg);
       
       if (onBookCreated) {
         onBookCreated(res.data.book);
@@ -402,6 +417,25 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
               onChange={e => setFormData({ ...formData, description: e.target.value })}
               className="input-control text-xs py-2"
             />
+          </div>
+
+          {/* Quick Broadcast via Gmail Checkbox */}
+          <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-2xl flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <input
+                type="checkbox"
+                id="broadcastAfterAdd"
+                checked={broadcastAfterAdd}
+                onChange={(e) => setBroadcastAfterAdd(e.target.checked)}
+                className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
+              />
+              <label htmlFor="broadcastAfterAdd" className="text-xs font-bold text-slate-800 cursor-pointer select-none">
+                Gửi email giới thiệu sách này đến độc giả qua Gmail ngay sau khi tạo
+              </label>
+            </div>
+            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-800 shrink-0">
+              Gmail Auto
+            </span>
           </div>
 
           {/* Submit Button */}

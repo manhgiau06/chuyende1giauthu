@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { 
   Shield, TrendingUp, BookOpen, AlertTriangle, Download, UserPlus, Settings, 
   CheckCircle, Zap, Users, Lock, Unlock, KeyRound, Trash2, Search, X, 
-  Sparkles, CheckCircle2, UserCheck, ShieldAlert, ShieldCheck
+  Sparkles, CheckCircle2, UserCheck, ShieldAlert, ShieldCheck, Mail
 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
+import BookBroadcastEmailModal from './BookBroadcastEmailModal';
 
 export default function AdminView({ user }) {
   const [activeAdminTab, setActiveAdminTab] = useState('users'); // 'users' or 'reports'
@@ -32,6 +33,7 @@ export default function AdminView({ user }) {
   // Reset password modal
   const [selectedUserForReset, setSelectedUserForReset] = useState(null);
   const [newPassword, setNewPassword] = useState('');
+  const [isBroadcastEmailOpen, setIsBroadcastEmailOpen] = useState(false);
 
   const fetchAdminData = async () => {
     setLoading(true);
@@ -196,28 +198,40 @@ export default function AdminView({ user }) {
           </p>
         </div>
 
-        {/* Tab Switcher */}
-        <div className="flex gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+        {/* Action Buttons & Tab Switcher */}
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
-            onClick={() => setActiveAdminTab('users')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-              activeAdminTab === 'users'
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'text-slate-600 hover:text-blue-700 hover:bg-slate-200/60'
-            }`}
+            type="button"
+            onClick={() => setIsBroadcastEmailOpen(true)}
+            className="px-3.5 py-2 bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 hover:opacity-95 text-white rounded-2xl text-xs font-bold transition-all shadow-md shadow-rose-500/20 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 cursor-pointer"
+            title="Gửi email giới thiệu sách mới tới độc giả qua Gmail"
           >
-            <Users className="w-4 h-4" /> Quản Lý & Phân Quyền ({users.length})
+            <Mail className="w-4 h-4" />
+            <span>Giới Thiệu Sách Qua Gmail</span>
           </button>
-          <button
-            onClick={() => setActiveAdminTab('reports')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-              activeAdminTab === 'reports'
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'text-slate-600 hover:text-blue-700 hover:bg-slate-200/60'
-            }`}
-          >
-            <TrendingUp className="w-4 h-4" /> Thống Kê & Cấu Hình
-          </button>
+
+          <div className="flex gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+            <button
+              onClick={() => setActiveAdminTab('users')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeAdminTab === 'users'
+                  ? 'bg-blue-600 text-white shadow-md'
+                  : 'text-slate-600 hover:text-blue-700 hover:bg-slate-200/60'
+              }`}
+            >
+              <Users className="w-4 h-4" /> Quản Lý & Phân Quyền ({users.length})
+            </button>
+            <button
+              onClick={() => setActiveAdminTab('reports')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeAdminTab === 'reports'
+                  ? 'bg-blue-600 text-white shadow-md'
+                  : 'text-slate-600 hover:text-blue-700 hover:bg-slate-200/60'
+              }`}
+            >
+              <TrendingUp className="w-4 h-4" /> Thống Kê & Cấu Hình
+            </button>
+          </div>
         </div>
       </div>
 
@@ -862,6 +876,15 @@ export default function AdminView({ user }) {
           </div>
         </div>
       )}
+
+      {/* Book Broadcast Email Modal for Admin */}
+      <BookBroadcastEmailModal
+        isOpen={isBroadcastEmailOpen}
+        onClose={() => setIsBroadcastEmailOpen(false)}
+        onBroadcastSuccess={(data) => {
+          setMsg(data.message);
+        }}
+      />
     </div>
   );
 }

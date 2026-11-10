@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   BookOpen, ShoppingBag, BookmarkCheck, User, LogOut, Shield, Truck, 
   FolderPlus, Bell, Heart, QrCode, BookPlus, Send, ChevronDown, 
-  PlusCircle, Search, Sparkles, Filter, ChevronRight, X
+  PlusCircle, Search, Sparkles, Filter, ChevronRight, X, Mail
 } from 'lucide-react';
 import { getImageUrl } from '../api';
 
@@ -36,6 +36,7 @@ export default function Navbar({
   onOpenAddCategory,
   onOpenAddBook,
   onOpenSendNotification,
+  onOpenBookBroadcastEmail,
   onOpenWishlist,
   onOpenNotifications,
   onOpenDigitalCard,
@@ -420,6 +421,23 @@ export default function Navbar({
                       <div>
                         <div className="font-bold">Gửi thông báo</div>
                         <div className="text-[10px] text-slate-400">Thông báo tới độc giả</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsQuickActionsOpen(false);
+                        if (onOpenBookBroadcastEmail) onOpenBookBroadcastEmail();
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-2.5 transition-colors cursor-pointer"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                        <Mail className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="font-bold">Giới thiệu sách qua Gmail</div>
+                        <div className="text-[10px] text-slate-400">Gửi newsletter tới độc giả</div>
                       </div>
                     </button>
                   </div>
