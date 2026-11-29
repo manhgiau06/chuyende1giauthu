@@ -7,6 +7,12 @@
 (app_routes) {
     encode zstd gzip
 
+    # Chặn các bot scan file nhạy cảm và file hệ thống (.env, .git, Dockerfile, v.v.)
+    @blocked {
+        path /.env* /.git* /Dockerfile* /package*.json /.vscode*
+    }
+    respond @blocked 404
+
     handle /api/* {
         reverse_proxy backend:8000
     }
