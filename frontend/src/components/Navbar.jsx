@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   BookOpen, ShoppingBag, BookmarkCheck, User, LogOut, Shield, Truck, 
-  FolderPlus, Bell, Heart, QrCode, BookPlus, Send, ChevronDown, 
-  PlusCircle, Search, Sparkles, Filter, ChevronRight, X, Mail
+  Bell, Heart, ChevronDown, Search, Sparkles, Filter, ChevronRight, X, Mail,
+  Calendar, Flame, Layers, QrCode, SearchCheck, Settings, FolderPlus, Send, BookPlus, Gem, Trophy
 } from 'lucide-react';
 import { getImageUrl } from '../api';
+import AvatarFrame from './AvatarFrame';
+import { getCultivationRealm } from '../utils/gamification';
 
 function removeVietnameseTones(str) {
   if (!str) return '';
@@ -40,6 +42,11 @@ export default function Navbar({
   onOpenNotifications,
   onOpenDigitalCard,
   onOpenFindBook,
+  onOpenAvatarFrames,
+  onOpenReleaseSchedule,
+  onOpenDailyCheckin,
+  onOpenShop,
+  onOpenLeaderboard,
   searchKeyword = '',
   setSearchKeyword,
   allBooks = [],
@@ -47,13 +54,17 @@ export default function Navbar({
   categories = [],
   onSelectCategory
 }) {
-  const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
+  const [isServicesMenuOpen, setIsServicesMenuOpen] = useState(false);
+  const [isRoleMenuOpen, setIsRoleMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSearchSuggestOpen, setIsSearchSuggestOpen] = useState(false);
   const [localSearchInput, setLocalSearchInput] = useState(searchKeyword);
 
-  const quickActionsRef = useRef(null);
   const megaMenuRef = useRef(null);
+  const servicesMenuRef = useRef(null);
+  const roleMenuRef = useRef(null);
+  const userMenuRef = useRef(null);
   const searchBarRef = useRef(null);
 
   useEffect(() => {
@@ -63,11 +74,17 @@ export default function Navbar({
   // Click outside listener
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (quickActionsRef.current && !quickActionsRef.current.contains(event.target)) {
-        setIsQuickActionsOpen(false);
-      }
       if (megaMenuRef.current && !megaMenuRef.current.contains(event.target)) {
         setIsMegaMenuOpen(false);
+      }
+      if (servicesMenuRef.current && !servicesMenuRef.current.contains(event.target)) {
+        setIsServicesMenuOpen(false);
+      }
+      if (roleMenuRef.current && !roleMenuRef.current.contains(event.target)) {
+        setIsRoleMenuOpen(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setIsUserMenuOpen(false);
       }
       if (searchBarRef.current && !searchBarRef.current.contains(event.target)) {
         setIsSearchSuggestOpen(false);
@@ -77,7 +94,7 @@ export default function Navbar({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // 2. Fuzzy Multi-Field Search Suggestions
+  // Search suggestions
   const searchSuggestions = React.useMemo(() => {
     const raw = (localSearchInput || '').trim();
     if (!raw || raw.length < 1 || !Array.isArray(allBooks)) return [];
@@ -98,7 +115,7 @@ export default function Navbar({
         pubNorm.includes(normQuery) ||
         catNorm.includes(normQuery)
       );
-    }).slice(0, 6); // Max 6 quick suggestions
+    }).slice(0, 6);
   }, [localSearchInput, allBooks]);
 
   const handleSearchSubmit = (e) => {
@@ -108,143 +125,171 @@ export default function Navbar({
     if (setActiveTab) setActiveTab('catalog');
   };
 
+  const realm = getCultivationRealm(user?.level || 1);
+
   return (
-    <nav className="glass-nav py-3 px-4 md:px-6 mb-6 border-b border-[#E7DFD5] bg-[#FAF8F5]/95 backdrop-blur-md sticky top-0 z-40 shadow-xs">
-      <div className="max-w-[1536px] w-full mx-auto flex items-center justify-between gap-3 lg:gap-5">
+    <nav className="py-2.5 px-3 sm:px-6 mb-6 border-b border-slate-800/90 bg-[#0B0F17]/95 backdrop-blur-md sticky top-0 z-40 shadow-xl select-none">
+      <div className="max-w-[1600px] w-full mx-auto flex items-center justify-between gap-2.5 lg:gap-4">
         
-        {/* Brand & Editorial Logo */}
-        <div 
-          className="flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none shrink-0 group" 
-          onClick={() => {
-            if (setActiveTab) setActiveTab('catalog');
-            if (setSearchKeyword) setSearchKeyword('');
-          }}
-          title="Về trang chủ Kho sách"
-        >
-          <div className="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-amber-600 via-blue-600 to-teal-600 p-0.5 shadow-md group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-[#FAF8F5] rounded-[14px] flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-blue-700" />
-            </div>
-          </div>
-
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1.5">
-              <span className="font-serif-book font-extrabold text-base sm:text-lg md:text-xl tracking-tight text-slate-900 leading-none">
-                TRI THỨC SỐ
-              </span>
-              <span className="px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider bg-amber-600 text-white rounded-md shadow-xs leading-none">
-                BOOKSTORE
-              </span>
-            </div>
-            <span className="text-[10px] text-slate-500 font-medium mt-1 leading-none hidden sm:block">
-              Mượn & Mua Sách Chuẩn Biên Tập
-            </span>
-          </div>
-        </div>
-
-        {/* 2. Mega Menu Trigger (Danh Mục Sách Đa Tầng) */}
-        <div className="relative hidden lg:block" ref={megaMenuRef}>
-          <button
-            type="button"
-            onClick={() => setIsMegaMenuOpen(!isMegaMenuOpen)}
-            className={`h-10 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 border cursor-pointer ${
-              isMegaMenuOpen
-                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                : 'bg-white text-slate-700 hover:text-blue-700 hover:bg-stone-50 border-[#E7DFD5]'
-            }`}
+        {/* ========================================================================= */}
+        {/* 1. LEFT ZONE: Brand Logo & Navigation Links */}
+        {/* ========================================================================= */}
+        <div className="flex items-center gap-2 lg:gap-3 shrink-0">
+          {/* Logo */}
+          <div
+            onClick={() => {
+              if (setActiveTab) setActiveTab('catalog');
+              if (setSearchKeyword) setSearchKeyword('');
+              if (onSelectCategory) onSelectCategory(null);
+            }}
+            className="flex items-center gap-2.5 cursor-pointer group"
           >
-            <Filter className="w-3.5 h-3.5" />
-            <span>Danh Mục Đa Tầng</span>
-            <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isMegaMenuOpen ? 'rotate-180' : ''}`} />
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform shrink-0">
+              <BookOpen className="w-5 h-5 text-white" />
+            </div>
+            <div className="hidden sm:block">
+              <div className="flex items-center gap-1.5 leading-none">
+                <span className="font-serif-book font-black tracking-tight text-white text-base sm:text-lg">
+                  TRI THỨC SỐ
+                </span>
+                <span className="px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-[9px] font-black uppercase tracking-wider">
+                  MANGA
+                </span>
+              </div>
+              <span className="text-[10px] text-slate-400 font-medium block mt-0.5">
+                Kho Truyện Tranh 4.0
+              </span>
+            </div>
+          </div>
+
+          {/* Mega Menu Trigger (Danh Mục Truyện) */}
+          <div className="relative" ref={megaMenuRef}>
+            <button
+              type="button"
+              onClick={() => setIsMegaMenuOpen(!isMegaMenuOpen)}
+              className={`h-9 px-3 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border cursor-pointer ${
+                isMegaMenuOpen
+                  ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
+                  : 'bg-[#161F30] text-slate-200 hover:text-white hover:bg-slate-800 border-slate-700/80'
+              }`}
+            >
+              <Filter className="w-3.5 h-3.5 text-blue-400" />
+              <span className="hidden md:inline">Danh Mục</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isMegaMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {/* Mega Menu Dropdown */}
+            {isMegaMenuOpen && (
+              <div className="absolute left-0 mt-2 w-[540px] max-w-[90vw] bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-700/90 p-5 z-50 animate-in fade-in slide-in-from-top-2 text-slate-100">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs">
+                  {/* Column 1: Manga Shonen */}
+                  <div className="space-y-3">
+                    <div className="font-bold text-slate-100 pb-1 border-b border-slate-700 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-blue-500" />
+                      Manga Shonen & Hành Động
+                    </div>
+                    <div className="space-y-1 text-slate-300">
+                      {['7 Viên Ngọc Rồng (Dragon Ball)', 'One Piece - Đảo Hải Tặc', 'Naruto Huyền Thoại Làng Lá', 'Bleach Sứ Mạng Thần Chết', 'Thanh Gươm Diệt Quỷ'].map((sub, idx) => (
+                        <div
+                          key={idx}
+                          onClick={() => {
+                            const keyword = sub.includes('(') ? sub.split('(')[1].replace(')', '') : sub.split(' ')[0];
+                            if (setSearchKeyword) setSearchKeyword(keyword);
+                            setIsMegaMenuOpen(false);
+                          }}
+                          className="p-1.5 rounded-lg hover:bg-blue-950/60 hover:text-blue-300 cursor-pointer flex items-center justify-between group transition-colors"
+                        >
+                          <span>{sub}</span>
+                          <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-blue-400" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Column 2: Thể Thao & Kỳ Ảo */}
+                  <div className="space-y-3">
+                    <div className="font-bold text-slate-100 pb-1 border-b border-slate-700 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      Thể Thao, Siêu Nhiên & Kỳ Ảo
+                    </div>
+                    <div className="space-y-1 text-slate-300">
+                      {['Slam Dunk & Haikyu!! Thể Thao', 'Tokyo Ghoul & Chainsaw Man', 'Harry Potter Phù Thủy', 'Thám Tử Conan & Death Note', 'Jujutsu Kaisen Chú Thuật'].map((sub, idx) => (
+                        <div
+                          key={idx}
+                          onClick={() => {
+                            const keyword = sub.includes('&') ? sub.split('&')[0].trim() : sub.split(' ')[0];
+                            if (setSearchKeyword) setSearchKeyword(keyword);
+                            setIsMegaMenuOpen(false);
+                          }}
+                          className="p-1.5 rounded-lg hover:bg-emerald-950/60 hover:text-emerald-300 cursor-pointer flex items-center justify-between group transition-colors"
+                        >
+                          <span>{sub}</span>
+                          <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-emerald-400" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer categories */}
+                <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Hệ thống:</span>
+                  {categories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      onClick={() => {
+                        if (onSelectCategory) onSelectCategory(cat.id);
+                        setIsMegaMenuOpen(false);
+                      }}
+                      className="px-2.5 py-1 rounded-md bg-[#1E293B] hover:bg-blue-900/60 text-[11px] font-semibold text-slate-300 hover:text-blue-300 transition-colors border border-slate-700 cursor-pointer"
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Lịch Truyện Button */}
+          <button
+            onClick={onOpenReleaseSchedule}
+            className="h-9 px-3 rounded-xl text-xs font-bold bg-[#161F30] hover:bg-blue-950/80 text-blue-300 hover:text-blue-200 border border-slate-700/80 hover:border-blue-500/60 flex items-center gap-1.5 cursor-pointer transition-all shrink-0"
+            title="Lịch phát hành manga theo tuần"
+          >
+            <Calendar className="w-3.5 h-3.5 text-blue-400" />
+            <span className="hidden md:inline">Lịch Truyện</span>
           </button>
 
-          {/* Mega Menu Dropdown */}
-          {isMegaMenuOpen && (
-            <div className="absolute left-0 mt-2 w-[540px] bg-white rounded-2xl shadow-2xl border border-[#E7DFD5] p-5 z-50 animate-in fade-in slide-in-from-top-2">
-              <div className="grid grid-cols-2 gap-5 text-xs">
-                
-                {/* Column 1: Sách Tiếng Việt & Văn Học */}
-                <div className="space-y-3">
-                  <div className="font-serif-book font-bold text-slate-900 pb-1 border-b border-stone-200 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-blue-600" />
-                    Sách Tiếng Việt & Văn Học
-                  </div>
-                  <div className="space-y-1.5 text-slate-600">
-                    {['Tiểu Thuyết & Truyện Ngắn', 'Văn Học Cổ Điển & Hiện Đại', 'Thơ Ca & Kịch Bản', 'Triết Học & Lịch Sử Việt Nam'].map((sub, idx) => (
-                      <div
-                        key={idx}
-                        onClick={() => {
-                          if (setSearchKeyword) setSearchKeyword(sub);
-                          setIsMegaMenuOpen(false);
-                        }}
-                        className="p-1.5 rounded-lg hover:bg-blue-50 hover:text-blue-700 cursor-pointer flex items-center justify-between group"
-                      >
-                        <span>{sub}</span>
-                        <ChevronRight className="w-3 h-3 text-stone-300 group-hover:text-blue-500" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Column 2: Kinh Doanh & Kỹ Năng & Công Nghệ */}
-                <div className="space-y-3">
-                  <div className="font-serif-book font-bold text-slate-900 pb-1 border-b border-stone-200 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600" />
-                    Kinh Doanh & Công Nghệ
-                  </div>
-                  <div className="space-y-1.5 text-slate-600">
-                    {['Kinh Doanh & Khởi Nghiệp', 'Kỹ Năng Sống & Tư Duy', 'Công Nghệ Thông Tin & AI', 'Sách Ngoại Văn (English Books)'].map((sub, idx) => (
-                      <div
-                        key={idx}
-                        onClick={() => {
-                          if (setSearchKeyword) setSearchKeyword(sub);
-                          setIsMegaMenuOpen(false);
-                        }}
-                        className="p-1.5 rounded-lg hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer flex items-center justify-between group"
-                      >
-                        <span>{sub}</span>
-                        <ChevronRight className="w-3 h-3 text-stone-300 group-hover:text-emerald-500" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Mega Menu Footer with categories from DB */}
-              <div className="mt-4 pt-3 border-t border-stone-100 flex flex-wrap items-center gap-1.5">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Hệ thống:</span>
-                {categories.slice(0, 5).map((cat) => (
-                  <button
-                    key={cat.id}
-                    onClick={() => {
-                      if (onSelectCategory) onSelectCategory(cat.id);
-                      setIsMegaMenuOpen(false);
-                    }}
-                    className="px-2 py-0.5 rounded-md bg-stone-100 hover:bg-blue-50 text-[11px] font-semibold text-slate-600 hover:text-blue-700 transition-colors"
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {/* Bảng Phong Thần Button (Compact Icon + BXH) */}
+          {onOpenLeaderboard && (
+            <button
+              onClick={onOpenLeaderboard}
+              className="h-9 px-2.5 rounded-xl text-xs font-bold bg-[#161F30] hover:bg-amber-950/60 text-amber-300 hover:text-amber-200 border border-slate-700/80 hover:border-amber-500/50 flex items-center gap-1.5 cursor-pointer transition-all shrink-0"
+              title="Bảng Phong Thần: Xếp hạng Cao Thủ Tu Vi & Top Manga"
+            >
+              <Trophy className="w-3.5 h-3.5 text-amber-400" />
+              <span className="hidden xl:inline">BXH</span>
+            </button>
           )}
         </div>
 
-        {/* 2. Central Smart Search Bar with Auto-suggest */}
-        <div className="flex-1 max-w-xl relative" ref={searchBarRef}>
+        {/* ========================================================================= */}
+        {/* 2. CENTER ZONE: Spacious Smart Search Bar with Auto-suggest */}
+        {/* ========================================================================= */}
+        <div className="flex-1 min-w-[280px] max-w-2xl relative mx-2 lg:mx-3" ref={searchBarRef}>
           <form onSubmit={handleSearchSubmit} className="relative w-full">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
-              placeholder="Tìm theo tên sách, tác giả, ISBN, NXB (gợi ý tự động)..."
+              placeholder="Tìm kiếm truyện, manga, tác giả, tập..."
               value={localSearchInput}
               onFocus={() => setIsSearchSuggestOpen(true)}
               onChange={(e) => {
                 setLocalSearchInput(e.target.value);
                 setIsSearchSuggestOpen(true);
               }}
-              className="w-full pl-10 pr-9 py-2 rounded-xl text-xs sm:text-sm bg-white border border-[#E7DFD5] shadow-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition-all"
+              className="w-full pl-9 sm:pl-10 pr-9 py-2 rounded-xl text-xs sm:text-sm bg-[#161F30] border border-slate-700/80 shadow-inner text-slate-100 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
             />
             {localSearchInput && (
               <button 
@@ -253,20 +298,20 @@ export default function Navbar({
                   setLocalSearchInput('');
                   if (setSearchKeyword) setSearchKeyword('');
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1 rounded-full hover:bg-stone-100"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs p-1 rounded-full hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </form>
 
-          {/* Auto-suggest / Autocomplete Dropdown Popup */}
+          {/* Auto-suggest Popup */}
           {isSearchSuggestOpen && searchSuggestions.length > 0 && (
-            <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-[#E7DFD5] p-2 z-50 animate-in fade-in slide-in-from-top-1">
-              <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between border-b border-stone-100 mb-1">
-                <span>Gợi ý sách phù hợp ({searchSuggestions.length})</span>
-                <span className="text-[9px] text-blue-600 font-semibold cursor-pointer" onClick={handleSearchSubmit}>
-                  Xem tất cả kết quả ↵
+            <div className="absolute left-0 right-0 mt-2 bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-700 p-2 z-50 animate-in fade-in slide-in-from-top-1 text-slate-100">
+              <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between border-b border-slate-800 mb-1">
+                <span>Gợi ý truyện phù hợp ({searchSuggestions.length})</span>
+                <span className="text-[9px] text-blue-400 font-semibold cursor-pointer hover:underline" onClick={handleSearchSubmit}>
+                  Xem tất cả ↵
                 </span>
               </div>
 
@@ -278,32 +323,29 @@ export default function Navbar({
                       if (onSelectBook) onSelectBook(book);
                       setIsSearchSuggestOpen(false);
                     }}
-                    className="p-2 rounded-xl hover:bg-stone-50 flex items-center gap-3 cursor-pointer transition-colors group"
+                    className="p-2 rounded-xl hover:bg-slate-800/80 flex items-center gap-3 cursor-pointer transition-colors group"
                   >
-                    <div className="w-10 h-14 bg-stone-100 rounded-md overflow-hidden shrink-0 border border-stone-200">
+                    <div className="w-9 h-12 bg-[#0B0F17] rounded-md overflow-hidden shrink-0 border border-slate-700">
                       <img 
                         src={book.cover_image} 
                         alt={book.title} 
-                        className="w-full h-full object-contain"
-                        onError={(e) => {
-                          e.target.src = 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=600&q=80';
-                        }}
+                        className="w-full h-full object-cover"
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-serif-book font-bold text-xs text-slate-900 group-hover:text-blue-700 truncate">
+                      <h4 className="font-bold text-xs text-slate-100 group-hover:text-blue-400 truncate">
                         {book.title}
                       </h4>
-                      <p className="text-[11px] text-slate-500 truncate">
-                        Tác giả: {book.author} • {book.category?.name || 'Tổng hợp'}
+                      <p className="text-[11px] text-slate-400 truncate">
+                        {book.author} • {book.category?.name || 'Manga'}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="font-extrabold text-xs text-rose-600">
+                      <div className="font-black text-xs text-rose-400">
                         {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(book.sale_price)}
                       </div>
-                      <span className="text-[10px] text-emerald-600 font-semibold">
-                        {book.available_copies_count > 0 ? 'Mượn sẵn sàng' : 'Có hàng mua'}
+                      <span className="text-[10px] text-emerald-400 font-semibold">
+                        {book.available_copies_count > 0 ? 'Có sẵn mượn' : 'Có bản mua'}
                       </span>
                     </div>
                   </div>
@@ -313,253 +355,423 @@ export default function Navbar({
           )}
         </div>
 
-        {/* Right Navigation & User Actions */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* ========================================================================= */}
+        {/* 3. RIGHT ZONE: Services Dropdown, Quick Actions & User Profile */}
+        {/* ========================================================================= */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
 
-          {/* Role-based Navigation Tabs & Quick Tools (for Librarian & Admin) */}
-          {user && (user.role === 'librarian' || user.role === 'admin') && (
-            <div className="hidden lg:flex items-center gap-1 bg-white p-1 rounded-xl border border-[#E7DFD5] shadow-2xs">
-              <button
-                onClick={() => setActiveTab('catalog')}
-                className={`h-7 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer ${
-                  activeTab === 'catalog'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-stone-50'
-                }`}
-              >
-                Kho Sách
-              </button>
-
-              <button
-                onClick={() => setActiveTab('librarian')}
-                className={`h-7 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer ${
-                  activeTab === 'librarian'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-stone-50'
-                }`}
-              >
-                <Shield className="w-3.5 h-3.5" /> Thủ Thư
-              </button>
-
-              {user.role === 'admin' && (
-                <button
-                  onClick={() => setActiveTab('admin')}
-                  className={`h-7 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer ${
-                    activeTab === 'admin'
-                      ? 'bg-purple-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-stone-50'
-                  }`}
-                >
-                  <Shield className="w-3.5 h-3.5" /> Quản Trị
-                </button>
-              )}
-
-              {/* Quick Tools Dropdown */}
-              <div className="relative" ref={quickActionsRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsQuickActionsOpen(!isQuickActionsOpen)}
-                  className={`h-7 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1 cursor-pointer ${
-                    isQuickActionsOpen
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80'
-                  }`}
-                >
-                  <PlusCircle className="w-3.5 h-3.5" />
-                  <span>Công Cụ</span>
-                  <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isQuickActionsOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                {isQuickActionsOpen && (
-                  <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-[#E7DFD5] p-1.5 z-50 animate-in fade-in slide-in-from-top-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsQuickActionsOpen(false);
-                        onOpenAddBook();
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2.5 transition-colors cursor-pointer"
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-                        <BookPlus className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="font-bold">Thêm sách mới</div>
-                        <div className="text-[10px] text-slate-400">Nhập kho đầu sách</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsQuickActionsOpen(false);
-                        onOpenAddCategory();
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2.5 transition-colors cursor-pointer"
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                        <FolderPlus className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="font-bold">Thêm thể loại</div>
-                        <div className="text-[10px] text-slate-400">Tạo danh mục sách</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsQuickActionsOpen(false);
-                        onOpenSendNotification();
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5 transition-colors cursor-pointer"
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
-                        <Send className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="font-bold">Gửi thông báo</div>
-                        <div className="text-[10px] text-slate-400">Thông báo tới độc giả</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsQuickActionsOpen(false);
-                        if (onOpenBookBroadcastEmail) onOpenBookBroadcastEmail();
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-2.5 transition-colors cursor-pointer"
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                        <Mail className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="font-bold">Giới thiệu sách qua Gmail</div>
-                        <div className="text-[10px] text-slate-400">Gửi newsletter tới độc giả</div>
-                      </div>
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-          
-          {/* Track Order */}
+          {/* Shop Linh Thạch (Badge nhỏ gọn, sang trọng) */}
           <button
-            onClick={onOpenTrackDelivery}
-            className="hidden md:flex h-9 px-3 rounded-xl text-xs font-bold whitespace-nowrap text-slate-700 hover:text-blue-700 hover:bg-white border border-[#E7DFD5] transition-all items-center gap-1.5 shadow-2xs cursor-pointer"
+            onClick={() => {
+              if (!user && onOpenAuth) {
+                onOpenAuth();
+              } else if (onOpenShop) {
+                onOpenShop();
+              }
+            }}
+            className="h-8.5 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500/20 via-yellow-500/20 to-cyan-500/15 hover:from-amber-500/30 hover:to-yellow-500/30 text-amber-300 border border-amber-500/40 hover:border-amber-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
+            title="Tiệm Linh Thạch: Đổi Avatar & Khung viền"
           >
-            <Truck className="w-3.5 h-3.5 text-amber-600" /> 
-            <span className="hidden xl:inline">Tra Cứu Vận Đơn</span>
+            <Gem className="w-3.5 h-3.5 text-cyan-400 shrink-0 animate-pulse" />
+            {user ? (
+              <span className="font-mono text-xs font-black text-amber-300">
+                {(user.spirit_stones || 0).toLocaleString('vi-VN')}💎
+              </span>
+            ) : (
+              <span className="text-[11px] font-bold">Tiệm 💎</span>
+            )}
           </button>
 
-          {/* Reader Action Pills (Only for Readers) */}
-          {user && user.role === 'reader' && (
-            <div className="hidden xl:flex items-center gap-1.5">
-              {/* Ask Librarian to Find Book */}
-              {onOpenFindBook && (
-                <button
-                  onClick={onOpenFindBook}
-                  className="h-9 px-3 bg-amber-50 hover:bg-amber-100/80 border border-amber-200/80 rounded-xl transition-all flex items-center gap-1.5 text-xs font-bold text-amber-800 whitespace-nowrap shadow-xs cursor-pointer"
-                  title="Nhờ Thủ thư tìm sách giúp và báo khi có sách"
-                >
-                  <Search className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Nhờ Tìm Sách</span>
-                </button>
-              )}
-
-              {/* Digital Card */}
-              <button
-                onClick={onOpenDigitalCard}
-                className="h-9 px-3 bg-indigo-50 hover:bg-indigo-100/80 border border-indigo-200/80 rounded-xl transition-all flex items-center gap-1.5 text-xs font-bold text-indigo-700 whitespace-nowrap shadow-xs cursor-pointer"
-                title="Thẻ thư viện số 4.0 (Mã QR & Barcode)"
-              >
-                <QrCode className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Thẻ Thư Viện</span>
-              </button>
-
-              {/* My Borrows */}
-              <button
-                onClick={onOpenMyBorrows}
-                className="h-9 px-3 bg-sky-50 hover:bg-sky-100/80 border border-sky-200/80 rounded-xl transition-all flex items-center gap-1.5 text-xs font-bold text-sky-800 whitespace-nowrap shadow-xs cursor-pointer"
-                title="Tủ sách đang mượn & Đặt trước"
-              >
-                <BookmarkCheck className="w-3.5 h-3.5 text-sky-600" />
-                <span>Tủ Sách Cá Nhân</span>
-              </button>
-            </div>
-          )}
-
-          {/* Notification Button */}
+          {/* Báo Danh Button (User Logged In - Gọn gàng) */}
           {user && (
             <button
-              onClick={onOpenNotifications}
-              className="relative w-9 h-9 flex items-center justify-center bg-white hover:bg-stone-50 border border-[#E7DFD5] rounded-xl transition-all text-slate-600 hover:text-blue-600 cursor-pointer shadow-2xs"
-              title="Hộp thư thông báo"
+              onClick={onOpenDailyCheckin}
+              className="h-8.5 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-orange-500/20 to-amber-500/20 hover:from-orange-500/30 text-orange-300 border border-orange-500/40 hover:border-orange-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
+              title="Điểm danh tu vi hàng ngày nhận Linh Thạch"
             >
-              <Bell className="w-4 h-4" />
-              {notificationCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
-                  {notificationCount > 9 ? '9+' : notificationCount}
-                </span>
-              )}
+              <Flame className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+              <span className="text-[11px] font-bold">Báo Danh</span>
             </button>
           )}
 
+          {/* Services / Utilities Dropdown (Gộp các tính năng phụ: Vận đơn, Nhờ tìm, Thẻ TV, Tủ sách) */}
+          <div className="relative" ref={servicesMenuRef}>
+            <button
+              onClick={() => setIsServicesMenuOpen(!isServicesMenuOpen)}
+              className={`h-9 px-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border cursor-pointer ${
+                isServicesMenuOpen
+                  ? 'bg-slate-800 text-white border-blue-500 shadow-sm'
+                  : 'bg-[#161F30] text-slate-300 hover:text-white hover:bg-slate-800 border-slate-700/80'
+              }`}
+              title="Dịch vụ & Tiện ích thư viện"
+            >
+              <Layers className="w-3.5 h-3.5 text-indigo-400" />
+              <span className="hidden xl:inline">Dịch Vụ</span>
+              <ChevronDown className={`w-3 h-3 transition-transform ${isServicesMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {isServicesMenuOpen && (
+              <div className="absolute right-0 mt-2 w-56 bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-700 p-2 z-50 animate-in fade-in slide-in-from-top-2 text-slate-100 text-xs">
+                <div className="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-800 mb-1">
+                  Tiện Ích Độc Giả
+                </div>
+
+                <button
+                  onClick={() => {
+                    setIsServicesMenuOpen(false);
+                    onOpenFindBook();
+                  }}
+                  className="w-full px-3 py-2 rounded-xl hover:bg-slate-800/80 flex items-center gap-2.5 text-left text-slate-200 hover:text-amber-300 transition-colors cursor-pointer"
+                >
+                  <SearchCheck className="w-4 h-4 text-amber-400 shrink-0" />
+                  <div>
+                    <div className="font-bold">Nhờ Thủ Thư Tìm Truyện</div>
+                    <div className="text-[10px] text-slate-400">Gửi yêu cầu khi chưa có truyện</div>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setIsServicesMenuOpen(false);
+                    onOpenTrackDelivery();
+                  }}
+                  className="w-full px-3 py-2 rounded-xl hover:bg-slate-800/80 flex items-center gap-2.5 text-left text-slate-200 hover:text-blue-300 transition-colors cursor-pointer"
+                >
+                  <Truck className="w-4 h-4 text-blue-400 shrink-0" />
+                  <div>
+                    <div className="font-bold">Tra Cứu Vận Đơn</div>
+                    <div className="text-[10px] text-slate-400">Hành trình giao truyện ViettelPost</div>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setIsServicesMenuOpen(false);
+                    onOpenDigitalCard();
+                  }}
+                  className="w-full px-3 py-2 rounded-xl hover:bg-slate-800/80 flex items-center gap-2.5 text-left text-slate-200 hover:text-purple-300 transition-colors cursor-pointer"
+                >
+                  <QrCode className="w-4 h-4 text-purple-400 shrink-0" />
+                  <div>
+                    <div className="font-bold">Thẻ Thư Viện Số</div>
+                    <div className="text-[10px] text-slate-400">Mã QR mượn đọc tại quầy</div>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setIsServicesMenuOpen(false);
+                    onOpenMyBorrows();
+                  }}
+                  className="w-full px-3 py-2 rounded-xl hover:bg-slate-800/80 flex items-center gap-2.5 text-left text-slate-200 hover:text-cyan-300 transition-colors cursor-pointer"
+                >
+                  <BookmarkCheck className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <div>
+                    <div className="font-bold">Tủ Sách & Phiếu Mượn</div>
+                    <div className="text-[10px] text-slate-400">Theo dõi truyện đang mượn & gia hạn</div>
+                  </div>
+                </button>
+
+                {/* Staff tools trigger for smaller screens */}
+                {user && (user.role === 'librarian' || user.role === 'admin') && (
+                  <>
+                    <div className="px-3 pt-2 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-t border-slate-800 mt-1">
+                      Công Cụ Nghiệp Vụ
+                    </div>
+                    <button
+                      onClick={() => {
+                        setIsServicesMenuOpen(false);
+                        onOpenAddBook();
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center gap-2 text-slate-300 hover:text-white text-[11px]"
+                    >
+                      <BookPlus className="w-3.5 h-3.5 text-blue-400" /> Thêm Truyện Mới
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsServicesMenuOpen(false);
+                        onOpenAddCategory();
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center gap-2 text-slate-300 hover:text-white text-[11px]"
+                    >
+                      <FolderPlus className="w-3.5 h-3.5 text-emerald-400" /> Thêm Thể Loại
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsServicesMenuOpen(false);
+                        onOpenBookBroadcastEmail();
+                      }}
+                      className="w-full px-3 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center gap-2 text-slate-300 hover:text-white text-[11px]"
+                    >
+                      <Mail className="w-3.5 h-3.5 text-rose-400" /> Gửi Email Giới Thiệu
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Notifications Button */}
+          <button
+            onClick={onOpenNotifications}
+            className="relative w-9 h-9 flex items-center justify-center bg-[#161F30] hover:bg-slate-800 border border-slate-700/80 rounded-xl transition-all text-slate-300 hover:text-amber-400 cursor-pointer shadow-xs"
+            title="Thông báo hệ thống"
+          >
+            <Bell className="w-4 h-4" />
+            {notificationCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-md animate-pulse">
+                {notificationCount}
+              </span>
+            )}
+          </button>
+
           {/* Wishlist Button */}
-          {user && user.role === 'reader' && (
+          {user && (
             <button
               onClick={onOpenWishlist}
-              className="w-9 h-9 flex items-center justify-center bg-white hover:bg-rose-50 border border-[#E7DFD5] rounded-xl transition-all text-slate-600 hover:text-rose-600 shadow-2xs"
-              title="Sách yêu thích"
+              className="w-9 h-9 flex items-center justify-center bg-[#161F30] hover:bg-slate-800 border border-slate-700/80 rounded-xl transition-all text-slate-300 hover:text-rose-400 cursor-pointer shadow-xs"
+              title="Danh sách truyện yêu thích"
             >
               <Heart className="w-4 h-4" />
             </button>
           )}
 
-          {/* 5. Mini Cart Drawer Trigger Button */}
+          {/* Mini Cart Button */}
           <button
             onClick={onOpenCart}
-            className="relative w-9 h-9 flex items-center justify-center bg-white hover:bg-emerald-50 border border-[#E7DFD5] rounded-xl transition-all text-slate-700 hover:text-emerald-700 shadow-2xs cursor-pointer"
-            title="Mở Giỏ Hàng"
+            className="relative w-9 h-9 flex items-center justify-center bg-[#161F30] hover:bg-slate-800 border border-slate-700/80 rounded-xl transition-all text-slate-300 hover:text-emerald-400 shadow-xs cursor-pointer"
+            title="Giỏ hàng mua truyện"
           >
             <ShoppingBag className="w-4 h-4" />
             {cartCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-[#0D9488] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
+              <span className="absolute -top-1 -right-1 bg-emerald-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-md">
                 {cartCount}
               </span>
             )}
           </button>
 
-          {/* User Profile / Login */}
+          {/* ========================================================================= */}
+          {/* USER PROFILE & AVATAR WITH FRAME (Dropdown) */}
+          {/* ========================================================================= */}
           {user ? (
-            <div className="flex items-center gap-2 pl-1 border-l border-stone-200">
-              <div 
-                onClick={onOpenProfile}
-                className="flex items-center gap-2 cursor-pointer hover:opacity-85 py-0.5 px-1 rounded-xl"
-                title="Hồ sơ cá nhân"
-              >
-                <div className="w-8 h-8 rounded-full overflow-hidden border border-blue-500/40 bg-blue-100 flex items-center justify-center text-blue-800 font-bold text-xs shrink-0">
-                  {user.avatar_url ? (
-                    <img src={getImageUrl(user.avatar_url)} alt={user.name} className="w-full h-full object-cover" />
-                  ) : (
-                    <span>{user.name?.charAt(0)?.toUpperCase() || 'U'}</span>
-                  )}
-                </div>
-              </div>
-
+            <div className="relative pl-1 border-l border-slate-800" ref={userMenuRef}>
+              {/* Avatar Button Trigger: Tinh gọn, chỉ hiện avatar tròn với khung viền sắc nét, không bị tràn tên dài */}
               <button
-                onClick={onLogout}
-                className="w-8 h-8 flex items-center justify-center bg-stone-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-xl transition-colors cursor-pointer"
-                title="Đăng xuất"
+                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                className="flex items-center gap-1 p-1 rounded-2xl hover:bg-slate-800/80 transition-all cursor-pointer group"
+                title={`${user.name} - Cấp ${user.level || 1} (Bấm để mở menu cá nhân)`}
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <div className="relative p-1 shrink-0">
+                  <AvatarFrame
+                    src={getImageUrl(user.avatar_url)}
+                    frameUrl={getImageUrl(user.avatar_frame_url)}
+                    alt={user.name}
+                    size="sm"
+                  />
+                </div>
+                <ChevronDown className={`w-3.5 h-3.5 text-slate-400 group-hover:text-amber-400 transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
               </button>
+
+              {/* User Dropdown Menu */}
+              {isUserMenuOpen && (
+                <div className="absolute right-0 mt-2 w-64 bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-700/90 p-2.5 z-50 animate-in fade-in slide-in-from-top-2 text-slate-100 text-xs">
+                  {/* User Profile Header Card */}
+                  <div className="p-3 bg-[#0F172A] rounded-xl border border-slate-700/80 mb-2 flex items-center gap-3">
+                    <AvatarFrame
+                      src={getImageUrl(user.avatar_url)}
+                      frameUrl={getImageUrl(user.avatar_frame_url)}
+                      alt={user.name}
+                      size="md"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-white text-xs truncate">{user.name}</div>
+                      {user.active_title_name && (
+                        <div className="mt-0.5">
+                          <span className={`text-[9px] font-bold px-2 py-0.2 rounded-full border inline-flex items-center gap-1 ${user.active_title_color || 'bg-amber-950 text-amber-300 border-amber-500/40'}`}>
+                            <span>{user.active_title_icon || '👑'}</span>
+                            <span className="truncate max-w-[115px]">{user.active_title_name}</span>
+                          </span>
+                        </div>
+                      )}
+                      <div className="text-[10px] text-slate-400 font-mono truncate">{user.email}</div>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full border ${realm.badgeClass}`}>
+                          {realm.title}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-amber-400 font-bold mt-0.5">
+                        💎 {user.spirit_stones || 0} Linh Thạch
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Menu Items */}
+                  <div className="space-y-0.5">
+                    {/* Tiệm Linh Thạch */}
+                    <button
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        if (onOpenShop) onOpenShop();
+                      }}
+                      className="w-full px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500/10 to-cyan-500/10 hover:from-amber-500/20 hover:to-cyan-500/20 border border-amber-500/30 flex items-center gap-2.5 text-left text-amber-200 transition-colors cursor-pointer group mb-1"
+                    >
+                      <Gem className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
+                      <div>
+                        <div className="font-bold flex items-center gap-1.5 text-xs text-amber-300">
+                          Tiệm Linh Thạch
+                          <span className="text-[9px] bg-amber-400/20 text-amber-300 px-1 rounded font-normal">HOT</span>
+                        </div>
+                        <div className="text-[10px] text-slate-400">Khung, Avatar, Danh Hiệu & Voucher</div>
+                      </div>
+                    </button>
+
+                    {/* Bảng Phong Thần */}
+                    {onOpenLeaderboard && (
+                      <button
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          onOpenLeaderboard();
+                        }}
+                        className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-amber-300 transition-colors cursor-pointer"
+                      >
+                        <Trophy className="w-4 h-4 text-amber-400" />
+                        <div>
+                          <div className="font-bold">Bảng Phong Thần (BXH)</div>
+                          <div className="text-[10px] text-slate-400">Top Cao Thủ Tu Vi & Truyện Hot</div>
+                        </div>
+                      </button>
+                    )}
+
+                    {/* Tủ Đồ Bảo Vật Đã Sở Hữu */}
+                    <button
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        onOpenAvatarFrames();
+                      }}
+                      className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-amber-300 transition-colors cursor-pointer group"
+                    >
+                      <Sparkles className="w-4 h-4 text-amber-400 group-hover:rotate-12 transition-transform" />
+                      <div>
+                        <div className="font-bold">Tủ Đồ Đã Sở Hữu</div>
+                        <div className="text-[10px] text-slate-400">Thay nhanh Khung & Avatar đã mua</div>
+                      </div>
+                    </button>
+
+                    {/* Điểm danh hàng ngày */}
+                    <button
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        onOpenDailyCheckin();
+                      }}
+                      className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-orange-300 transition-colors cursor-pointer"
+                    >
+                      <Flame className="w-4 h-4 text-orange-400" />
+                      <div>
+                        <div className="font-bold">Điểm Danh & Tu Vi</div>
+                        <div className="text-[10px] text-slate-400">Chuỗi {user.streak_days || 1} ngày liên tiếp</div>
+                      </div>
+                    </button>
+
+                    {/* Xem Hồ Sơ Cá Nhân */}
+                    <button
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        onOpenProfile();
+                      }}
+                      className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-blue-300 transition-colors cursor-pointer"
+                    >
+                      <User className="w-4 h-4 text-blue-400" />
+                      <div>
+                        <div className="font-bold">Hồ Sơ Cá Nhân</div>
+                        <div className="text-[10px] text-slate-400">Xem thông tin & đổi ảnh đại diện</div>
+                      </div>
+                    </button>
+
+                    {/* Tủ Sách Cá Nhân */}
+                    <button
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        onOpenMyBorrows();
+                      }}
+                      className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-cyan-300 transition-colors cursor-pointer"
+                    >
+                      <BookmarkCheck className="w-4 h-4 text-cyan-400" />
+                      <div>
+                        <div className="font-bold">Tủ Truyện Cá Nhân</div>
+                        <div className="text-[10px] text-slate-400">Lịch sử mượn trả & gia hạn</div>
+                      </div>
+                    </button>
+
+                    {/* Thẻ Thư Viện */}
+                    <button
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        onOpenDigitalCard();
+                      }}
+                      className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-purple-300 transition-colors cursor-pointer"
+                    >
+                      <QrCode className="w-4 h-4 text-purple-400" />
+                      <div>
+                        <div className="font-bold">Thẻ Thư Viện Điện Tử</div>
+                        <div className="text-[10px] text-slate-400">Mã QR mượn tại quầy</div>
+                      </div>
+                    </button>
+                  </div>
+
+                  {/* Role switch in dropdown */}
+                  {user && (user.role === 'librarian' || user.role === 'admin') && (
+                    <div className="border-t border-slate-800 mt-2 pt-2">
+                      <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase">
+                        Chuyển Giao Diện
+                      </div>
+                      <div className="grid grid-cols-2 gap-1 px-1">
+                        <button
+                          onClick={() => {
+                            setIsUserMenuOpen(false);
+                            setActiveTab('librarian');
+                          }}
+                          className="px-2 py-1.5 rounded-lg bg-indigo-950/60 hover:bg-indigo-900 border border-indigo-700/50 text-indigo-300 font-bold text-[11px] text-center"
+                        >
+                          Thủ Thư
+                        </button>
+                        {user.role === 'admin' && (
+                          <button
+                            onClick={() => {
+                              setIsUserMenuOpen(false);
+                              setActiveTab('admin');
+                            }}
+                            className="px-2 py-1.5 rounded-lg bg-purple-950/60 hover:bg-purple-900 border border-purple-700/50 text-purple-300 font-bold text-[11px] text-center"
+                          >
+                            Quản Trị
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Logout Button */}
+                  <div className="border-t border-slate-800 mt-2 pt-1.5">
+                    <button
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        onLogout();
+                      }}
+                      className="w-full px-3 py-2 rounded-xl hover:bg-rose-950/80 text-slate-400 hover:text-rose-300 flex items-center gap-2 transition-colors cursor-pointer font-bold"
+                    >
+                      <LogOut className="w-4 h-4 text-rose-400" />
+                      <span>Đăng Xuất Khỏi Hệ Thống</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
-            <button onClick={onOpenAuth} className="btn-primary h-9 px-3.5 text-xs font-bold">
-              <User className="w-3.5 h-3.5 inline mr-1" /> Đăng Nhập
+            <button
+              onClick={onOpenAuth}
+              className="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-500/20 flex items-center gap-1.5 transition-all cursor-pointer"
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>Đăng Nhập</span>
             </button>
           )}
 

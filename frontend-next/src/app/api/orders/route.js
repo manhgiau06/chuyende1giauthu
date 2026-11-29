@@ -114,19 +114,49 @@ export async function POST(request) {
         subtotalAmount += Number(book.sale_price || 0) * qty;
       }
 
-      const shippingFee = subtotalAmount >= 300000 ? 0 : defaultShipFee;
-      const totalAmount = subtotalAmount + shippingFee;
+      const shippingFee = subtotalAmount >= 200000 ? 0 : defaultShipFee;
+      const voucherCodeInput = data.voucher_code ? String(data.voucher_code).trim() : null;
+      let discountAmount = 0;
+      let usedVoucherRow = null;
+
+      if (voucherCodeInput) {
+        usedVoucherRow = await tx.queryOne(
+          `SELECT * FROM user_vouchers WHERE user_id = ? AND code = ? AND is_used = 0 AND voucher_type IN ('discount_fixed', 'discount_percent') LIMIT 1`,
+          [user.id, voucherCodeInput]
+        );
+        if (!usedVoucherRow) {
+          throw new HttpError('Mã Voucher không hợp lệ hoặc đã được sử dụng.', 422);
+        }
+        if (subtotalAmount < Number(usedVoucherRow.min_order_amount || 0)) {
+          throw new HttpError(
+            `Đơn hàng chưa đạt mức tối thiểu ${Number(usedVoucherRow.min_order_amount).toLocaleString('vi-VN')}đ để dùng Voucher này.`,
+            422
+          );
+        }
+        if (usedVoucherRow.voucher_type === 'discount_fixed') {
+          discountAmount = Number(usedVoucherRow.discount_value || 0);
+        } else {
+          const pct = Number(usedVoucherRow.discount_value || 0);
+          const rawDisc = Math.round((subtotalAmount * pct) / 100);
+          const cap = Number(usedVoucherRow.max_discount || 0);
+          discountAmount = cap > 0 ? Math.min(cap, rawDisc) : rawDisc;
+        }
+      }
+
+      const totalAmount = Math.max(0, subtotalAmount + shippingFee - discountAmount);
       const now = new Date();
       const orderNumber = `ORD-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
       const orderRes = await tx.query(
-        `INSERT INTO orders (reader_id, order_number, total_amount, shipping_fee, payment_status, order_status, shipping_address, recipient_name, recipient_phone, notes, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 'pending', 'pending', ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO orders (reader_id, order_number, total_amount, shipping_fee, voucher_code, discount_amount, payment_status, order_status, shipping_address, recipient_name, recipient_phone, notes, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'pending', 'pending', ?, ?, ?, ?, ?, ?)`,
         [
           user.id,
           orderNumber,
           totalAmount,
           shippingFee,
+          voucherCodeInput,
+          discountAmount,
           shippingAddress,
           recipientName,
           recipientPhone,
@@ -135,6 +165,10 @@ export async function POST(request) {
           now,
         ]
       );
+
+      if (usedVoucherRow) {
+        await tx.query('UPDATE user_vouchers SET is_used = 1, used_at = ? WHERE id = ?', [now, usedVoucherRow.id]);
+      }
 
       const newOrderId = orderRes.insertId;
 

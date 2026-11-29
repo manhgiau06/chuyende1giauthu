@@ -16,6 +16,11 @@ export function formatUser(user) {
       ? `${BACKEND_URL}${formatted.avatar_url.startsWith('/') ? '' : '/'}${formatted.avatar_url}`
       : (formatted.avatar_url.startsWith('/') ? formatted.avatar_url : `/${formatted.avatar_url}`);
   }
+  if (formatted.avatar_frame_url && !formatted.avatar_frame_url.startsWith('http')) {
+    formatted.avatar_frame_url = BACKEND_URL
+      ? `${BACKEND_URL}${formatted.avatar_frame_url.startsWith('/') ? '' : '/'}${formatted.avatar_frame_url}`
+      : (formatted.avatar_frame_url.startsWith('/') ? formatted.avatar_frame_url : `/${formatted.avatar_frame_url}`);
+  }
   return formatted;
 }
 

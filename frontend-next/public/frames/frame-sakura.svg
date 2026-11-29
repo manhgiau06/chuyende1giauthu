@@ -1,0 +1,34 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sakuraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F472B6" />
+      <stop offset="50%" stop-color="#FDA4AF" />
+      <stop offset="100%" stop-color="#FB7185" />
+    </linearGradient>
+    <filter id="sakuraGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <!-- Vine branches forming circle -->
+  <circle cx="250" cy="250" r="215" stroke="url(#sakuraGrad)" stroke-width="8" filter="url(#sakuraGlow)" />
+  <circle cx="250" cy="250" r="198" stroke="#FFE4E6" stroke-width="3" opacity="0.8" />
+  <!-- Sakura Petals & Flowers Clusters -->
+  <g fill="url(#sakuraGrad)" filter="url(#sakuraGlow)">
+    <!-- Top-left Cluster -->
+    <circle cx="100" cy="90" r="18" fill="#F43F5E" />
+    <circle cx="120" cy="80" r="14" fill="#FDA4AF" />
+    <circle cx="85" cy="110" r="14" fill="#FDA4AF" />
+    <circle cx="100" cy="90" r="6" fill="#FFF1F2" />
+    <!-- Bottom-right Cluster -->
+    <circle cx="400" cy="410" r="18" fill="#F43F5E" />
+    <circle cx="380" cy="420" r="14" fill="#FDA4AF" />
+    <circle cx="415" cy="390" r="14" fill="#FDA4AF" />
+    <circle cx="400" cy="410" r="6" fill="#FFF1F2" />
+    <!-- Floating Petals -->
+    <ellipse cx="250" cy="30" rx="10" ry="16" transform="rotate(30 250 30)" fill="#FDA4AF" />
+    <ellipse cx="460" cy="210" rx="9" ry="15" transform="rotate(-20 460 210)" fill="#FDA4AF" />
+    <ellipse cx="40" cy="290" rx="9" ry="15" transform="rotate(45 40 290)" fill="#FDA4AF" />
+    <ellipse cx="280" cy="470" rx="10" ry="16" transform="rotate(-40 280 470)" fill="#FDA4AF" />
+  </g>
+</svg>

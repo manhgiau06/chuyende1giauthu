@@ -21,8 +21,8 @@ export async function parseRequestData(request) {
   }
 }
 
-const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
-const ALLOWED_FOLDERS = new Set(['covers', 'avatars']);
+const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg']);
+const ALLOWED_FOLDERS = new Set(['covers', 'avatars', 'frames']);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
 
 export async function saveUploadedFile(file, folder = 'covers') {
@@ -31,9 +31,9 @@ export async function saveUploadedFile(file, folder = 'covers') {
 
   const rawExt = (path.extname(file.name || '.jpg') || '.jpg').toLowerCase();
   if (!ALLOWED_IMAGE_EXTS.has(rawExt)) {
-    throw new Error('Định dạng ảnh không hợp lệ (chỉ chấp nhận JPG, PNG, WEBP, GIF).');
+    throw new Error('Định dạng ảnh không hợp lệ (chỉ chấp nhận JPG, PNG, WEBP, GIF, SVG).');
   }
-  if (file.type && !file.type.startsWith('image/')) {
+  if (file.type && !file.type.startsWith('image/') && !file.type.includes('svg')) {
     throw new Error('Tệp tải lên phải là hình ảnh hợp lệ.');
   }
 
@@ -49,6 +49,16 @@ export async function saveUploadedFile(file, folder = 'covers') {
   await fs.mkdir(targetDir, { recursive: true });
   const targetPath = path.join(targetDir, filename);
   await fs.writeFile(targetPath, buffer);
+
+  // Sync to frontend/public if exists
+  try {
+    const viteTargetDir = path.join(process.cwd(), '..', 'frontend', 'public', 'storage', safeFolder);
+    await fs.mkdir(viteTargetDir, { recursive: true });
+    await fs.writeFile(path.join(viteTargetDir, filename), buffer);
+  } catch (e) {
+    // ignore
+  }
+
   return `/storage/${safeFolder}/${filename}`;
 }
 
@@ -94,6 +104,13 @@ export async function hydrateBooks(books) {
       copies: bookCopies,
       available_copies_count: availableCopiesCount,
       available_stock_count: availableStockCount,
+      created_by: b.created_by || 2,
+      created_by_user: {
+        id: 2,
+        name: 'Thủ thư Nguyễn Văn A',
+        email: 'thuthu@thuvien.vn',
+        role: 'librarian',
+      },
     };
   });
 }

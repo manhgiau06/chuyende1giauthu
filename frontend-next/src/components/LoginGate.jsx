@@ -93,10 +93,10 @@ export default function LoginGate({ onLoginSuccess }) {
       {/* ========================================================================= */}
       {/* FLOATING GLASSMORPHISM LOGIN CARD */}
       {/* ========================================================================= */}
-      <div className="relative z-10 w-full max-w-md bg-white/85 backdrop-blur-2xl p-7 sm:p-9 rounded-[32px] border border-white/80 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.4)] animate-float-gentle transition-all duration-300">
+      <div className="relative z-10 w-full max-w-md bg-[#131B2E]/95 backdrop-blur-2xl p-7 sm:p-9 rounded-[32px] border border-slate-700/80 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.8)] animate-float-gentle transition-all duration-300">
         
         {/* Top Floating Glow Pill */}
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-lg shadow-blue-500/30 flex items-center gap-1.5 border border-white/40">
+        <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-lg shadow-blue-500/30 flex items-center gap-1.5 border border-blue-400/30">
           <Sparkles className="w-3 h-3 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
           <span>Hệ Thống Thư Viện Số</span>
         </div>
@@ -104,7 +104,7 @@ export default function LoginGate({ onLoginSuccess }) {
         {/* Brand Modern SVG Logo & Header */}
         <div className="text-center space-y-2.5 pt-1">
           <div className="inline-flex relative items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 p-0.5 shadow-xl shadow-blue-500/30 animate-neon-glow mb-1">
-            <div className="w-full h-full bg-slate-900/10 rounded-[14px] flex items-center justify-center backdrop-blur-xs">
+            <div className="w-full h-full bg-slate-900/80 rounded-[14px] flex items-center justify-center">
               <svg className="w-8 h-8 text-white drop-shadow-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" fill="white" fillOpacity="0.25" />
                 <path d="M6 2v20" />
@@ -118,14 +118,14 @@ export default function LoginGate({ onLoginSuccess }) {
 
           <div>
             <div className="flex items-center justify-center gap-1.5">
-              <span className="text-2xl sm:text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-700 via-indigo-700 to-sky-600">
+              <span className="text-2xl sm:text-3xl font-black tracking-tight text-white">
                 THƯ VIỆN
               </span>
               <span className="px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-md shadow-xs">
                 ONLINE 4.0
               </span>
             </div>
-            <p className="text-xs text-slate-600 font-medium mt-1">
+            <p className="text-xs text-slate-300 font-medium mt-1">
               {isLogin ? 'Đăng nhập để mượn, mua sách & quản lý trực tuyến' : 'Đăng ký tài khoản độc giả để sử dụng thư viện'}
             </p>
           </div>
@@ -133,7 +133,7 @@ export default function LoginGate({ onLoginSuccess }) {
 
         {/* Error Alert */}
         {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-2xl text-center shadow-xs animate-in fade-in duration-200">
+          <div className="p-3 bg-rose-950/60 border border-rose-800 text-rose-300 text-xs font-semibold rounded-2xl text-center shadow-xs animate-in fade-in duration-200">
             {error}
           </div>
         )}
@@ -142,7 +142,7 @@ export default function LoginGate({ onLoginSuccess }) {
         <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
           {!isLogin && (
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-700 block">Họ và tên độc giả</label>
+              <label className="text-[11px] font-bold text-slate-300 block">Họ và tên độc giả</label>
               <div className="relative">
                 <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -151,14 +151,14 @@ export default function LoginGate({ onLoginSuccess }) {
                   placeholder="Nguyễn Văn A"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-white/75 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-800 shadow-xs"
+                  className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
                 />
               </div>
             </div>
           )}
 
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-700 block">Email đăng nhập</label>
+            <label className="text-[11px] font-bold text-slate-300 block">Email đăng nhập</label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -167,13 +167,13 @@ export default function LoginGate({ onLoginSuccess }) {
                 placeholder="name@example.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-white/75 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-800 shadow-xs"
+                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-700 block">Mật khẩu</label>
+            <label className="text-[11px] font-bold text-slate-300 block">Mật khẩu</label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -182,7 +182,7 @@ export default function LoginGate({ onLoginSuccess }) {
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-white/75 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-800 shadow-xs"
+                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
               />
             </div>
           </div>
@@ -190,7 +190,7 @@ export default function LoginGate({ onLoginSuccess }) {
           {!isLogin && (
             <>
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-700 block">Số điện thoại</label>
+                <label className="text-[11px] font-bold text-slate-300 block">Số điện thoại</label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
@@ -198,12 +198,12 @@ export default function LoginGate({ onLoginSuccess }) {
                     placeholder="0901234567"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-white/75 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-800 shadow-xs"
+                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
                   />
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-700 block">Địa chỉ nhận sách</label>
+                <label className="text-[11px] font-bold text-slate-300 block">Địa chỉ nhận sách</label>
                 <div className="relative">
                   <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
@@ -211,7 +211,7 @@ export default function LoginGate({ onLoginSuccess }) {
                     placeholder="Số nhà, đường, quận/huyện..."
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-white/75 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-800 shadow-xs"
+                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
                   />
                 </div>
               </div>
@@ -241,9 +241,9 @@ export default function LoginGate({ onLoginSuccess }) {
 
         {/* 1-Click Demo Accounts Selector */}
         {isLogin && (
-          <div className="pt-4 border-t border-slate-200/90 text-center space-y-2">
-            <p className="text-[10px] font-black text-slate-500 uppercase tracking-wider flex items-center justify-center gap-1">
-              <KeyRound className="w-3 h-3 text-blue-500" />
+          <div className="pt-4 border-t border-slate-800 text-center space-y-2">
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center justify-center gap-1">
+              <KeyRound className="w-3 h-3 text-blue-400" />
               <span>Đăng Nhập Nhanh (1-Click Demo)</span>
             </p>
 
@@ -255,7 +255,7 @@ export default function LoginGate({ onLoginSuccess }) {
                 className={`py-2 px-2 text-xs font-bold rounded-xl border transition-all flex flex-col items-center gap-0.5 cursor-pointer ${
                   formData.email === 'docgia1@gmail.com'
                     ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/25 scale-[1.03]'
-                    : 'bg-white/80 text-slate-700 border-slate-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200'
+                    : 'bg-[#161F30] text-slate-200 border-slate-700 hover:bg-[#1E293B] hover:text-white'
                 }`}
               >
                 <UserCheck className="w-3.5 h-3.5" />
@@ -269,7 +269,7 @@ export default function LoginGate({ onLoginSuccess }) {
                 className={`py-2 px-2 text-xs font-bold rounded-xl border transition-all flex flex-col items-center gap-0.5 cursor-pointer ${
                   formData.email === 'thuthu@thuvien.vn'
                     ? 'bg-sky-600 text-white border-sky-600 shadow-md shadow-sky-500/25 scale-[1.03]'
-                    : 'bg-white/80 text-slate-700 border-slate-200 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200'
+                    : 'bg-[#161F30] text-slate-200 border-slate-700 hover:bg-[#1E293B] hover:text-white'
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
@@ -283,7 +283,7 @@ export default function LoginGate({ onLoginSuccess }) {
                 className={`py-2 px-2 text-xs font-bold rounded-xl border transition-all flex flex-col items-center gap-0.5 cursor-pointer ${
                   formData.email === 'admin@thuvien.vn'
                     ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/25 scale-[1.03]'
-                    : 'bg-white/80 text-slate-700 border-slate-200 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200'
+                    : 'bg-[#161F30] text-slate-200 border-slate-700 hover:bg-[#1E293B] hover:text-white'
                 }`}
               >
                 <Shield className="w-3.5 h-3.5" />
@@ -298,7 +298,7 @@ export default function LoginGate({ onLoginSuccess }) {
           <button
             type="button"
             onClick={() => { setIsLogin(!isLogin); setError(''); }}
-            className="text-xs font-bold text-blue-700 hover:text-blue-800 transition-colors inline-flex items-center gap-1 cursor-pointer hover:underline"
+            className="text-xs font-bold text-blue-400 hover:text-blue-300 transition-colors inline-flex items-center gap-1 cursor-pointer hover:underline"
           >
             {isLogin ? (
               <>Chưa có tài khoản? <span>Đăng ký Độc giả mới</span></>

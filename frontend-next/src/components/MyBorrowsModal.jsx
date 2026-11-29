@@ -9,6 +9,7 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
   const [tickets, setTickets] = useState([]);
   const [emails, setEmails] = useState([]);
   const [reservations, setReservations] = useState([]);
+  const [extendVouchers, setExtendVouchers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -18,14 +19,18 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
   const fetchMyBorrows = async () => {
     setLoading(true);
     try {
-      const [resT, resE, resR] = await Promise.all([
+      const [resT, resE, resR, resV] = await Promise.all([
         api.get('/borrow-tickets'),
         api.get('/notifications/my-emails'),
         api.get('/reservations'),
+        api.get('/user/vouchers').catch(() => ({ data: { my_vouchers: [] } })),
       ]);
       setTickets(resT.data.data || []);
       setEmails(resE.data.emails || []);
       setReservations(resR.data.reservations || []);
+      setExtendVouchers(
+        (resV.data?.my_vouchers || []).filter((v) => !v.is_used && v.voucher_type === 'extend_borrow')
+      );
     } catch (err) {
       console.error(err);
     } finally {
@@ -36,6 +41,21 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
   useEffect(() => {
     if (isOpen) fetchMyBorrows();
   }, [isOpen]);
+
+  const handleUseExtendToken = async (ticketId) => {
+    if (extendVouchers.length === 0) return;
+    try {
+      const res = await api.post('/user/vouchers', {
+        action: 'extend_borrow',
+        user_voucher_id: extendVouchers[0].id,
+        ticket_id: ticketId,
+      });
+      setMsg(res.data.message);
+      fetchMyBorrows();
+    } catch (err) {
+      setMsg(err.response?.data?.message || 'Không thể sử dụng Lệnh Bài gia hạn!');
+    }
+  };
 
   const handleRenew = async (ticketId) => {
     try {
@@ -188,6 +208,15 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
                         }`}
                       >
                         <RefreshCw className="w-3.5 h-3.5 text-teal-400" /> Gia Hạn (+7 Ngày)
+                      </button>
+                    )}
+
+                    {['borrowed', 'pending'].includes(t.status) && extendVouchers.length > 0 && (
+                      <button
+                        onClick={() => handleUseExtendToken(t.id)}
+                        className="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-extrabold text-xs w-full flex items-center justify-center gap-1 cursor-pointer shadow"
+                      >
+                        🎫 Dùng Lệnh Bài (+7 Ngày · Còn {extendVouchers.length})
                       </button>
                     )}
                   </div>

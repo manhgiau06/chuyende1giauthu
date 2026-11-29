@@ -38,7 +38,22 @@ async function main() {
     .replace(/import\(\s*['"]\.\/components\//g, "import('./");
 
   await fs.writeFile(destLibraryAppFile, ensureUseClient(libraryAppContent), 'utf8');
-  console.log(`✅ Đã đồng bộ ${syncedCount} components + LibraryApp.jsx từ frontend -> frontend-next (UTF-8 chuẩn).`);
+
+  // Sync utils directory
+  const srcUtilsDir = path.join(rootDir, 'frontend', 'src', 'utils');
+  const destUtilsDir = path.join(rootDir, 'frontend-next', 'src', 'utils');
+  try {
+    await fs.mkdir(destUtilsDir, { recursive: true });
+    const utilFiles = await fs.readdir(srcUtilsDir);
+    for (const uFile of utilFiles) {
+      const uContent = await fs.readFile(path.join(srcUtilsDir, uFile), 'utf8');
+      await fs.writeFile(path.join(destUtilsDir, uFile), uContent, 'utf8');
+    }
+  } catch (e) {
+    console.warn('Utils sync skipped:', e.message);
+  }
+
+  console.log(`✅ Đã đồng bộ ${syncedCount} components + LibraryApp.jsx + utils từ frontend -> frontend-next (UTF-8 chuẩn).`);
 }
 
 main().catch((err) => {

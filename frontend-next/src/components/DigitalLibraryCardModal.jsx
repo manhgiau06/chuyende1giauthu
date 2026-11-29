@@ -31,21 +31,21 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
 
   return (
     <div className="modal-overlay">
-      <div className="glass-panel w-full max-w-lg p-6 relative border-blue-200/80 shadow-2xl">
+      <div className="glass-panel w-full max-w-lg p-6 relative bg-[#131B2E] border border-slate-700/80 shadow-2xl text-slate-100">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 p-1.5 rounded-full transition-all"
+          className="absolute top-4 right-4 text-slate-400 hover:text-white bg-[#161F30] hover:bg-slate-800 p-1.5 rounded-full transition-all cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Title */}
         <div className="text-center mb-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-xs font-bold mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" /> THẺ ĐỘC GIẢ ĐIỆN TỬ
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-950/80 text-blue-300 border border-blue-700/60 rounded-full text-xs font-bold mb-2">
+            <Sparkles className="w-3.5 h-3.5 text-blue-400" /> THẺ ĐỘC GIẢ ĐIỆN TỬ
           </div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tight">Thẻ Thư Viện Số 4.0</h2>
-          <p className="text-xs text-slate-500">Sử dụng mã QR hoặc Barcode để làm thủ tục mượn/trả nhanh tại quầy</p>
+          <h2 className="text-2xl font-black text-slate-100 tracking-tight">Thẻ Thư Viện Số 4.0</h2>
+          <p className="text-xs text-slate-400">Sử dụng mã QR hoặc Barcode để làm thủ tục mượn/trả nhanh tại quầy</p>
         </div>
 
         {/* PHYSICAL-LIKE SMART CARD DESIGN */}
@@ -143,20 +143,20 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
         </div>
 
         {/* Instructions & Details */}
-        <div className="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 space-y-1">
+        <div className="mt-4 p-3 bg-[#161F30] border border-slate-700 rounded-xl text-xs text-slate-300 space-y-1">
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-slate-700">Trạng thái thẻ:</span>
-            <span className="text-emerald-600 font-bold flex items-center gap-1">
+            <span className="font-semibold text-slate-300">Trạng thái thẻ:</span>
+            <span className="text-emerald-400 font-bold flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Đang hoạt động
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-slate-700">Hạn mức mượn:</span>
-            <span className="text-blue-700 font-bold">Tối đa 3 cuốn / 14 ngày</span>
+            <span className="font-semibold text-slate-300">Hạn mức mượn:</span>
+            <span className="text-blue-400 font-bold">Tối đa 3 cuốn / 14 ngày</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-slate-700">Gia hạn trực tuyến:</span>
-            <span className="text-slate-700 font-bold">01 lần (+7 ngày)</span>
+            <span className="font-semibold text-slate-300">Gia hạn trực tuyến:</span>
+            <span className="text-slate-300 font-bold">01 lần (+7 ngày)</span>
           </div>
         </div>
 

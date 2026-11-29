@@ -26,10 +26,16 @@ export async function POST(request, { params }) {
     }
 
     const now = new Date();
-    await query(
-      `INSERT INTO wishlists (reader_id, book_id, created_at, updated_at) VALUES (?, ?, ?, ?)`,
-      [user.id, bookId, now, now]
-    );
+    try {
+      await query(
+        `INSERT INTO wishlists (reader_id, book_id, created_at, updated_at) VALUES (?, ?, ?, ?)`,
+        [user.id, bookId, now, now]
+      );
+    } catch (insertErr) {
+      if (!String(insertErr.message || '').includes('UNIQUE')) {
+        throw insertErr;
+      }
+    }
 
     return NextResponse.json({
       message: 'Đã thêm vào danh sách yêu thích!',

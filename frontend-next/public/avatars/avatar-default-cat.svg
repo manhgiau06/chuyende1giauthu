@@ -1,0 +1,12 @@
+<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="100" cy="100" r="100" fill="#0F172A"/>
+  <!-- Ears -->
+  <polygon points="60,60 75,25 95,55" fill="#F59E0B"/>
+  <polygon points="140,60 125,25 105,55" fill="#F59E0B"/>
+  <!-- Face -->
+  <circle cx="100" cy="95" r="45" fill="#FCD34D"/>
+  <ellipse cx="85" cy="90" rx="6" ry="8" fill="#1E293B"/>
+  <ellipse cx="115" cy="90" rx="6" ry="8" fill="#1E293B"/>
+  <polygon points="100,102 95,97 105,97" fill="#EF4444"/>
+  <path d="M92 110 Q100 118 108 110" stroke="#1E293B" stroke-width="3" fill="none"/>
+</svg>

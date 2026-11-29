@@ -196,18 +196,37 @@ async function checkDatabaseBackend() {
   }
 }
 
+function normalizeSqlForSqlite(sql) {
+  let s = sql.trim();
+  // 1. Strip MySQL row-level lock clauses unsupported by SQLite
+  s = s.replace(/\s+FOR\s+UPDATE\b/gi, '');
+  s = s.replace(/\s+LOCK\s+IN\s+SHARE\s+MODE\b/gi, '');
+  // 2. Translate DATE_FORMAT(col, 'fmt') -> strftime('fmt', col)
+  s = s.replace(/DATE_FORMAT\(\s*([^,]+?)\s*,\s*'([^']+)'\s*\)/gi, (_, col, fmt) => {
+    const sqliteFmt = fmt.replace(/%i/g, '%M').replace(/%s/g, '%S');
+    return `strftime('${sqliteFmt}', ${col.trim()})`;
+  });
+  // 3. Translate NOW() and CURDATE()
+  s = s.replace(/\bNOW\(\)/gi, "datetime('now')");
+  s = s.replace(/\bCURDATE\(\)/gi, "date('now')");
+  return s;
+}
+
+let sqliteTxDepth = 0;
+
 export async function query(sql, params = []) {
   await checkDatabaseBackend();
 
   if (useSqliteFallback) {
     const sdb = getSqliteDb();
-    const cleanSql = sql.trim();
+    const cleanSql = normalizeSqlForSqlite(sql);
     const isSelect = /^SELECT\b/i.test(cleanSql) || /^PRAGMA\b/i.test(cleanSql);
 
     // Format params: replace undefined with null, convert Date to string
     const safeParams = params.map(p => {
       if (p === undefined) return null;
       if (p instanceof Date) return p.toISOString().slice(0, 19).replace('T', ' ');
+      if (typeof p === 'boolean') return p ? 1 : 0;
       return p;
     });
 
@@ -228,8 +247,15 @@ export async function query(sql, params = []) {
     }
   }
 
-  // MySQL query
-  const [rows] = await pool.query(sql, params);
+  // MySQL query (normalize ISO string dates & undefined for MySQL 8.4 strict mode)
+  const mysqlParams = params.map((p) => {
+    if (p === undefined) return null;
+    if (typeof p === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(p)) {
+      return p.slice(0, 19).replace('T', ' ');
+    }
+    return p;
+  });
+  const [rows] = await pool.query(sql, mysqlParams);
   return rows;
 }
 
@@ -243,18 +269,24 @@ export async function withTransaction(callback) {
 
   if (useSqliteFallback) {
     const sdb = getSqliteDb();
-    sdb.exec('BEGIN TRANSACTION;');
+    const spName = `sp_${++sqliteTxDepth}`;
+    const isOuter = sqliteTxDepth === 1;
+    sdb.exec(isOuter ? 'BEGIN TRANSACTION;' : `SAVEPOINT ${spName};`);
     try {
       const tx = {
         query: async (sql, params = []) => query(sql, params),
         queryOne: async (sql, params = []) => queryOne(sql, params),
       };
       const result = await callback(tx);
-      sdb.exec('COMMIT;');
+      sdb.exec(isOuter ? 'COMMIT;' : `RELEASE SAVEPOINT ${spName};`);
       return result;
     } catch (err) {
-      sdb.exec('ROLLBACK;');
+      try {
+        sdb.exec(isOuter ? 'ROLLBACK;' : `ROLLBACK TO SAVEPOINT ${spName};`);
+      } catch {}
       throw err;
+    } finally {
+      sqliteTxDepth = Math.max(0, sqliteTxDepth - 1);
     }
   }
 

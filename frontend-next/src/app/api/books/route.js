@@ -122,8 +122,8 @@ export async function POST(request) {
 
     const bookId = await withTransaction(async (tx) => {
       const result = await tx.query(
-        `INSERT INTO books (title, author, category_id, isbn, publisher, publish_year, description, cover_image, is_borrowable, is_salable, sale_price, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO books (title, author, category_id, isbn, publisher, publish_year, description, cover_image, is_borrowable, is_salable, sale_price, created_by, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           title,
           author,
@@ -136,6 +136,7 @@ export async function POST(request) {
           isBorrowable,
           isSalable,
           sale_price ? Number(sale_price) : 0,
+          user?.id || 2,
           now,
           now,
         ]

@@ -1,0 +1,10 @@
+<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="100" cy="100" r="100" fill="#1E293B"/>
+  <!-- Hair -->
+  <circle cx="100" cy="85" r="42" fill="#EC4899"/>
+  <circle cx="100" cy="82" r="32" fill="#F472B6"/>
+  <path d="M40 170 C40 125, 70 120, 100 120 C130 120, 160 125, 160 170 Z" fill="#DB2777"/>
+  <!-- Eyes -->
+  <ellipse cx="88" cy="82" rx="4" ry="6" fill="#FFFFFF"/>
+  <ellipse cx="112" cy="82" rx="4" ry="6" fill="#FFFFFF"/>
+</svg>

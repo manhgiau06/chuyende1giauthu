@@ -5,7 +5,9 @@ import {
   Clock, CheckCircle, AlertCircle, BookOpen, ChevronLeft, ChevronRight, 
   Sun, Moon, Type, Layers, UserCheck, Eye, EyeOff, Sparkles, Plus, Check, Gift
 } from 'lucide-react';
-import api from '../api';
+import api, { getImageUrl } from '../api';
+import AvatarFrame from './AvatarFrame';
+import { getCultivationRealm } from '../utils/gamification';
 
 function buildComprehensivePreviewPages(book) {
   const title = book.title || 'Tác phẩm';
@@ -79,12 +81,21 @@ function buildComprehensivePreviewPages(book) {
   ];
 }
 
+const ANIME_STICKERS = [
+  { id: 'masterpiece', label: '🔥 Siêu Phẩm', badge: 'bg-orange-950/80 text-orange-300 border-orange-500/40' },
+  { id: 'emotional', label: '😭 Cảm Động', badge: 'bg-sky-950/80 text-sky-300 border-sky-500/40' },
+  { id: 'hilarious', label: '🤣 Cười Xỉu', badge: 'bg-amber-950/80 text-amber-300 border-amber-500/40' },
+  { id: 'plottwist', label: '🤯 Plot Twist', badge: 'bg-purple-950/80 text-purple-300 border-purple-500/40' },
+  { id: 'godtier', label: '👑 Thần Tác', badge: 'bg-rose-950/80 text-rose-300 border-rose-500/40' },
+];
+
 export default function BookDetailModal({ 
   book, 
   onClose, 
   onBorrow, 
   onAddToCart, 
   user,
+  onUpdateUser,
   onFilterByAuthor,
   allBooks = []
 }) {
@@ -92,13 +103,20 @@ export default function BookDetailModal({
   const [avgRating, setAvgRating] = useState(5.0);
   const [newRating, setNewRating] = useState(5);
   const [newComment, setNewComment] = useState('');
+  const [selectedSticker, setSelectedSticker] = useState('masterpiece');
+  const [isSpoilerChecked, setIsSpoilerChecked] = useState(false);
   const [reviewType, setReviewType] = useState('content'); // 'content' | 'paper'
   const [activeReviewFilter, setActiveReviewFilter] = useState('all'); // 'all' | 'content' | 'paper'
   const [unmaskedSpoilers, setUnmaskedSpoilers] = useState({});
   const [loadingReview, setLoadingReview] = useState(false);
+  const [chapterRewardToast, setChapterRewardToast] = useState('');
+
+  // Manga Chapters state
+  const [chapters, setChapters] = useState([]);
+  const [selectedChapterNum, setSelectedChapterNum] = useState(1);
+  const [readerMode, setReaderMode] = useState('webtoon'); // 'webtoon' | 'paged'
 
   // 3. Format Selector State
-  // 'paperback' (Bìa mềm), 'hardcover' (Bìa cứng), 'special' (Bản đặc biệt kèm quà), 'ebook' (E-Book)
   const [selectedFormat, setSelectedFormat] = useState('paperback');
 
   // 3. Synopsis Collapse state
@@ -107,7 +125,7 @@ export default function BookDetailModal({
   // 3. Look Inside Modal Reader state
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewPage, setPreviewPage] = useState(0);
-  const [readerTheme, setReaderTheme] = useState('sepia'); // 'sepia' | 'light' | 'dark'
+  const [readerTheme, setReaderTheme] = useState('dark'); // 'sepia' | 'light' | 'dark'
   const [fontSize, setFontSize] = useState('base'); // 'sm' | 'base' | 'lg'
 
   // Reservation states
@@ -122,14 +140,71 @@ export default function BookDetailModal({
   useEffect(() => {
     if (book) {
       fetchReviews();
-      setIsPreviewOpen(false);
-      setPreviewPage(0);
+      fetchChapters(book.id);
+      if (book.resumePage !== undefined || book.resumeChapter !== undefined) {
+        setIsPreviewOpen(true);
+        setSelectedChapterNum(Number(book.resumeChapter) || 1);
+        setPreviewPage(Number(book.resumePage) || 0);
+      } else {
+        setIsPreviewOpen(false);
+        setSelectedChapterNum(1);
+        setPreviewPage(0);
+      }
       setIsSynopsisExpanded(false);
       setSelectedFormat('paperback');
       setReserveMsg('');
       setReserveError('');
+      setChapterRewardToast('');
     }
   }, [book]);
+
+  const fetchChapters = async (bookId) => {
+    try {
+      const res = await api.get(`/books/${bookId}/chapters`);
+      setChapters(res.data.chapters || []);
+      if (res.data.progress && book?.resumeChapter === undefined) {
+        setSelectedChapterNum(Number(res.data.progress.chapter_number) || 1);
+      }
+    } catch (err) {
+      console.error('Error loading chapters:', err);
+    }
+  };
+
+  useEffect(() => {
+    if (book && isPreviewOpen) {
+      try {
+        const activeChap = chapters.find((c) => c.chapter_number === selectedChapterNum);
+        localStorage.setItem(
+          'manga_reading_history',
+          JSON.stringify({
+            bookId: book.id,
+            title: book.title,
+            cover: book.cover_image,
+            chapterNumber: selectedChapterNum,
+            page: previewPage,
+            totalPages: activeChap?.pages?.length || 3,
+            timestamp: Date.now(),
+          })
+        );
+      } catch (e) {}
+
+      // Sync reading progress & trigger daily reading reward on server
+      api.post(`/books/${book.id}/chapters`, {
+        action: 'progress',
+        chapter_number: selectedChapterNum,
+        page_index: previewPage,
+      })
+        .then((res) => {
+          if (res.data?.user && onUpdateUser) {
+            onUpdateUser(res.data.user);
+          }
+          if (res.data?.reward_message) {
+            setChapterRewardToast(res.data.reward_message);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [book?.id, isPreviewOpen, selectedChapterNum, previewPage]);
 
   const fetchReviews = async () => {
     try {
@@ -146,11 +221,17 @@ export default function BookDetailModal({
     if (!newComment.trim()) return;
     setLoadingReview(true);
     try {
-      await api.post(`/books/${book.id}/reviews`, {
+      const spoilerPrefix = isSpoilerChecked ? '[SPOILER] ' : '';
+      const res = await api.post(`/books/${book.id}/reviews`, {
         rating: newRating,
-        comment: `[${reviewType === 'paper' ? 'Chất lượng giấy & Đóng gói' : 'Nội dung tác phẩm'}] ${newComment}`,
+        sticker_id: selectedSticker,
+        comment: `${spoilerPrefix}[${reviewType === 'paper' ? 'Chất lượng giấy & Đóng gói' : 'Nội dung tác phẩm'}] ${newComment}`,
       });
+      if (res.data?.user && onUpdateUser) {
+        onUpdateUser(res.data.user);
+      }
       setNewComment('');
+      setIsSpoilerChecked(false);
       fetchReviews();
     } catch (err) {
       alert(err.response?.data?.message || 'Không thể gửi đánh giá!');
@@ -219,13 +300,13 @@ export default function BookDetailModal({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto bg-slate-900/50 backdrop-blur-xs">
-      <div className="bg-[#FAF8F5] rounded-3xl w-full max-w-4xl p-5 sm:p-7 relative max-h-[92vh] overflow-y-auto shadow-2xl border border-[#E7DFD5] text-slate-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto bg-slate-950/85 backdrop-blur-sm">
+      <div className="bg-[#131B2E] rounded-3xl w-full max-w-4xl p-5 sm:p-7 relative max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-700/80 text-slate-100">
         
         {/* Close Button */}
         <button 
           onClick={onClose} 
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-700 rounded-full hover:bg-stone-200 transition-colors z-20 cursor-pointer"
+          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors z-20 cursor-pointer"
           title="Đóng cửa sổ"
         >
           <X className="w-6 h-6" />
@@ -235,7 +316,7 @@ export default function BookDetailModal({
           
           {/* Left Column: Aspect Ratio Book Cover & Badges (md: 5 cols) */}
           <div className="md:col-span-5 flex flex-col items-center">
-            <div className="w-full max-w-[280px] book-cover-aspect rounded-2xl shadow-sm border border-[#EAE3D9] p-3 relative group">
+            <div className="w-full max-w-[280px] book-cover-aspect rounded-2xl shadow-sm border border-slate-700 p-3 relative group bg-[#161F30]">
               <img
                 src={book.cover_image}
                 alt={book.title}
@@ -251,7 +332,7 @@ export default function BookDetailModal({
                   setIsPreviewOpen(true);
                   setPreviewPage(0);
                 }}
-                className="absolute inset-x-4 bottom-4 py-2.5 px-3 bg-slate-900/85 hover:bg-slate-950 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 backdrop-blur-md shadow-md transition-all hover:scale-102 cursor-pointer"
+                className="absolute inset-x-4 bottom-4 py-2.5 px-3 bg-slate-950/90 hover:bg-black text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 backdrop-blur-md shadow-md transition-all hover:scale-102 cursor-pointer border border-slate-700"
               >
                 <BookOpen className="w-4 h-4 text-amber-300" />
                 Đọc Thử (Look Inside)
@@ -259,12 +340,12 @@ export default function BookDetailModal({
             </div>
 
             {/* Rating Summary Card */}
-            <div className="w-full max-w-[280px] mt-4 p-3.5 bg-white rounded-2xl border border-[#E7DFD5] text-center shadow-xs">
-              <div className="text-xs text-slate-500 font-medium mb-1">Đánh giá chuẩn độc giả:</div>
-              <div className="flex items-center justify-center gap-1.5 text-amber-500 font-extrabold text-xl">
-                <Star className="w-5 h-5 fill-current" /> {avgRating} <span className="text-xs text-slate-400 font-normal">/ 5.0</span>
+            <div className="w-full max-w-[280px] mt-4 p-3.5 bg-[#161F30] rounded-2xl border border-slate-700 text-center shadow-xs">
+              <div className="text-xs text-slate-400 font-medium mb-1">Đánh giá chuẩn độc giả:</div>
+              <div className="flex items-center justify-center gap-1.5 text-amber-400 font-extrabold text-xl">
+                <Star className="w-5 h-5 fill-current" /> {avgRating} <span className="text-xs text-slate-500 font-normal">/ 5.0</span>
               </div>
-              <div className="text-[11px] text-slate-500 mt-1">Dựa trên {reviews.length} lượt nhận xét thực tế</div>
+              <div className="text-[11px] text-slate-400 mt-1">Dựa trên {reviews.length} lượt nhận xét thực tế</div>
             </div>
           </div>
 
@@ -274,37 +355,47 @@ export default function BookDetailModal({
             {/* Category badge & Title */}
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-950/80 text-blue-300 border border-blue-700/60">
                   {book.category?.name || 'Văn học & Tri thức'}
                 </span>
                 <span className="text-xs text-slate-400">• Năm XB: {book.publish_year || '2024'}</span>
               </div>
 
-              <h1 className="font-serif-book font-bold text-2xl sm:text-3xl text-slate-900 leading-tight mb-2">
+              <h1 className="font-serif-book font-bold text-2xl sm:text-3xl text-slate-100 leading-tight mb-2">
                 {book.title}
               </h1>
 
-              {/* Author Hyperlink (Standard 3) */}
-              <div className="text-sm text-slate-600 flex items-center gap-1.5">
-                <span>Tác giả:</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (onFilterByAuthor) onFilterByAuthor(book.author);
-                    onClose();
-                  }}
-                  className="font-bold text-blue-700 hover:text-blue-900 hover:underline flex items-center gap-1 cursor-pointer"
-                  title={`Xem tất cả sách của tác giả ${book.author}`}
-                >
-                  <UserCheck className="w-4 h-4" /> {book.author}
-                </button>
+              {/* Author Hyperlink & Creator Info */}
+              <div className="text-sm text-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <div className="flex items-center gap-1.5">
+                  <span>Tác giả:</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onFilterByAuthor) onFilterByAuthor(book.author);
+                      onClose();
+                    }}
+                    className="font-bold text-blue-400 hover:text-blue-300 hover:underline flex items-center gap-1 cursor-pointer"
+                    title={`Xem tất cả sách của tác giả ${book.author}`}
+                  >
+                    <UserCheck className="w-4 h-4" /> {book.author}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1 text-xs text-slate-400">
+                  <span className="text-slate-500">•</span>
+                  <span>Tạo bởi:</span>
+                  <span className="font-semibold text-blue-300 bg-blue-950/70 px-2 py-0.5 rounded border border-blue-800/60">
+                    Thủ thư ({book.created_by_user?.email || 'thuthu@thuvien.vn'})
+                  </span>
+                </div>
               </div>
             </div>
 
             {/* 3. Format Selector (Bộ chọn Định dạng Bìa Mềm, Bìa Cứng, Đặc Biệt, E-Book) */}
-            <div className="p-3 bg-white rounded-2xl border border-[#E7DFD5] space-y-2">
-              <div className="text-xs font-bold text-slate-700 flex items-center gap-1">
-                <Layers className="w-3.5 h-3.5 text-blue-600" /> Chọn định dạng ấn bản:
+            <div className="p-3 bg-[#161F30] rounded-2xl border border-slate-700 space-y-2">
+              <div className="text-xs font-bold text-slate-200 flex items-center gap-1">
+                <Layers className="w-3.5 h-3.5 text-blue-400" /> Chọn định dạng ấn bản:
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
@@ -322,13 +413,13 @@ export default function BookDetailModal({
                       onClick={() => setSelectedFormat(fmt.id)}
                       className={`p-2 rounded-xl text-left border transition-all cursor-pointer ${
                         isSel
-                          ? 'border-blue-600 bg-blue-50/70 ring-2 ring-blue-500/20'
-                          : 'border-stone-200 bg-stone-50/50 hover:bg-stone-100'
+                          ? 'border-blue-500 bg-blue-950/70 ring-2 ring-blue-500/30'
+                          : 'border-slate-700/80 bg-[#131B2E] hover:bg-[#1E293B]'
                       }`}
                     >
-                      <div className="font-bold text-xs text-slate-800">{fmt.label}</div>
-                      <div className="text-[10px] text-slate-500">{fmt.note}</div>
-                      <div className="text-[11px] font-black text-rose-600 mt-1">
+                      <div className="font-bold text-xs text-slate-100">{fmt.label}</div>
+                      <div className="text-[10px] text-slate-400">{fmt.note}</div>
+                      <div className="text-[11px] font-black text-rose-400 mt-1">
                         {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(priceFmt)}
                       </div>
                     </button>
@@ -339,67 +430,67 @@ export default function BookDetailModal({
 
             {/* Dynamic Price Display */}
             <div className="flex items-baseline gap-3">
-              <span className="font-serif-book font-extrabold text-2xl text-rose-600">
+              <span className="font-serif-book font-extrabold text-2xl text-rose-400">
                 {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(currentPrice)}
               </span>
-              <span className="text-xs text-slate-400 line-through">
+              <span className="text-xs text-slate-500 line-through">
                 {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Math.round(currentPrice * 1.15))}
               </span>
               <span className="badge-discount px-2 py-0.5 text-xs font-extrabold rounded-md">Tiết kiệm 15%</span>
             </div>
 
             {/* 3. Bảng Thông số Xuất bản (Metadata Table - 2 Cột) */}
-            <div className="bg-white rounded-2xl border border-[#E7DFD5] overflow-hidden text-xs">
-              <div className="p-2.5 bg-stone-50 font-bold text-slate-700 border-b border-stone-200 flex items-center justify-between">
+            <div className="bg-[#161F30] rounded-2xl border border-slate-700 overflow-hidden text-xs">
+              <div className="p-2.5 bg-[#1E293B] font-bold text-slate-200 border-b border-slate-700 flex items-center justify-between">
                 <span>Thông số xuất bản chi tiết</span>
                 <span className="text-[10px] text-slate-400 font-normal">Chuẩn Cục Xuất Bản</span>
               </div>
-              <div className="grid grid-cols-2 divide-x divide-y divide-stone-100">
+              <div className="grid grid-cols-2 divide-x divide-y divide-slate-700/70">
                 <div className="p-2.5 flex justify-between">
-                  <span className="text-slate-500">Mã ISBN:</span>
-                  <span className="font-semibold text-slate-800">{book.isbn || '978-604-0-12345-6'}</span>
+                  <span className="text-slate-400">Mã ISBN:</span>
+                  <span className="font-semibold text-slate-200">{book.isbn || '978-604-0-12345-6'}</span>
                 </div>
                 <div className="p-2.5 flex justify-between">
-                  <span className="text-slate-500">Nhà xuất bản:</span>
-                  <span className="font-semibold text-slate-800">{book.publisher || 'NXB Tri Thức Trẻ'}</span>
+                  <span className="text-slate-400">Nhà xuất bản:</span>
+                  <span className="font-semibold text-slate-200">{book.publisher || 'NXB Tri Thức Trẻ'}</span>
                 </div>
                 <div className="p-2.5 flex justify-between">
-                  <span className="text-slate-500">Kích thước:</span>
-                  <span className="font-semibold text-slate-800">14.5 x 20.5 cm</span>
+                  <span className="text-slate-400">Kích thước:</span>
+                  <span className="font-semibold text-slate-200">14.5 x 20.5 cm</span>
                 </div>
                 <div className="p-2.5 flex justify-between">
-                  <span className="text-slate-500">Số trang:</span>
-                  <span className="font-semibold text-slate-800">368 trang</span>
+                  <span className="text-slate-400">Số trang:</span>
+                  <span className="font-semibold text-slate-200">368 trang</span>
                 </div>
                 <div className="p-2.5 flex justify-between">
-                  <span className="text-slate-500">Trọng lượng:</span>
-                  <span className="font-semibold text-slate-800">420 gram</span>
+                  <span className="text-slate-400">Trọng lượng:</span>
+                  <span className="font-semibold text-slate-200">420 gram</span>
                 </div>
                 <div className="p-2.5 flex justify-between">
-                  <span className="text-slate-500">Ngôn ngữ:</span>
-                  <span className="font-semibold text-slate-800">Tiếng Việt</span>
+                  <span className="text-slate-400">Ngôn ngữ:</span>
+                  <span className="font-semibold text-slate-200">Tiếng Việt</span>
                 </div>
               </div>
             </div>
 
             {/* 3. Tóm tắt nội dung (Synopsis Collapse with "Xem thêm / Thu gọn") */}
-            <div className="bg-white rounded-2xl border border-[#E7DFD5] p-4 space-y-2">
-              <h4 className="font-serif-book font-bold text-sm text-slate-900">Tóm tắt nội dung tác phẩm:</h4>
-              <p className={`book-synopsis transition-all ${isSynopsisExpanded ? '' : 'line-clamp-3'}`}>
+            <div className="bg-[#161F30] rounded-2xl border border-slate-700 p-4 space-y-2">
+              <h4 className="font-serif-book font-bold text-sm text-slate-100">Tóm tắt nội dung tác phẩm:</h4>
+              <p className={`book-synopsis text-slate-300 transition-all ${isSynopsisExpanded ? '' : 'line-clamp-3'}`}>
                 {book.description || 'Tác phẩm đưa độc giả vào hành trình khám phá những bài học giá trị về tư duy, phong cách sống và nghệ thuật làm chủ bản thân trong thế giới hiện đại. Từng chương sách đan xen giữa thực tiễn và triết lý sống nhân văn.'}
               </p>
               <button
                 type="button"
                 onClick={() => setIsSynopsisExpanded(!isSynopsisExpanded)}
-                className="text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline cursor-pointer"
+                className="text-xs font-bold text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
               >
                 {isSynopsisExpanded ? '▲ Thu gọn tóm tắt' : '▼ Xem thêm toàn bộ nội dung'}
               </button>
             </div>
 
             {/* Policy Reminder */}
-            <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl text-xs text-teal-800 flex items-start gap-2">
-              <ShieldCheck className="w-4 h-4 shrink-0 text-teal-600 mt-0.5" />
+            <div className="p-3 bg-teal-950/50 border border-teal-800 rounded-xl text-xs text-teal-200 flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 shrink-0 text-teal-400 mt-0.5" />
               <div>
                 <strong>Quy định mượn & mua:</strong> Mượn tối đa 3 cuốn sách giấy trong 14 ngày (gia hạn online 01 lần). Đơn mua sách mới được bảo hành đổi trả trong 7 ngày nếu lỗi in ấn.
               </div>
@@ -407,14 +498,14 @@ export default function BookDetailModal({
 
             {/* Reservation Notices */}
             {reserveMsg && (
-              <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-xl flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" />
+              <div className="p-3 bg-emerald-950/60 border border-emerald-800 text-emerald-300 text-xs font-semibold rounded-xl flex items-start gap-2">
+                <CheckCircle className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" />
                 <div>{reserveMsg}</div>
               </div>
             )}
             {reserveError && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-xl flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
+              <div className="p-3 bg-rose-950/60 border border-rose-800 text-rose-300 text-xs font-semibold rounded-xl flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
                 <div>{reserveError}</div>
               </div>
             )}
@@ -456,47 +547,47 @@ export default function BookDetailModal({
         </div>
 
         {/* 4. Frequently Bought Together (Mua kèm giảm thêm) */}
-        <div className="mt-8 p-4 sm:p-5 bg-white rounded-2xl border border-[#E7DFD5] space-y-3">
+        <div className="mt-8 p-4 sm:p-5 bg-[#161F30] rounded-2xl border border-slate-700 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-serif-book font-bold text-base text-slate-900 flex items-center gap-2">
-              <Gift className="w-4 h-4 text-rose-500" /> Thường Được Mua Cùng (Combo Tiết Kiệm)
+            <h3 className="font-serif-book font-bold text-base text-slate-100 flex items-center gap-2">
+              <Gift className="w-4 h-4 text-rose-400" /> Thường Được Mua Cùng (Combo Tiết Kiệm)
             </h3>
             <span className="badge-discount px-2 py-0.5 text-xs font-bold rounded-md">Combo Giảm 10%</span>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
             <div className="space-y-2 text-xs">
-              <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+              <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-200">
+                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>[Ấn phẩm chính] {book.title} ({new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(currentPrice)})</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer text-slate-700">
+              <label className="flex items-center gap-2 cursor-pointer text-slate-300">
                 <input
                   type="checkbox"
                   checked={includeBookmark}
                   onChange={(e) => setIncludeBookmark(e.target.checked)}
-                  className="rounded text-blue-600 focus:ring-blue-500"
+                  className="rounded text-blue-500 focus:ring-blue-500 bg-[#131B2E] border-slate-600"
                 />
                 <span>Bookmark kim loại mạ vàng khắc họa tiết hoa văn (+25.000đ)</span>
               </label>
 
-              <label className="flex items-center gap-2 cursor-pointer text-slate-700">
+              <label className="flex items-center gap-2 cursor-pointer text-slate-300">
                 <input
                   type="checkbox"
                   checked={includePlastic}
                   onChange={(e) => setIncludePlastic(e.target.checked)}
-                  className="rounded text-blue-600 focus:ring-blue-500"
+                  className="rounded text-blue-500 focus:ring-blue-500 bg-[#131B2E] border-slate-600"
                 />
                 <span>Bọc bìa plastic chống trầy xước & ẩm mốc (+5.000đ)</span>
               </label>
             </div>
 
-            <div className="sm:border-l border-stone-200 sm:pl-6 flex flex-col justify-center items-start sm:items-end">
-              <div className="text-[11px] text-slate-400 line-through">
+            <div className="sm:border-l border-slate-700 sm:pl-6 flex flex-col justify-center items-start sm:items-end">
+              <div className="text-[11px] text-slate-500 line-through">
                 {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(comboTotal)}
               </div>
-              <div className="font-serif-book font-extrabold text-xl text-rose-600">
+              <div className="font-serif-book font-extrabold text-xl text-rose-400">
                 {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(comboFinal)}
               </div>
               <button
@@ -514,10 +605,10 @@ export default function BookDetailModal({
         </div>
 
         {/* 4. Series Grouping (Quản lý theo Bộ sách / Các tập tiếp theo) */}
-        <div className="mt-6 p-4 sm:p-5 bg-white rounded-2xl border border-[#E7DFD5] space-y-3">
+        <div className="mt-6 p-4 sm:p-5 bg-[#161F30] rounded-2xl border border-slate-700 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-serif-book font-bold text-base text-slate-900 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-blue-600" /> Các Tập Tiếp Theo Trong Cùng Bộ Sách
+            <h3 className="font-serif-book font-bold text-base text-slate-100 flex items-center gap-2">
+              <Layers className="w-4 h-4 text-blue-400" /> Các Tập Tiếp Theo Trong Cùng Bộ Sách
             </h3>
             <button
               type="button"
@@ -525,7 +616,7 @@ export default function BookDetailModal({
                 onAddToCart({ ...book, title: `Trọn bộ 3 tập — ${book.title}`, sale_price: basePrice * 2.8 });
                 onClose();
               }}
-              className="text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline cursor-pointer"
+              className="text-xs font-bold text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
             >
               Mua trọn bộ 3 tập (-15%)
             </button>
@@ -533,16 +624,16 @@ export default function BookDetailModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
             {seriesBooks.map((sb, idx) => (
-              <div key={idx} className="p-3 bg-stone-50 rounded-xl border border-stone-200 flex flex-col justify-between">
+              <div key={idx} className="p-3 bg-[#131B2E] rounded-xl border border-slate-700/80 flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-blue-600">{sb.episode}</span>
-                  <h4 className="font-serif-book font-bold text-xs text-slate-800 line-clamp-1 mt-0.5">{sb.title}</h4>
-                  <div className="text-xs font-bold text-rose-600 mt-1">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-blue-400">{sb.episode}</span>
+                  <h4 className="font-serif-book font-bold text-xs text-slate-100 line-clamp-1 mt-0.5">{sb.title}</h4>
+                  <div className="text-xs font-bold text-rose-400 mt-1">
                     {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(sb.price)}
                   </div>
                 </div>
-                <div className="pt-2 mt-2 border-t border-stone-200/80 flex items-center justify-between">
-                  <span className="text-[10px] text-slate-500 font-medium">{sb.status}</span>
+                <div className="pt-2 mt-2 border-t border-slate-700/70 flex items-center justify-between">
+                  <span className="text-[10px] text-slate-400 font-medium">{sb.status}</span>
                   {idx > 0 && (
                     <button
                       type="button"
@@ -550,7 +641,7 @@ export default function BookDetailModal({
                         onAddToCart({ ...book, title: sb.title, sale_price: sb.price });
                         onClose();
                       }}
-                      className="px-2 py-1 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-lg text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-1 bg-[#161F30] hover:bg-[#1E293B] text-blue-300 border border-blue-700/60 rounded-lg text-[10px] font-bold cursor-pointer"
                     >
                       + Thêm tập này
                     </button>
@@ -561,134 +652,227 @@ export default function BookDetailModal({
           </div>
         </div>
 
-        {/* 3. Look Inside Lightbox (Đọc thử 5 trang chuẩn biên tập) */}
+        {/* 3. MANGA CHAPTER READER (Trình Đọc Chapter Manga Chuyên Nghiệp) */}
         {isPreviewOpen && (() => {
-          const pages = buildComprehensivePreviewPages(book);
-          const current = pages[previewPage] || pages[0];
+          const activeChapObj = chapters.find((c) => c.chapter_number === selectedChapterNum) || chapters[0];
+          const chapPages = activeChapObj?.pages?.length > 0
+            ? activeChapObj.pages
+            : buildComprehensivePreviewPages(book).map((p) => ({
+                panelTitle: p.chapter,
+                sfx: 'ゴゴゴ',
+                image: book.cover_image,
+                caption: book.title,
+                dialogue: p.content[0] || '',
+                narration: p.content.slice(1).join(' '),
+              }));
+          const currentPanel = chapPages[previewPage] || chapPages[0];
           const themeClasses =
             readerTheme === 'light'
-              ? 'bg-white text-slate-800 border-stone-200'
-              : readerTheme === 'dark'
-              ? 'bg-slate-900 text-slate-100 border-slate-700'
-              : 'bg-[#FDF6E3] text-[#433422] border-[#E8D8B8]';
-          const textSizeClass =
-            fontSize === 'sm' ? 'text-xs leading-relaxed' : fontSize === 'lg' ? 'text-base leading-loose' : 'text-sm leading-relaxed';
+              ? 'reader-light bg-white text-slate-900 border-stone-300'
+              : readerTheme === 'sepia'
+              ? 'reader-sepia bg-[#FDF6E3] text-[#433422] border-[#E8D8B8]'
+              : 'bg-[#0B0F17] text-slate-100 border-amber-500/30';
 
           return (
-            <div className="mt-6 pt-5 border-t border-stone-200">
-              <div className={`rounded-2xl border p-5 sm:p-6 shadow-xl transition-colors ${themeClasses}`}>
-                
-                {/* Reader Header */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-current/15">
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-amber-600" />
-                    <div>
-                      <span className="text-xs font-black uppercase tracking-wider">
-                        Chế Độ Đọc Thử Biên Tập — Look Inside
-                      </span>
-                      <div className="text-[11px] opacity-75">{book.title} ({current.chapter})</div>
-                    </div>
+            <div className="mt-6 pt-5 border-t border-slate-700">
+              <div className={`rounded-2xl border p-4 sm:p-6 shadow-2xl transition-colors ${themeClasses}`}>
+                {chapterRewardToast && (
+                  <div className="mb-3 px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold flex items-center justify-between">
+                    <span>{chapterRewardToast}</span>
+                    <button type="button" onClick={() => setChapterRewardToast('')} className="text-[10px] underline cursor-pointer">Đóng</button>
+                  </div>
+                )}
+
+                {/* Reader Top Toolbar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-700/60">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <BookOpen className="w-5 h-5 text-amber-400" />
+                    <span className="text-xs font-black uppercase tracking-wider text-amber-400">
+                      Manga Reader
+                    </span>
+                    {chapters.length > 0 && (
+                      <select
+                        value={selectedChapterNum}
+                        onChange={(e) => {
+                          setSelectedChapterNum(Number(e.target.value));
+                          setPreviewPage(0);
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-[#161F30] border border-slate-700 text-xs font-bold text-white"
+                      >
+                        {chapters.map((c) => (
+                          <option key={c.chapter_number} value={c.chapter_number}>
+                            {c.title} ({c.views_count} lượt đọc)
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
 
-                  {/* Reading Settings */}
-                  <div className="flex items-center gap-1.5">
+                  {/* Mode & Theme Controls */}
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     <button
                       type="button"
-                      onClick={() => setReaderTheme('sepia')}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${readerTheme === 'sepia' ? 'ring-2 ring-amber-600 font-black' : 'opacity-70'}`}
+                      onClick={() => setReaderMode(readerMode === 'webtoon' ? 'paged' : 'webtoon')}
+                      className="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600/20 text-blue-300 border border-blue-500/40 cursor-pointer"
                     >
-                      Giấy Kem
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setReaderTheme('light')}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${readerTheme === 'light' ? 'ring-2 ring-blue-500 font-black' : 'opacity-70'}`}
-                    >
-                      <Sun className="w-3.5 h-3.5 inline mr-1" /> Sáng
+                      {readerMode === 'webtoon' ? '📜 Chế độ: Cuộn Dọc Webtoon' : '📖 Chế độ: Lật Từng Trang'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setReaderTheme('dark')}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${readerTheme === 'dark' ? 'ring-2 ring-indigo-400 font-black' : 'opacity-70'}`}
+                      className={`px-2 py-1 rounded-lg text-xs font-bold border cursor-pointer ${readerTheme === 'dark' ? 'border-amber-400 text-amber-300' : 'opacity-60 border-slate-600'}`}
                     >
-                      <Moon className="w-3.5 h-3.5 inline mr-1" /> Tối
+                      <Moon className="w-3.5 h-3.5 inline" /> Tối
                     </button>
                     <button
                       type="button"
-                      onClick={() => setFontSize(fontSize === 'sm' ? 'base' : fontSize === 'base' ? 'lg' : 'sm')}
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold border ml-1 opacity-80 hover:opacity-100"
+                      onClick={() => setReaderTheme('sepia')}
+                      className={`px-2 py-1 rounded-lg text-xs font-bold border cursor-pointer ${readerTheme === 'sepia' ? 'border-amber-600 font-black' : 'opacity-60 border-slate-600'}`}
                     >
-                      <Type className="w-3.5 h-3.5 inline mr-1" /> Cỡ Chữ ({fontSize.toUpperCase()})
+                      Kem
                     </button>
                   </div>
                 </div>
 
-                {/* Reader Body */}
-                <div className="space-y-4 min-h-[220px] font-serif-book">
-                  <h4 className="font-bold text-lg border-l-4 border-amber-600 pl-3">
-                    {current.chapter}
-                  </h4>
-                  {current.isCover && (
-                    <div className="w-32 h-44 mx-auto rounded-lg overflow-hidden shadow-md my-3 border border-current/20">
-                      <img src={current.image} alt={book.title} className="w-full h-full object-contain" />
+                {/* Manga Panels Render */}
+                {readerMode === 'webtoon' ? (
+                  <div className="space-y-6 max-h-[520px] overflow-y-auto pr-1">
+                    {chapPages.map((panel, pIdx) => (
+                      <div key={pIdx} className="rounded-2xl border border-slate-700/80 bg-[#131B2E]/90 p-4 space-y-3 text-slate-100">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-extrabold text-amber-300">{panel.panelTitle}</span>
+                          {panel.sfx && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-rose-950/90 border border-rose-500/50 text-rose-300 text-[11px] font-black tracking-wider">
+                              {panel.sfx}
+                            </span>
+                          )}
+                        </div>
+                        <div className="relative max-w-xs mx-auto rounded-xl overflow-hidden border-2 border-slate-700 shadow-2xl bg-slate-950">
+                          <img
+                            src={getImageUrl(panel.image || book.cover_image)}
+                            alt={panel.panelTitle}
+                            className="w-full h-72 object-contain bg-slate-950"
+                          />
+                        </div>
+                        {panel.dialogue && (
+                          <div className="p-3.5 rounded-2xl bg-slate-950/90 border-l-4 border-amber-400 text-sm font-bold italic text-amber-100">
+                            {panel.dialogue}
+                          </div>
+                        )}
+                        {panel.narration && (
+                          <p className="text-xs text-slate-300 leading-relaxed">{panel.narration}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="rounded-2xl border border-slate-700/80 bg-[#131B2E]/90 p-4 space-y-3 text-slate-100">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-amber-300">{currentPanel.panelTitle}</span>
+                        {currentPanel.sfx && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-rose-950/90 border border-rose-500/50 text-rose-300 text-[11px] font-black">
+                            {currentPanel.sfx}
+                          </span>
+                        )}
+                      </div>
+                      <div className="max-w-xs mx-auto rounded-xl overflow-hidden border-2 border-slate-700 bg-slate-950">
+                        <img
+                          src={getImageUrl(currentPanel.image || book.cover_image)}
+                          alt={currentPanel.panelTitle}
+                          className="w-full h-72 object-contain"
+                        />
+                      </div>
+                      {currentPanel.dialogue && (
+                        <div className="p-3.5 rounded-2xl bg-slate-950/90 border-l-4 border-amber-400 text-sm font-bold italic text-amber-100">
+                          {currentPanel.dialogue}
+                        </div>
+                      )}
+                      {currentPanel.narration && (
+                        <p className="text-xs text-slate-300 leading-relaxed">{currentPanel.narration}</p>
+                      )}
                     </div>
-                  )}
-                  {current.content.map((para, idx) => (
-                    <p key={idx} className={`${textSizeClass} whitespace-pre-line leading-relaxed`}>
-                      {para}
-                    </p>
-                  ))}
-                </div>
 
-                {/* Reader Pagination */}
-                <div className="flex items-center justify-between pt-4 mt-5 border-t border-current/15 text-xs font-bold">
-                  <button
-                    type="button"
-                    disabled={previewPage === 0}
-                    onClick={() => setPreviewPage((p) => Math.max(0, p - 1))}
-                    className="px-3 py-1.5 rounded-xl border border-current/20 disabled:opacity-30 flex items-center gap-1 cursor-pointer"
-                  >
-                    <ChevronLeft className="w-4 h-4" /> Trang trước
-                  </button>
-                  <span>
-                    Trang {previewPage + 1} / {pages.length}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={previewPage === pages.length - 1}
-                    onClick={() => setPreviewPage((p) => Math.min(pages.length - 1, p + 1))}
-                    className="px-3 py-1.5 rounded-xl border border-current/20 disabled:opacity-30 flex items-center gap-1 cursor-pointer"
-                  >
-                    Trang sau <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
+                    <div className="flex items-center justify-between pt-2 text-xs font-bold">
+                      <button
+                        type="button"
+                        disabled={previewPage === 0}
+                        onClick={() => setPreviewPage((p) => Math.max(0, p - 1))}
+                        className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 disabled:opacity-30 flex items-center gap-1 cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" /> Khung trước
+                      </button>
+                      <span>
+                        Khung {previewPage + 1} / {chapPages.length}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={previewPage === chapPages.length - 1}
+                        onClick={() => setPreviewPage((p) => Math.min(chapPages.length - 1, p + 1))}
+                        className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 disabled:opacity-30 flex items-center gap-1 cursor-pointer"
+                      >
+                        Khung sau <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Chapter Next/Prev Navigation */}
+                {chapters.length > 1 && (
+                  <div className="flex items-center justify-between pt-4 mt-4 border-t border-slate-700/60 text-xs font-bold">
+                    <button
+                      type="button"
+                      disabled={selectedChapterNum <= 1}
+                      onClick={() => {
+                        setSelectedChapterNum((c) => Math.max(1, c - 1));
+                        setPreviewPage(0);
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-35 flex items-center gap-1 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" /> Chương Trước
+                    </button>
+                    <span className="text-amber-300">
+                      Chương {selectedChapterNum} / {chapters.length}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={selectedChapterNum >= chapters.length}
+                      onClick={() => {
+                        setSelectedChapterNum((c) => Math.min(chapters.length, c + 1));
+                        setPreviewPage(0);
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold disabled:opacity-35 flex items-center gap-1 cursor-pointer"
+                    >
+                      Chương Tiếp Theo <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           );
         })()}
 
-        {/* 3. Author Bio Card (Tiểu sử tác giả) */}
-        <div className="mt-6 p-4 sm:p-5 bg-white rounded-2xl border border-[#E7DFD5] space-y-2">
-          <h3 className="font-serif-book font-bold text-base text-slate-900 flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-indigo-600" /> Tiểu sử tác giả: {book.author}
+        {/* 3. Author Bio Card */}
+        <div className="mt-6 p-4 sm:p-5 bg-[#161F30] rounded-2xl border border-slate-700 space-y-2">
+          <h3 className="font-serif-book font-bold text-base text-slate-100 flex items-center gap-2">
+            <UserCheck className="w-4 h-4 text-blue-400" /> Mangaka / Tác giả nguyên tác: {book.author}
           </h3>
-          <p className="text-xs text-slate-600 leading-relaxed font-sans-book">
-            {book.author} là một trong những ngòi bút có tầm ảnh hưởng sâu rộng trong lĩnh vực {book.category?.name || 'Văn học & Tri thức'}, nổi tiếng với lối viết khúc chiết, giàu tư liệu thực chứng và khả năng đúc kết những quy luật phức tạp thành các bài học gần gũi. Nhiều ấn phẩm của tác giả đã được dịch ra hơn 20 thứ tiếng và liên tục nằm trong danh sách bán chạy quốc tế.
+          <p className="text-xs text-slate-300 leading-relaxed font-sans-book">
+            {book.author} là tác giả đứng sau sự thành công vang dội của tác phẩm thuộc dòng {book.category?.name || 'Manga & Anime'}, nổi tiếng với nét vẽ giàu cảm xúc, cốt truyện nhiều tầng chiều sâu và hệ thống nhân vật để lại dấu ấn sâu đậm trong lòng hàng triệu người hâm mộ toàn cầu.
           </p>
         </div>
 
-        {/* 4. Đánh giá & Nhận xét (Social Proof) with Filter Tags & Spoiler Warning */}
-        <div className="mt-6 p-4 sm:p-5 bg-white rounded-2xl border border-[#E7DFD5] space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
-            <h3 className="font-serif-book font-bold text-base text-slate-900 flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-blue-600" /> Đánh Giá Từ Cộng Đồng Độc Giả ({reviews.length})
+        {/* 4. Đánh giá & Nhận xét (Thế Hệ Mới: Danh Hiệu Phát Sáng + Sticker Anime + Spoiler) */}
+        <div className="mt-6 p-4 sm:p-5 bg-[#161F30] rounded-2xl border border-slate-700 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+            <h3 className="font-serif-book font-bold text-base text-slate-100 flex items-center gap-2">
+              <MessageSquare className="w-4 h-4 text-blue-400" /> Cộng Đồng Đạo Hữu Bình Luận ({reviews.length})
             </h3>
 
-            {/* Filter Tags: Tất cả / Nội dung / Chất lượng in ấn */}
             <div className="flex items-center gap-1.5 text-xs">
               {[
                 { id: 'all', label: 'Tất cả' },
-                { id: 'content', label: 'Nội dung tác phẩm' },
+                { id: 'content', label: 'Cốt truyện & Nét vẽ' },
                 { id: 'paper', label: 'Giấy in & Đóng gói' },
               ].map((f) => (
                 <button
@@ -697,8 +881,8 @@ export default function BookDetailModal({
                   onClick={() => setActiveReviewFilter(f.id)}
                   className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                     activeReviewFilter === f.id
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-stone-100 text-slate-600 hover:bg-stone-200'
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'bg-[#131B2E] text-slate-300 hover:bg-[#1E293B] hover:text-white border border-slate-700'
                   }`}
                 >
                   {f.label}
@@ -709,17 +893,17 @@ export default function BookDetailModal({
 
           {/* Post Review Form */}
           {user ? (
-            <form onSubmit={handlePostReview} className="p-3.5 bg-stone-50 rounded-xl border border-stone-200 space-y-3">
+            <form onSubmit={handlePostReview} className="p-3.5 bg-[#131B2E] rounded-xl border border-slate-700 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="font-semibold text-slate-600">Mức sao:</span>
-                  <div className="flex gap-1 text-amber-500">
+                  <span className="font-semibold text-slate-300">Đánh giá:</span>
+                  <div className="flex gap-1 text-amber-400">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
                         key={star}
                         type="button"
                         onClick={() => setNewRating(star)}
-                        className={`p-0.5 ${newRating >= star ? 'text-amber-500' : 'text-stone-300'}`}
+                        className={`p-0.5 cursor-pointer ${newRating >= star ? 'text-amber-400' : 'text-slate-600'}`}
                       >
                         <Star className="w-4 h-4 fill-current" />
                       </button>
@@ -727,78 +911,136 @@ export default function BookDetailModal({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="font-semibold text-slate-600">Chủ đề nhận xét:</span>
+                <div className="flex items-center gap-3 text-xs">
+                  <label className="flex items-center gap-1.5 text-amber-300 font-semibold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isSpoilerChecked}
+                      onChange={(e) => setIsSpoilerChecked(e.target.checked)}
+                    />
+                    Cảnh báo Spoiler
+                  </label>
                   <select
                     value={reviewType}
                     onChange={(e) => setReviewType(e.target.value)}
-                    className="p-1 rounded border border-stone-300 bg-white font-medium text-slate-700"
+                    className="p-1.5 rounded-lg border border-slate-700 bg-[#161F30] font-medium text-slate-200 text-xs"
                   >
-                    <option value="content">Nội dung tác phẩm</option>
+                    <option value="content">Cốt truyện & Nét vẽ</option>
                     <option value="paper">Chất lượng giấy & Đóng gói</option>
                   </select>
                 </div>
               </div>
 
+              {/* Anime Reaction Stickers Picker */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[11px] text-slate-400 mr-1">Biểu cảm Anime:</span>
+                {ANIME_STICKERS.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setSelectedSticker(st.id)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer ${
+                      selectedSticker === st.id
+                        ? `${st.badge} ring-2 ring-amber-400 scale-105`
+                        : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="Viết nhận xét của bạn về cuốn sách này..."
+                  placeholder="Chia sẻ cảm nhận của bạn (+20 EXP, +5 💎 cho đánh giá đầu tiên)..."
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
-                  className="p-2 text-xs rounded-lg border border-stone-300 bg-white flex-1"
+                  className="p-2 text-xs rounded-lg border border-slate-700 bg-[#161F30] text-slate-100 placeholder-slate-400 flex-1 focus:outline-none focus:border-blue-500"
                 />
-                <button type="submit" disabled={loadingReview} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700">
+                <button type="submit" disabled={loadingReview} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold cursor-pointer">
                   <Send className="w-3.5 h-3.5 inline mr-1" /> Gửi
                 </button>
               </div>
             </form>
           ) : (
-            <div className="p-3 bg-stone-50 rounded-xl text-center text-xs text-slate-500">
-              Đăng nhập để chia sẻ cảm nhận của bạn về cuốn sách này.
+            <div className="p-3 bg-[#131B2E] rounded-xl text-center text-xs text-slate-400 border border-slate-700/60">
+              Đăng nhập để bình luận, gắn Sticker Anime và nhận thưởng Tu Vi!
             </div>
           )}
 
-          {/* Reviews List with Spoiler Warning */}
-          <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+          {/* Reviews List */}
+          <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
             {filteredReviews.length === 0 ? (
               <div className="text-center py-4 text-xs text-slate-400">
-                Chưa có nhận xét nào trong mục này.
+                Chưa có nhận xét nào trong mục này. Hãy là người đầu tiên đánh giá!
               </div>
             ) : (
               filteredReviews.map((rev) => {
-                const hasSpoiler = rev.comment?.toLowerCase().includes('kết cục') || rev.comment?.toLowerCase().includes('hung thủ') || rev.id % 2 === 0;
+                const hasSpoiler =
+                  rev.comment?.includes('[SPOILER]') ||
+                  rev.comment?.toLowerCase().includes('kết cục') ||
+                  rev.comment?.toLowerCase().includes('hung thủ');
                 const isUnmasked = unmaskedSpoilers[rev.id];
+                const realm = getCultivationRealm(rev.reader?.level || 1);
+                const stickerObj = ANIME_STICKERS.find((s) => s.id === rev.sticker_id);
 
                 return (
-                  <div key={rev.id} className="p-3 bg-stone-50 rounded-xl border border-stone-200/80 space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-800">{rev.reader?.name || 'Độc giả mến sách'}</span>
-                      <div className="flex text-amber-500">
+                  <div key={rev.id} className="p-3.5 bg-[#131B2E] rounded-xl border border-slate-700/80 space-y-2">
+                    <div className="flex items-center justify-between text-xs gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <AvatarFrame
+                          src={getImageUrl(rev.reader?.avatar_url)}
+                          frameUrl={getImageUrl(rev.reader?.avatar_frame_url)}
+                          size="xs"
+                          alt={rev.reader?.name}
+                        />
+                        <span className="font-bold text-slate-100">{rev.reader?.name || 'Độc giả'}</span>
+
+                        {rev.reader?.active_title_name && (
+                          <span className={`text-[9px] px-2 py-0.2 rounded-full border font-bold inline-flex items-center gap-1 ${rev.reader.active_title_color || 'bg-amber-950 text-amber-300 border-amber-500/40'}`}>
+                            <span>{rev.reader.active_title_icon || '👑'}</span>
+                            <span>{rev.reader.active_title_name}</span>
+                          </span>
+                        )}
+
+                        <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full border ${realm.badgeClass}`}>
+                          {realm.icon} Lv.{rev.reader?.level || 1} · {realm.title}
+                        </span>
+
+                        {stickerObj && (
+                          <span className={`text-[10px] font-bold px-2 py-0.2 rounded-full border ${stickerObj.badge}`}>
+                            {stickerObj.label}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex text-amber-400 shrink-0">
                         {[...Array(rev.rating || 5)].map((_, i) => (
                           <Star key={i} className="w-3 h-3 fill-current" />
                         ))}
                       </div>
                     </div>
 
-                    {/* Spoiler Mask Mechanism */}
                     {hasSpoiler && !isUnmasked ? (
-                      <div className="relative p-2 bg-amber-50/70 border border-amber-200/60 rounded-lg text-xs">
-                        <p className="spoiler-mask text-slate-700">{rev.comment}</p>
+                      <div className="relative p-2 bg-amber-950/40 border border-amber-800/60 rounded-lg text-xs">
+                        <p className="spoiler-mask text-slate-300">{rev.comment?.replace('[SPOILER] ', '')}</p>
                         <button
                           type="button"
                           onClick={() => setUnmaskedSpoilers({ ...unmaskedSpoilers, [rev.id]: true })}
-                          className="absolute inset-0 flex items-center justify-center bg-amber-100/80 backdrop-blur-xs font-bold text-amber-900 gap-1.5 rounded-lg cursor-pointer hover:bg-amber-100"
+                          className="absolute inset-0 flex items-center justify-center bg-amber-950/80 backdrop-blur-xs font-bold text-amber-300 gap-1.5 rounded-lg cursor-pointer hover:bg-amber-900/80"
                         >
-                          <EyeOff className="w-3.5 h-3.5 text-amber-700" />
-                          <span>Bình luận có thể tiết lộ nội dung (Spoiler) — Bấm để mở</span>
+                          <EyeOff className="w-3.5 h-3.5 text-amber-400" />
+                          <span>Bình luận có tiết lộ nội dung (Spoiler) — Bấm để xem</span>
                         </button>
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-700 font-sans-book">{rev.comment}</p>
+                      <p className="text-xs text-slate-300 font-sans-book leading-relaxed">
+                        {rev.comment?.replace('[SPOILER] ', '')}
+                      </p>
                     )}
 
-                    <div className="text-[10px] text-slate-400">{new Date(rev.created_at || Date.now()).toLocaleDateString('vi-VN')}</div>
+                    <div className="text-[10px] text-slate-500">{new Date(rev.created_at || Date.now()).toLocaleDateString('vi-VN')}</div>
                   </div>
                 );
               })
@@ -807,10 +1049,10 @@ export default function BookDetailModal({
         </div>
 
         {/* 5. Mobile Sticky Bottom Bar (Sticky Bar ghim chân màn hình trên điện thoại) */}
-        <div className="md:hidden sticky -bottom-5 sm:-bottom-7 -mx-5 sm:-mx-7 bg-white/95 backdrop-blur-md border-t border-[#E7DFD5] p-3 px-4 flex items-center justify-between gap-3 shadow-2xl z-30">
+        <div className="md:hidden sticky -bottom-5 sm:-bottom-7 -mx-5 sm:-mx-7 bg-[#131B2E]/95 backdrop-blur-md border-t border-slate-800 p-3 px-4 flex items-center justify-between gap-3 shadow-2xl z-30">
           <div>
             <div className="text-[10px] text-slate-400 uppercase font-bold">Giá ấn bản:</div>
-            <div className="font-serif-book font-extrabold text-base text-rose-600">
+            <div className="font-serif-book font-extrabold text-base text-rose-400">
               {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(currentPrice)}
             </div>
           </div>

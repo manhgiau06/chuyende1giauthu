@@ -24,6 +24,12 @@ import SendNotificationModal from './SendNotificationModal';
 import DigitalLibraryCardModal from './DigitalLibraryCardModal';
 import BookFindRequestModal from './BookFindRequestModal';
 import BookBroadcastEmailModal from './BookBroadcastEmailModal';
+import AvatarFrameModal from './AvatarFrameModal';
+import DailyCheckinModal from './DailyCheckinModal';
+import ReleaseScheduleModal from './ReleaseScheduleModal';
+import LinhThachShopModal from './LinhThachShopModal';
+import LeaderboardModal from './LeaderboardModal';
+import ContinueReadingBar from './ContinueReadingBar';
 import AIChatWidget from './AIChatWidget';
 
 const LibrarianView = lazy(() => import('./LibrarianView'));
@@ -67,6 +73,40 @@ export default function App() {
   const [isSendNotificationOpen, setIsSendNotificationOpen] = useState(false);
   const [isFindBookOpen, setIsFindBookOpen] = useState(false);
   const [isBroadcastEmailOpen, setIsBroadcastEmailOpen] = useState(false);
+  const [isAvatarFrameOpen, setIsAvatarFrameOpen] = useState(false);
+  const [isDailyCheckinOpen, setIsDailyCheckinOpen] = useState(false);
+  const [isReleaseScheduleOpen, setIsReleaseScheduleOpen] = useState(false);
+  const [isShopOpen, setIsShopOpen] = useState(false);
+  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+
+  const handleSelectBook = async (bookOrPartial) => {
+    if (!bookOrPartial) {
+      setSelectedBook(null);
+      return;
+    }
+    const extraProps = {};
+    if (bookOrPartial.resumePage !== undefined) extraProps.resumePage = bookOrPartial.resumePage;
+    if (bookOrPartial.resumeChapter !== undefined) extraProps.resumeChapter = bookOrPartial.resumeChapter;
+
+    if (bookOrPartial.sale_price !== undefined && bookOrPartial.author && bookOrPartial.cover_image) {
+      setSelectedBook(bookOrPartial);
+      return;
+    }
+
+    const foundLocal = books.find((b) => Number(b.id) === Number(bookOrPartial.id));
+    if (foundLocal) {
+      setSelectedBook({ ...foundLocal, ...extraProps });
+      return;
+    }
+
+    try {
+      const res = await api.get(`/books/${bookOrPartial.id}`);
+      const fullBook = res.data.book || res.data;
+      setSelectedBook({ ...fullBook, ...extraProps });
+    } catch {
+      setSelectedBook(bookOrPartial);
+    }
+  };
   const [notificationCount, setNotificationCount] = useState(0);
   const [paymentInfo, setPaymentInfo] = useState(null);
 
@@ -338,7 +378,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#FAF8F5] text-slate-800">
+    <div className="min-h-screen flex flex-col justify-between bg-[#0B0F17] text-slate-100">
       <div>
         {/* 2. Top Header with Central Smart Search & Mega Menu */}
         <Navbar
@@ -364,10 +404,15 @@ export default function App() {
           }}
           onOpenDigitalCard={() => setIsDigitalCardOpen(true)}
           onOpenFindBook={() => setIsFindBookOpen(true)}
+          onOpenAvatarFrames={() => setIsAvatarFrameOpen(true)}
+          onOpenDailyCheckin={() => setIsDailyCheckinOpen(true)}
+          onOpenReleaseSchedule={() => setIsReleaseScheduleOpen(true)}
+          onOpenShop={() => setIsShopOpen(true)}
+          onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
           searchKeyword={searchKeyword}
           setSearchKeyword={setSearchKeyword}
           allBooks={books}
-          onSelectBook={setSelectedBook}
+          onSelectBook={handleSelectBook}
           categories={categoryList}
           onSelectCategory={(id) => setSelectedCategory(id)}
         />
@@ -433,24 +478,24 @@ export default function App() {
 
             {/* 2. Breadcrumbs Navigation (Thanh điều hướng phân cấp) */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-1 text-xs">
-              <nav className="flex items-center gap-1.5 text-slate-500 font-medium">
+              <nav className="flex items-center gap-1.5 text-slate-400 font-medium">
                 <button 
                   onClick={resetAllFilters}
-                  className="hover:text-blue-700 transition-colors flex items-center gap-1"
+                  className="hover:text-blue-400 transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <Home className="w-3.5 h-3.5" /> Trang Chủ
                 </button>
                 <span>/</span>
                 <button 
                   onClick={() => { setSelectedCategory(null); setSearchKeyword(''); }}
-                  className={`hover:text-blue-700 transition-colors ${!selectedCategory && !searchKeyword ? 'text-slate-900 font-bold' : ''}`}
+                  className={`hover:text-blue-400 transition-colors cursor-pointer ${!selectedCategory && !searchKeyword ? 'text-slate-100 font-bold' : ''}`}
                 >
                   Kho Sách
                 </button>
                 {selectedCategory && (
                   <>
                     <span>/</span>
-                    <span className="text-slate-900 font-bold">
+                    <span className="text-slate-100 font-bold">
                       {categoryList.find(c => c.id === selectedCategory)?.name || 'Thể loại'}
                     </span>
                   </>
@@ -458,7 +503,7 @@ export default function App() {
                 {searchKeyword && (
                   <>
                     <span>/</span>
-                    <span className="text-blue-700 font-bold bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
+                    <span className="text-blue-300 font-bold bg-blue-950/80 px-2 py-0.5 rounded-md border border-blue-700/60">
                       Từ khóa: "{searchKeyword}"
                     </span>
                   </>
@@ -469,7 +514,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="text-xs font-bold text-rose-600 hover:text-rose-700 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-rose-400 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" /> Đặt lại tất cả bộ lọc
                 </button>
@@ -483,8 +528,8 @@ export default function App() {
                   onClick={() => setSelectedCategory(null)}
                   className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
                     selectedCategory === null 
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20' 
-                      : 'bg-white text-slate-700 hover:text-blue-700 hover:bg-stone-50 border border-[#E7DFD5]'
+                      ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30' 
+                      : 'bg-[#131B2E] text-slate-300 hover:text-white hover:bg-[#1E293B] border border-slate-700/80'
                   }`}
                 >
                   Tất Cả Thể Loại
@@ -495,8 +540,8 @@ export default function App() {
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer ${
                       selectedCategory === cat.id 
-                        ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20' 
-                        : 'bg-white text-slate-700 hover:text-blue-700 hover:bg-stone-50 border border-[#E7DFD5]'
+                        ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30' 
+                        : 'bg-[#131B2E] text-slate-300 hover:text-white hover:bg-[#1E293B] border border-slate-700/80'
                     }`}
                   >
                     {cat.name} ({cat.books_count || 0})
@@ -515,13 +560,13 @@ export default function App() {
               </div>
 
               {/* 2. Faceted Filters Toolbar & Toggler */}
-              <div className="bg-white p-3.5 rounded-2xl border border-[#E7DFD5] shadow-xs space-y-3 text-xs">
+              <div className="bg-[#131B2E] p-3.5 rounded-2xl border border-slate-700/80 shadow-md space-y-3 text-xs text-slate-200">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   
                   {/* Quick Availability Filters */}
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-slate-700 flex items-center gap-1">
-                      <Filter className="w-3.5 h-3.5 text-blue-600" /> Tình trạng:
+                    <span className="font-bold text-slate-200 flex items-center gap-1">
+                      <Filter className="w-3.5 h-3.5 text-blue-400" /> Tình trạng:
                     </span>
                     {[
                       { id: 'all', label: 'Tất cả sách' },
@@ -535,7 +580,7 @@ export default function App() {
                         className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
                           availabilityFilter === f.id
                             ? 'bg-blue-600 text-white shadow-sm'
-                            : 'bg-stone-100 text-slate-700 hover:bg-stone-200'
+                            : 'bg-[#161F30] text-slate-300 hover:bg-[#1E293B] hover:text-white border border-slate-700/60'
                         }`}
                       >
                         {f.label}
@@ -559,21 +604,21 @@ export default function App() {
                       onClick={() => setShowFacetedFilters(!showFacetedFilters)}
                       className={`px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
                         showFacetedFilters
-                          ? 'bg-amber-50 text-amber-800 border-amber-300'
-                          : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-50'
+                          ? 'bg-amber-950/70 text-amber-300 border-amber-700/70'
+                          : 'bg-[#161F30] text-slate-300 border-slate-700/60 hover:bg-slate-800 hover:text-white'
                       }`}
                     >
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-amber-600" />
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
                       <span>Bộ Lọc Chuyên Sâu</span>
                     </button>
 
                     <div className="flex items-center gap-1.5">
-                      <ArrowUpDown className="w-3.5 h-3.5 text-blue-600" />
-                      <span className="font-bold text-slate-700">Sắp xếp:</span>
+                      <ArrowUpDown className="w-3.5 h-3.5 text-blue-400" />
+                      <span className="font-bold text-slate-200">Sắp xếp:</span>
                       <select
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
-                        className="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-white font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-xl border border-slate-700 bg-[#161F30] font-bold text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer"
                       >
                         <option value="newest">Mới cập nhật</option>
                         <option value="price_asc">Giá bán: Thấp → Cao</option>
@@ -583,7 +628,7 @@ export default function App() {
                       </select>
                     </div>
 
-                    <span className="px-2.5 py-1 bg-stone-100 text-slate-700 border border-stone-200 rounded-xl font-bold">
+                    <span className="px-2.5 py-1 bg-[#161F30] text-slate-300 border border-slate-700 rounded-xl font-bold">
                       {displayedBooks.length} / {totalBooks} sách
                     </span>
                   </div>
@@ -591,15 +636,15 @@ export default function App() {
 
                 {/* 2. Faceted Filter Detailed Panel */}
                 {showFacetedFilters && (
-                  <div className="pt-3 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 animate-in fade-in">
+                  <div className="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 animate-in fade-in">
                     
                     {/* Khoảng giá */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-800 block">Khoảng giá sách:</label>
+                      <label className="font-bold text-slate-200 block">Khoảng giá sách:</label>
                       <select
                         value={priceRange}
                         onChange={(e) => setPriceRange(e.target.value)}
-                        className="w-full p-2 rounded-xl border border-stone-200 bg-stone-50 font-medium text-slate-700"
+                        className="w-full p-2 rounded-xl border border-slate-700 bg-[#161F30] font-medium text-slate-200"
                       >
                         <option value="all">Tất cả mức giá</option>
                         <option value="under100k">Dưới 100.000đ</option>
@@ -610,11 +655,11 @@ export default function App() {
 
                     {/* Nhà xuất bản */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-800 block">Nhà xuất bản:</label>
+                      <label className="font-bold text-slate-200 block">Nhà xuất bản:</label>
                       <select
                         value={publisherFilter}
                         onChange={(e) => setPublisherFilter(e.target.value)}
-                        className="w-full p-2 rounded-xl border border-stone-200 bg-stone-50 font-medium text-slate-700"
+                        className="w-full p-2 rounded-xl border border-slate-700 bg-[#161F30] font-medium text-slate-200"
                       >
                         <option value="all">Tất cả NXB</option>
                         <option value="Trẻ">NXB Trẻ</option>
@@ -627,11 +672,11 @@ export default function App() {
 
                     {/* Định dạng bìa */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-800 block">Định dạng bìa:</label>
+                      <label className="font-bold text-slate-200 block">Định dạng bìa:</label>
                       <select
                         value={coverFormatFilter}
                         onChange={(e) => setCoverFormatFilter(e.target.value)}
-                        className="w-full p-2 rounded-xl border border-stone-200 bg-stone-50 font-medium text-slate-700"
+                        className="w-full p-2 rounded-xl border border-slate-700 bg-[#161F30] font-medium text-slate-200"
                       >
                         <option value="all">Tất cả định dạng</option>
                         <option value="paperback">Bìa mềm (Paperback)</option>
@@ -642,11 +687,11 @@ export default function App() {
 
                     {/* Ngôn ngữ */}
                     <div className="space-y-1.5">
-                      <label className="font-bold text-slate-800 block">Ngôn ngữ:</label>
+                      <label className="font-bold text-slate-200 block">Ngôn ngữ:</label>
                       <select
                         value={languageFilter}
                         onChange={(e) => setLanguageFilter(e.target.value)}
-                        className="w-full p-2 rounded-xl border border-stone-200 bg-stone-50 font-medium text-slate-700"
+                        className="w-full p-2 rounded-xl border border-slate-700 bg-[#161F30] font-medium text-slate-200"
                       >
                         <option value="all">Tất cả ngôn ngữ</option>
                         <option value="vi">Tiếng Việt</option>
@@ -663,11 +708,11 @@ export default function App() {
             {loading ? (
               <div className="text-center py-20 text-slate-400">Đang tải danh mục sách chuẩn biên tập...</div>
             ) : displayedBooks.length === 0 ? (
-              <div className="text-center py-20 p-8 bg-white rounded-2xl border border-[#E7DFD5] space-y-4">
+              <div className="text-center py-20 p-8 bg-[#131B2E] rounded-2xl border border-slate-700/80 space-y-4">
                 <BookOpen className="w-12 h-12 text-slate-400 mx-auto" />
                 <div>
-                  <h3 className="font-serif-book text-lg font-bold text-slate-800">Không tìm thấy đầu sách nào</h3>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <h3 className="font-serif-book text-lg font-bold text-slate-100">Không tìm thấy đầu sách nào</h3>
+                  <p className="text-xs text-slate-400 mt-1">
                     Bạn chưa tìm thấy sách mình cần trong kho hiện tại? Hãy gửi yêu cầu để Thủ thư tìm giúp hoặc xóa bộ lọc tìm kiếm!
                   </p>
                 </div>
@@ -713,7 +758,7 @@ export default function App() {
                       type="button"
                       disabled={currentPage <= 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      className="px-3.5 py-2 rounded-xl bg-white border border-[#E7DFD5] text-xs font-bold text-slate-700 hover:bg-stone-50 disabled:opacity-40 flex items-center gap-1 shadow-xs cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-[#161F30] border border-slate-700 text-xs font-bold text-slate-200 hover:bg-[#1E293B] hover:text-white disabled:opacity-30 disabled:hover:bg-[#161F30] flex items-center gap-1 shadow-xs cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" /> Trước
                     </button>
@@ -725,8 +770,8 @@ export default function App() {
                         onClick={() => setCurrentPage(pageNum)}
                         className={`w-9 h-9 rounded-xl text-xs font-extrabold transition-all shadow-xs cursor-pointer ${
                           currentPage === pageNum
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-white text-slate-700 border border-[#E7DFD5] hover:bg-stone-50'
+                            ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30'
+                            : 'bg-[#161F30] text-slate-200 border border-slate-700 hover:bg-[#1E293B] hover:text-white'
                         }`}
                       >
                         {pageNum}
@@ -737,7 +782,7 @@ export default function App() {
                       type="button"
                       disabled={currentPage >= lastPage}
                       onClick={() => setCurrentPage((p) => Math.min(lastPage, p + 1))}
-                      className="px-3.5 py-2 rounded-xl bg-white border border-[#E7DFD5] text-xs font-bold text-slate-700 hover:bg-stone-50 disabled:opacity-40 flex items-center gap-1 shadow-xs cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-[#161F30] border border-slate-700 text-xs font-bold text-slate-200 hover:bg-[#1E293B] hover:text-white disabled:opacity-30 disabled:hover:bg-[#161F30] flex items-center gap-1 shadow-xs cursor-pointer"
                     >
                       Sau <ChevronRight className="w-4 h-4" />
                     </button>
@@ -751,12 +796,12 @@ export default function App() {
       </div>
 
       {/* Editorial Footer */}
-      <footer className="border-t border-[#E7DFD5] py-8 bg-[#1E293B] text-center text-xs text-stone-300">
+      <footer className="border-t border-slate-800/90 py-8 bg-[#0B0F17] text-center text-xs text-slate-400">
         <div className="max-w-7xl mx-auto px-4 space-y-2">
-          <p className="font-serif-book font-bold text-sm text-stone-100">
+          <p className="font-serif-book font-bold text-sm text-slate-200">
             © 2026 THƯ VIỆN ONLINE — Hệ Thống Quản Lý Thư Viện Tri Thức Số & Bán Sách Trực Tuyến
           </p>
-          <p className="text-stone-400">
+          <p className="text-slate-400">
             Tuân thủ Chuẩn Thiết Kế Giao Diện Thị Giác, Tìm Kiếm Đa Trường, Đọc Thử Look Inside, Combo Tiết Kiệm & Giỏ Hàng Trượt Mini Cart
           </p>
         </div>
@@ -780,6 +825,7 @@ export default function App() {
         onBorrow={handleBorrowBook}
         onAddToCart={handleAddToCart}
         user={user}
+        onUpdateUser={setUser}
         onFilterByAuthor={(author) => {
           setSearchKeyword(author);
           setSelectedCategory(null);
@@ -802,6 +848,7 @@ export default function App() {
         onRemoveFromCart={handleRemoveFromCart}
         onClearCart={() => setCart([])}
         onOpenPayment={handleOpenPayment}
+        onOpenShop={() => setIsShopOpen(true)}
         user={user}
       />
 
@@ -829,11 +876,62 @@ export default function App() {
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         user={user}
+        onOpenAvatarFrames={() => setIsAvatarFrameOpen(true)}
+        onOpenShop={() => setIsShopOpen(true)}
         onUpdateSuccess={(updatedUser) => {
           setUser(updatedUser);
           showToast('Đã cập nhật thông tin hồ sơ!');
         }}
       />
+
+      <AvatarFrameModal
+        isOpen={isAvatarFrameOpen}
+        onClose={() => setIsAvatarFrameOpen(false)}
+        user={user}
+        onOpenShop={() => setIsShopOpen(true)}
+        onUpdateUser={(updatedUser) => {
+          setUser(updatedUser);
+          showToast('Đã cập nhật trang bị bảo vật!');
+        }}
+      />
+
+      <LeaderboardModal
+        isOpen={isLeaderboardOpen}
+        onClose={() => setIsLeaderboardOpen(false)}
+        onSelectBook={handleSelectBook}
+      />
+
+      <LinhThachShopModal
+        isOpen={isShopOpen}
+        onClose={() => setIsShopOpen(false)}
+        currentUser={user}
+        onUpdateUser={(updatedUser) => {
+          setUser(updatedUser);
+        }}
+        onOpenCheckin={() => {
+          setIsShopOpen(false);
+          setIsDailyCheckinOpen(true);
+        }}
+      />
+
+      <DailyCheckinModal
+        isOpen={isDailyCheckinOpen}
+        onClose={() => setIsDailyCheckinOpen(false)}
+        user={user}
+        onUpdateUser={(updatedUser) => {
+          setUser(updatedUser);
+        }}
+      />
+
+      <ReleaseScheduleModal
+        isOpen={isReleaseScheduleOpen}
+        onClose={() => setIsReleaseScheduleOpen(false)}
+        onSelectBook={handleSelectBook}
+        user={user}
+        allBooks={books}
+      />
+
+      <ContinueReadingBar onSelectBook={handleSelectBook} />
 
       <CategoryManageModal
         isOpen={isCategoryManageOpen}
@@ -860,7 +958,7 @@ export default function App() {
       <WishlistModal
         isOpen={isWishlistOpen}
         onClose={() => setIsWishlistOpen(false)}
-        onSelectBook={setSelectedBook}
+        onSelectBook={handleSelectBook}
         onBorrow={handleBorrowBook}
         onAddToCart={handleAddToCart}
         user={user}
@@ -891,7 +989,7 @@ export default function App() {
         onClose={() => setIsFindBookOpen(false)}
         user={user}
         initialKeyword={searchKeyword}
-        onSelectBook={setSelectedBook}
+        onSelectBook={handleSelectBook}
         onSuccess={(message) => showToast(message)}
       />
 
@@ -901,7 +999,7 @@ export default function App() {
         onBroadcastSuccess={(data) => showToast(data.message)}
       />
 
-      <AIChatWidget onSelectBook={setSelectedBook} />
+      <AIChatWidget onSelectBook={handleSelectBook} />
     </div>
   );
 }

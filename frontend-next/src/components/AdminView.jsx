@@ -3,10 +3,14 @@ import React, { useState, useEffect } from 'react';
 import { 
   Shield, TrendingUp, BookOpen, AlertTriangle, Download, UserPlus, Settings, 
   CheckCircle, Zap, Users, Lock, Unlock, KeyRound, Trash2, Search, X, 
-  Sparkles, CheckCircle2, UserCheck, ShieldAlert, ShieldCheck, Mail
+  Sparkles, CheckCircle2, UserCheck, ShieldAlert, ShieldCheck, Mail, Gem, ShoppingBag
 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 import BookBroadcastEmailModal from './BookBroadcastEmailModal';
+import AdminAvatarFramesPanel from './AdminAvatarFramesPanel';
+import AdminAvatarsPanel from './AdminAvatarsPanel';
+import AdminShopPanel from './AdminShopPanel';
+import AvatarFrame from './AvatarFrame';
 
 export default function AdminView({ user }) {
   const [activeAdminTab, setActiveAdminTab] = useState('users'); // 'users' or 'reports'
@@ -232,6 +236,18 @@ export default function AdminView({ user }) {
             >
               <TrendingUp className="w-4 h-4" /> Thống Kê & Cấu Hình
             </button>
+            <button
+              onClick={() => setActiveAdminTab('shop')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeAdminTab === 'shop' || activeAdminTab === 'avatars' || activeAdminTab === 'frames'
+                  ? 'bg-gradient-to-r from-amber-600 to-yellow-600 text-slate-950 shadow-md'
+                  : 'text-slate-600 hover:text-amber-700 hover:bg-slate-200/60'
+              }`}
+            >
+              <ShoppingBag className="w-4 h-4 text-slate-950" />
+              <span>Tiệm Linh Thạch (Quản Lý Shop)</span>
+              <span className="text-[10px] px-1 rounded bg-amber-400/30 text-slate-950 font-bold border border-amber-500/40">Thêm · Xóa · Sửa</span>
+            </button>
           </div>
         </div>
       </div>
@@ -375,17 +391,12 @@ export default function AdminView({ user }) {
                           {/* User Avatar & Info */}
                           <td className="p-4">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-blue-200 bg-blue-100 flex items-center justify-center text-blue-800 font-bold text-xs shrink-0 relative">
-                                {u.avatar_url ? (
-                                  <img
-                                    src={getImageUrl(u.avatar_url)}
-                                    alt={u.name}
-                                    className="w-full h-full object-cover"
-                                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                                  />
-                                ) : null}
-                                <span>{u.name?.charAt(0)?.toUpperCase() || 'U'}</span>
-                              </div>
+                              <AvatarFrame
+                                src={getImageUrl(u.avatar_url)}
+                                frameUrl={getImageUrl(u.avatar_frame_url)}
+                                size="sm"
+                                alt={u.name}
+                              />
                               <div>
                                 <div className="font-bold text-slate-900 flex items-center gap-1.5">
                                   {u.name}
@@ -714,6 +725,13 @@ export default function AdminView({ user }) {
             </form>
           </div>
         </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB: TRUNG TÂM QUẢN LÝ TIỆM LINH THẠCH (SHOP AVATAR & KHUNG VIỀN) */}
+      {/* ========================================================================= */}
+      {(activeAdminTab === 'shop' || activeAdminTab === 'avatars' || activeAdminTab === 'frames') && (
+        <AdminShopPanel defaultTab={activeAdminTab === 'frames' ? 'frames' : 'avatars'} />
       )}
 
       {/* ========================================================================= */}

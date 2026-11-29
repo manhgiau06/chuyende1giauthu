@@ -1,0 +1,37 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fireGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#FF1E00" />
+      <stop offset="50%" stop-color="#FF5400" />
+      <stop offset="85%" stop-color="#FFB703" />
+      <stop offset="100%" stop-color="#FFFF3F" />
+    </linearGradient>
+    <filter id="fireGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <!-- Flame Ring Body -->
+  <circle cx="250" cy="250" r="210" stroke="url(#fireGrad)" stroke-width="12" filter="url(#fireGlow)" />
+  <circle cx="250" cy="250" r="195" stroke="#FFFF3F" stroke-width="4" opacity="0.9" />
+  <!-- Flame Tongues around circle -->
+  <g fill="url(#fireGrad)" filter="url(#fireGlow)">
+    <!-- Top Flame -->
+    <path d="M250 15 Q265 80 280 100 Q250 90 235 110 Q230 60 250 15Z" />
+    <path d="M220 40 Q235 90 240 120 Q225 105 210 120 Q205 70 220 40Z" opacity="0.9" />
+    <path d="M280 40 Q265 90 260 120 Q275 105 290 120 Q295 70 280 40Z" opacity="0.9" />
+    <!-- Bottom Flame Crest -->
+    <path d="M250 485 Q235 420 220 400 Q250 410 265 390 Q270 440 250 485Z" />
+    <!-- Right Flame Crest -->
+    <path d="M485 250 Q420 235 400 220 Q410 250 390 265 Q440 270 485 250Z" />
+    <!-- Left Flame Crest -->
+    <path d="M15 250 Q80 265 100 280 Q90 250 110 235 Q60 230 15 250Z" />
+    <!-- Additional fire embers -->
+    <circle cx="160" cy="60" r="6" fill="#FFFF3F" />
+    <circle cx="340" cy="60" r="6" fill="#FFFF3F" />
+    <circle cx="430" cy="160" r="7" fill="#FFB703" />
+    <circle cx="70" cy="160" r="7" fill="#FFB703" />
+    <circle cx="430" cy="340" r="7" fill="#FF5400" />
+    <circle cx="70" cy="340" r="7" fill="#FF5400" />
+  </g>
+</svg>
