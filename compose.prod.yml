@@ -1,0 +1,83 @@
+# compose.prod.yml — Cấu hình Production trên VPS (dùng image build sẵn từ ghcr.io theo mã commit APP_TAG)
+# Không bind-mount source code từ VPS để đảm bảo mỗi phiên bản chạy đúng image đã đóng gói theo tag.
+
+name: chuyende1
+
+services:
+  db:
+    image: mysql:8.4
+    command: --innodb-buffer-pool-size=128M --max-connections=50 --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Chưa đặt DB_ROOT_PASSWORD trong .env}
+      MYSQL_DATABASE: ${DB_NAME:-chuyende1}
+      MYSQL_USER: ${DB_USER:-chuyende1_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Chưa đặt DB_PASSWORD trong .env}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    image: ghcr.io/manhgiau06/chuyende1giauthu/backend:${APP_TAG:?Chưa đặt APP_TAG trong .env}
+    environment:
+      PORT: "8000"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-chuyende1}
+      DB_USER: ${DB_USER:-chuyende1_user}
+      DB_PASSWORD: ${DB_PASSWORD:?Chưa đặt DB_PASSWORD trong .env}
+      APP_KEY: ${APP_KEY:?Chưa đặt APP_KEY trong .env}
+      NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-}
+      WATCHPACK_POLLING: "false"
+    volumes:
+      - uploads:/app/public/storage
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8000/api/up || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/manhgiau06/chuyende1giauthu/frontend:${APP_TAG:?Chưa đặt APP_TAG trong .env}
+    environment:
+      VITE_BACKEND_URL: ${VITE_BACKEND_URL:-}
+      VITE_BACKEND_TARGET: http://backend:8000
+      CHOKIDAR_USEPOLLING: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5173 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  uploads:
+  caddy-data:
+  caddy-config:

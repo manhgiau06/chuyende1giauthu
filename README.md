@@ -124,3 +124,46 @@ docker compose ps               # Xem trạng thái hoạt động của các h�
 docker compose logs -f          # Xem nhật ký (logs) theo thời gian thực
 docker compose down             # Dừng hệ thống (dữ liệu DB và uploads vẫn an toàn)
 ```
+
+---
+
+## 🚀 QUY TRÌNH CI/CD TỰ ĐỘNG (GitHub Actions → GHCR → VPS)
+
+Dự án đã tích hợp sẵn dây chuyền **Continuous Integration / Continuous Deployment** theo đúng kiến trúc 3 Job nối tiếp:
+
+1. **JOB 1 — `test` (CI — chạy trên mọi Pull Request & Push `main`)**:
+   - Cài thư viện Frontend, chạy unit test (`node --test tests/ci.test.mjs`), build kiểm tra `vite build` và kiểm tra cả 2 `Dockerfile` bằng `hadolint/hadolint:v2.12.0`.
+   - Nếu có lỗi → PR báo đỏ **✗** và bị khóa nút Merge (sau khi bật Branch Protection trên `main`).
+2. **JOB 2 — `build` (CD — chỉ chạy khi merge vào `main`)**:
+   - Đóng gói và đẩy đồng bộ 2 Docker image lên `ghcr.io` với **tag = mã commit 40 ký tự (`${{ github.sha }}`)**, không dùng `:latest`:
+     - `ghcr.io/manhgiau06/chuyende1giauthu/backend:<commit-sha>`
+     - `ghcr.io/manhgiau06/chuyende1giauthu/frontend:<commit-sha>`
+3. **JOB 3 — `deploy` (CD — tự động SSH vào VPS)**:
+   - Nạp khóa SSH riêng `DEPLOY_KEY` vào `ssh-agent`, đối chiếu vân tay máy chủ qua `KNOWN_HOSTS` (không dùng `StrictHostKeyChecking=no`).
+   - Gọi `scripts/deploy.sh <commit-sha>`: kéo image mới → khởi động lại `backend` & `frontend` → kiểm tra sức khỏe `https://giauthu.duckdns.org/up` → ghi `.last-good-tag`. Nếu bản mới hỏng, script **tự quay lui về bản tốt gần nhất** và báo đỏ job trên GitHub.
+
+### Lưu ý bảo mật & đánh đổi khi mở cổng SSH 22 trên Azure
+- Mở cổng `22` cho `Any` trên Azure NSG để GitHub Actions runner kết nối được chỉ an toàn khi **đã tắt hoàn toàn đăng nhập bằng mật khẩu** (`PasswordAuthentication no`, `PermitRootLogin no`) và khuyến nghị cài thêm `fail2ban`.
+- Tài khoản `deploy` thuộc nhóm `docker`, chỉ dùng khóa SSH riêng lưu trong **GitHub Secrets** (`DEPLOY_KEY`).
+
+### Nhật ký đo đạc triển khai (Trước & Sau CI/CD)
+| Tiêu chí | Triển khai thủ công (Trước) | Triển khai CI/CD (Sau) |
+| :--- | :--- | :--- |
+| Số lệnh gõ tay trên VPS | 6–8 lệnh SSH / Docker | **0 lệnh** (chỉ bấm Merge PR) |
+| Thời gian từ Merge → Website cập nhật | ~8–15 phút (dễ quên bước) | *(Điền số đo thực tế sau lần merge đầu: ~3–5 phút)* |
+| Khả năng quay lui khi bản mới lỗi | Sửa tay, mất nhiều phút | **Tự động quay lui** về `.last-good-tag` (hoặc chạy tay `scripts/deploy.sh <mã-cũ>`) |
+
+### Thẻ lệnh nhanh trên VPS
+```bash
+# Xem bản commit đang chạy trên máy chủ
+cat /opt/chuyende1/.last-good-tag
+
+# Xem trạng thái container production
+cd /opt/chuyende1 && docker compose -f compose.prod.yml ps
+
+# Kiểm tra sức khỏe hệ thống (Caddy -> Backend -> MySQL)
+curl -I https://giauthu.duckdns.org/up
+
+# Quay lui thủ công về 1 commit cũ bất kỳ
+sudo -iu deploy /opt/chuyende1/scripts/deploy.sh <mã-commit-cũ>
+```

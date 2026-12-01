@@ -1,0 +1,99 @@
+name: CI-CD
+
+on:
+  pull_request:          # mở/cập nhật PR -> chỉ chạy job test
+  push:
+    branches: [main]     # merge vào main -> test -> build -> deploy
+  workflow_dispatch:     # cho phép kích hoạt tay từ tab Actions khi cần
+
+permissions:
+  contents: read         # quyền tối thiểu cho mọi job
+
+env:
+  BACKEND_IMAGE: ghcr.io/manhgiau06/chuyende1giauthu/backend
+  FRONTEND_IMAGE: ghcr.io/manhgiau06/chuyende1giauthu/frontend
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Cài đặt Node.js 22
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: "22"
+
+      - name: Cài thư viện Frontend
+        run: npm --prefix frontend ci
+
+      - name: Chạy unit test & kiểm tra cấu hình CI/CD
+        run: node --test tests/ci.test.mjs
+
+      - name: Kiểm tra build Frontend (Vite)
+        run: npm --prefix frontend run build
+
+      - name: Kiểm tra Dockerfile Frontend bằng Hadolint
+        run: docker run --rm -i hadolint/hadolint:v2.12.0 hadolint --failure-threshold warning --ignore DL3008 --ignore DL3018 - < frontend/Dockerfile
+
+      - name: Kiểm tra Dockerfile Backend bằng Hadolint
+        run: docker run --rm -i hadolint/hadolint:v2.12.0 hadolint --failure-threshold warning --ignore DL3008 --ignore DL3018 - < frontend-next/Dockerfile
+
+  build:
+    needs: test                                                # chỉ chạy khi job test xanh
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write                                          # job này cần quyền đẩy image lên ghcr.io
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Đăng nhập ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build & Đẩy image Backend (tag = mã commit)
+        run: |
+          docker build -t "$BACKEND_IMAGE:${{ github.sha }}" ./frontend-next
+          docker push "$BACKEND_IMAGE:${{ github.sha }}"
+
+      - name: Build & Đẩy image Frontend (tag = mã commit)
+        run: |
+          docker build -t "$FRONTEND_IMAGE:${{ github.sha }}" ./frontend
+          docker push "$FRONTEND_IMAGE:${{ github.sha }}"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency: production                                    # không cho 2 lần deploy chạy chồng nhau
+    steps:
+      - name: Gọi deploy.sh trên VPS qua SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
+        run: |
+          eval "$(ssh-agent -s)"
+          echo "$DEPLOY_KEY" | tr -d '\r' | ssh-add -
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          APP_DIR="${VPS_APP_DIR:-/opt/chuyende1}"
+          ssh deploy@"$VPS_HOST" "${APP_DIR}/scripts/deploy.sh ${{ github.sha }}"
+
+      - name: Gửi thông báo Discord/Webhook (tùy chọn nếu có secret)
+        if: always()
+        env:
+          NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ -n "$NOTIFY_WEBHOOK_URL" ]; then
+            curl -fsS -H "Content-Type: application/json" \
+              -d "{\"content\":\"🚀 Deploy chuyende1 (${GITHUB_SHA:0:7}): **${JOB_STATUS}** — https://giauthu.duckdns.org\"}" \
+              "$NOTIFY_WEBHOOK_URL" || true
+          else
+            echo "Bỏ qua thông báo (chưa cấu hình secret NOTIFY_WEBHOOK_URL)."
+          fi

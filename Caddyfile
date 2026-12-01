@@ -13,6 +13,11 @@
     }
     respond @blocked 404
 
+    handle /up {
+        rewrite * /api/up
+        reverse_proxy backend:8000
+    }
+
     handle /api/* {
         reverse_proxy backend:8000
     }
