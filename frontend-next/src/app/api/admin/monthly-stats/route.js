@@ -17,6 +17,8 @@ export async function GET(request) {
       totalRevenueRow,
       totalBorrowsRow,
       unpaidReaders,
+      topSellingBooks,
+      topBorrowedBooks,
     ] = await Promise.all([
       query(
         `SELECT DATE_FORMAT(created_at, '%Y-%m') AS ym, COUNT(*) AS cnt
@@ -56,6 +58,28 @@ export async function GET(request) {
          GROUP BY u.id, u.name, u.email
          ORDER BY total_debt DESC`
       ),
+      query(
+        `SELECT b.id, b.title, b.author, b.cover_image, b.sale_price,
+                COALESCE(SUM(oi.quantity), 0) AS sold_qty,
+                COALESCE(SUM(oi.subtotal), 0) AS total_revenue
+         FROM order_items oi
+         JOIN orders o ON oi.order_id = o.id
+         JOIN books b ON oi.book_id = b.id
+         WHERE o.order_status != 'cancelled'
+         GROUP BY b.id, b.title, b.author, b.cover_image, b.sale_price
+         ORDER BY total_revenue DESC, sold_qty DESC
+         LIMIT 5`
+      ),
+      query(
+        `SELECT b.id, b.title, b.author, b.cover_image,
+                COUNT(bi.id) AS borrow_count
+         FROM borrow_items bi
+         JOIN book_copies bc ON bi.book_copy_id = bc.id
+         JOIN books b ON bc.book_id = b.id
+         GROUP BY b.id, b.title, b.author, b.cover_image
+         ORDER BY borrow_count DESC
+         LIMIT 5`
+      ),
     ]);
 
     const borrowsMap = Object.fromEntries(borrowsByMonth.map((r) => [r.ym, Number(r.cnt || 0)]));
@@ -94,6 +118,16 @@ export async function GET(request) {
         ...r,
         tickets_count: Number(r.tickets_count || 0),
         total_debt: Number(r.total_debt || 0),
+      })),
+      top_selling_books: (topSellingBooks || []).map((b) => ({
+        ...b,
+        sale_price: Number(b.sale_price || 0),
+        sold_qty: Number(b.sold_qty || 0),
+        total_revenue: Number(b.total_revenue || 0),
+      })),
+      top_borrowed_books: (topBorrowedBooks || []).map((b) => ({
+        ...b,
+        borrow_count: Number(b.borrow_count || 0),
       })),
     });
   } catch (err) {

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   BookOpen, ShoppingBag, BookmarkCheck, User, LogOut, Shield, Truck, 
   Bell, Heart, ChevronDown, Search, Sparkles, Filter, ChevronRight, X, Mail,
-  Calendar, Flame, Layers, QrCode, SearchCheck, Settings, FolderPlus, Send, BookPlus, Gem, Trophy
+  Calendar, Flame, Layers, QrCode, SearchCheck, Settings, FolderPlus, Send, BookPlus, Gem, Trophy, Gift
 } from 'lucide-react';
 import { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
@@ -47,6 +47,7 @@ export default function Navbar({
   onOpenDailyCheckin,
   onOpenShop,
   onOpenLeaderboard,
+  onOpenLuckyWheel,
   searchKeyword = '',
   setSearchKeyword,
   allBooks = [],
@@ -467,10 +468,26 @@ export default function Navbar({
                 >
                   <BookmarkCheck className="w-4 h-4 text-cyan-400 shrink-0" />
                   <div>
-                    <div className="font-bold">Tủ Sách & Phiếu Mượn</div>
-                    <div className="text-[10px] text-slate-400">Theo dõi truyện đang mượn & gia hạn</div>
+                    <div className="font-bold">Tủ Sách & Đơn Mua</div>
+                    <div className="text-[10px] text-slate-400">Phiếu mượn, đơn hàng & đặt trước</div>
                   </div>
                 </button>
+
+                {user && onOpenLuckyWheel && (
+                  <button
+                    onClick={() => {
+                      setIsServicesMenuOpen(false);
+                      onOpenLuckyWheel();
+                    }}
+                    className="w-full px-3 py-2 rounded-xl hover:bg-amber-500/10 flex items-center gap-2.5 text-left text-amber-200 hover:text-amber-300 transition-colors cursor-pointer"
+                  >
+                    <Gift className="w-4 h-4 text-amber-400 shrink-0" />
+                    <div>
+                      <div className="font-bold">🎡 Vòng Quay Bảo Khố</div>
+                      <div className="text-[10px] text-amber-300/70">1 lượt miễn phí/ngày · Nổ hũ 200💎</div>
+                    </div>
+                  </button>
+                )}
 
                 {/* Staff tools trigger for smaller screens */}
                 {user && (user.role === 'librarian' || user.role === 'admin') && (
@@ -624,6 +641,26 @@ export default function Navbar({
                         <div className="text-[10px] text-slate-400">Khung, Avatar, Danh Hiệu & Voucher</div>
                       </div>
                     </button>
+
+                    {/* Vòng Quay Bảo Khố */}
+                    {onOpenLuckyWheel && (
+                      <button
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          onOpenLuckyWheel();
+                        }}
+                        className="w-full px-3 py-2 rounded-xl bg-gradient-to-r from-pink-500/10 to-amber-500/10 hover:from-pink-500/20 hover:to-amber-500/20 border border-pink-500/30 flex items-center gap-2.5 text-left text-pink-200 transition-colors cursor-pointer group mb-1"
+                      >
+                        <Gift className="w-4 h-4 text-pink-400 group-hover:rotate-12 transition-transform" />
+                        <div>
+                          <div className="font-bold flex items-center gap-1.5 text-xs text-pink-300">
+                            🎡 Vòng Quay Bảo Khố
+                            <span className="text-[9px] bg-emerald-500/25 text-emerald-300 px-1 rounded font-bold">FREE</span>
+                          </div>
+                          <div className="text-[10px] text-slate-400">Quay trúng 200💎 & Voucher 15K</div>
+                        </div>
+                      </button>
+                    )}
 
                     {/* Bảng Phong Thần */}
                     {onOpenLeaderboard && (

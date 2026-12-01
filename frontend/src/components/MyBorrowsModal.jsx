@@ -1,30 +1,61 @@
 import React, { useState, useEffect } from 'react';
-import { X, BookmarkCheck, Calendar, Clock, RefreshCw, CreditCard, AlertTriangle, Mail, Bell, Printer, Trash2, BookOpen } from 'lucide-react';
+import {
+  X, BookmarkCheck, Calendar, Clock, RefreshCw, CreditCard, AlertTriangle,
+  Mail, Bell, Printer, Trash2, ShoppingBag, Truck, CheckCircle2, Ban, MapPin, Ticket
+} from 'lucide-react';
 import api from '../api';
 import PrintReceiptModal from './PrintReceiptModal';
 
-export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
-  const [activeTab, setActiveTab] = useState('tickets'); // 'tickets', 'reservations', or 'emails'
+const formatVnd = (v) =>
+  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(v || 0));
+
+const ORDER_STATUS_META = {
+  pending: { label: '⏳ Chờ xử lý', cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30' },
+  processing: { label: '📦 Đang chuẩn bị', cls: 'bg-sky-500/20 text-sky-300 border border-sky-500/30' },
+  shipping: { label: '🚚 Đang giao hàng', cls: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' },
+  completed: { label: '✅ Hoàn thành', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' },
+  cancelled: { label: '❌ Đã hủy', cls: 'bg-rose-500/20 text-rose-300 border border-rose-500/30' },
+};
+
+export default function MyBorrowsModal({
+  isOpen,
+  onClose,
+  onOpenPayment,
+  onTrackDelivery,
+  onUpdateUser,
+  initialTab = 'tickets',
+}) {
+  const [activeTab, setActiveTab] = useState(initialTab); // 'tickets', 'orders', 'reservations', 'emails'
   const [tickets, setTickets] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [emails, setEmails] = useState([]);
   const [reservations, setReservations] = useState([]);
   const [extendVouchers, setExtendVouchers] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [actionLoadingId, setActionLoadingId] = useState(null);
   const [msg, setMsg] = useState('');
+  const [msgType, setMsgType] = useState('info');
 
-  // Print receipt state
-  const [selectedTicketForPrint, setSelectedTicketForPrint] = useState(null);
+  // Print receipt state: { data, type: 'ticket' | 'order' }
+  const [printTarget, setPrintTarget] = useState(null);
+
+  const showNotice = (text, type = 'info') => {
+    setMsg(text);
+    setMsgType(type);
+  };
 
   const fetchMyBorrows = async () => {
     setLoading(true);
     try {
-      const [resT, resE, resR, resV] = await Promise.all([
+      const [resT, resO, resE, resR, resV] = await Promise.all([
         api.get('/borrow-tickets'),
+        api.get('/orders', { params: { mine: 1, per_page: 30 } }).catch(() => ({ data: { data: [] } })),
         api.get('/notifications/my-emails'),
         api.get('/reservations'),
         api.get('/user/vouchers').catch(() => ({ data: { my_vouchers: [] } })),
       ]);
       setTickets(resT.data.data || []);
+      setOrders(resO.data.data || []);
       setEmails(resE.data.emails || []);
       setReservations(resR.data.reservations || []);
       setExtendVouchers(
@@ -38,8 +69,12 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
   };
 
   useEffect(() => {
-    if (isOpen) fetchMyBorrows();
-  }, [isOpen]);
+    if (isOpen) {
+      setActiveTab(initialTab || 'tickets');
+      setMsg('');
+      fetchMyBorrows();
+    }
+  }, [isOpen, initialTab]);
 
   const handleUseExtendToken = async (ticketId) => {
     if (extendVouchers.length === 0) return;
@@ -49,20 +84,20 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
         user_voucher_id: extendVouchers[0].id,
         ticket_id: ticketId,
       });
-      setMsg(res.data.message);
+      showNotice(res.data.message, 'success');
       fetchMyBorrows();
     } catch (err) {
-      setMsg(err.response?.data?.message || 'Không thể sử dụng Lệnh Bài gia hạn!');
+      showNotice(err.response?.data?.message || 'Không thể sử dụng Lệnh Bài gia hạn!', 'error');
     }
   };
 
   const handleRenew = async (ticketId) => {
     try {
       const res = await api.post(`/borrow-tickets/${ticketId}/renew`);
-      setMsg(res.data.message);
+      showNotice(res.data.message, 'success');
       fetchMyBorrows();
     } catch (err) {
-      setMsg(err.response?.data?.message || 'Không thể gia hạn sách!');
+      showNotice(err.response?.data?.message || 'Không thể gia hạn sách!', 'error');
     }
   };
 
@@ -70,10 +105,53 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
     if (!window.confirm('Bạn có chắc chắn muốn huỷ lượt đặt trước này không?')) return;
     try {
       const res = await api.delete(`/reservations/${resId}`);
-      setMsg(res.data.message);
+      showNotice(res.data.message, 'success');
       fetchMyBorrows();
     } catch (err) {
-      setMsg(err.response?.data?.message || 'Không thể huỷ lượt đặt trước!');
+      showNotice(err.response?.data?.message || 'Không thể huỷ lượt đặt trước!', 'error');
+    }
+  };
+
+  const handleCancelOrder = async (order) => {
+    if (
+      !window.confirm(
+        `Bạn có chắc muốn hủy đơn hàng ${order.order_number}?\n(Hệ thống sẽ tự động hoàn kho và hoàn lại Voucher nếu đơn có dùng mã giảm giá)`
+      )
+    ) {
+      return;
+    }
+    setActionLoadingId(`cancel-${order.id}`);
+    try {
+      const res = await api.post(`/orders/${order.id}/cancel`);
+      showNotice(res.data.message, 'success');
+      fetchMyBorrows();
+    } catch (err) {
+      showNotice(err.response?.data?.message || 'Không thể hủy đơn hàng!', 'error');
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleConfirmReceived = async (order) => {
+    if (
+      !window.confirm(
+        `Xác nhận bạn đã nhận đủ sách của đơn hàng ${order.order_number}?\nBạn sẽ được thưởng ngay +25 EXP & +15 💎 Linh Thạch!`
+      )
+    ) {
+      return;
+    }
+    setActionLoadingId(`confirm-${order.id}`);
+    try {
+      const res = await api.post(`/orders/${order.id}/confirm-received`);
+      showNotice(res.data.message, 'success');
+      if (res.data.user && onUpdateUser) {
+        onUpdateUser(res.data.user);
+      }
+      fetchMyBorrows();
+    } catch (err) {
+      showNotice(err.response?.data?.message || 'Không thể xác nhận đã nhận hàng!', 'error');
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
@@ -81,43 +159,51 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
 
   return (
     <div className="modal-overlay">
-      <div className="glass-panel w-full max-w-3xl p-6 relative max-h-[85vh] overflow-y-auto">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white">
+      <div className="glass-panel w-full max-w-4xl p-6 relative max-h-[88vh] overflow-y-auto">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
           <X className="w-6 h-6" />
         </button>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 mb-6 pr-8">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-teal-500/20 text-teal-400 rounded-xl">
               <BookmarkCheck className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-white">Tủ Sách & Hộp Thư Thông Báo</h2>
-              <p className="text-xs text-slate-400">Danh sách phiếu mượn, sách đặt trước & hộp thư email nhắc hạn</p>
+              <h2 className="text-2xl font-bold text-white">Tủ Sách, Đơn Mua & Hộp Thư</h2>
+              <p className="text-xs text-slate-400">Quản lý phiếu mượn, đơn mua sách, vận đơn 1 chạm & thông báo</p>
             </div>
           </div>
 
           <div className="flex gap-1.5 bg-slate-900/60 p-1 rounded-xl border border-white/10 flex-wrap">
             <button
               onClick={() => setActiveTab('tickets')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                activeTab === 'tickets' ? 'bg-teal-600 text-white' : 'text-slate-400 hover:text-white'
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeTab === 'tickets' ? 'bg-teal-600 text-white shadow' : 'text-slate-400 hover:text-white'
               }`}
             >
               Phiếu Mượn ({tickets.length})
             </button>
             <button
+              onClick={() => setActiveTab('orders')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                activeTab === 'orders' ? 'bg-pink-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <ShoppingBag className="w-3.5 h-3.5" /> Đơn Mua ({orders.length})
+            </button>
+            <button
               onClick={() => setActiveTab('reservations')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                activeTab === 'reservations' ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                activeTab === 'reservations' ? 'bg-amber-600 text-white shadow' : 'text-slate-400 hover:text-white'
               }`}
             >
               <Clock className="w-3.5 h-3.5" /> Đặt Trước ({reservations.length})
             </button>
             <button
               onClick={() => setActiveTab('emails')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                activeTab === 'emails' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                activeTab === 'emails' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'
               }`}
             >
               <Bell className="w-3.5 h-3.5" /> Hộp Thư ({emails.length})
@@ -126,7 +212,15 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
         </div>
 
         {msg && (
-          <div className="mb-4 p-3 bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-sm rounded-xl">
+          <div
+            className={`mb-4 p-3 rounded-xl text-sm border ${
+              msgType === 'error'
+                ? 'bg-rose-500/20 border-rose-500/30 text-rose-200'
+                : msgType === 'success'
+                ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-200'
+                : 'bg-indigo-500/20 border-indigo-500/30 text-indigo-200'
+            }`}
+          >
             {msg}
           </div>
         )}
@@ -143,21 +237,26 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
             <div className="space-y-4">
               {tickets.map((t) => (
                 <div key={t.id} className="p-4 bg-slate-900/60 rounded-xl border border-white/10 flex flex-col md:flex-row justify-between gap-4">
-                  <div className="space-y-2">
+                  <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-white">Phiếu mượn #{t.id}</span>
-                      <span className={`badge ${
-                        t.status === 'borrowed' ? 'badge-borrow' : t.status === 'overdue' ? 'badge-warning' : 'badge-success'
-                      }`}>
+                      <span
+                        className={`badge ${
+                          t.status === 'borrowed' ? 'badge-borrow' : t.status === 'overdue' ? 'badge-warning' : 'badge-success'
+                        }`}
+                      >
                         {t.status === 'borrowed' ? 'Đang mượn' : t.status === 'overdue' ? 'Quá hạn' : t.status === 'pending' ? 'Chờ duyệt' : 'Đã trả'}
                       </span>
                     </div>
 
                     <div className="text-xs text-slate-300 space-y-1">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" /> Ngày mượn: {t.borrow_date || 'N/A'} | Hạn trả: <span className="font-bold text-amber-400">{t.due_date}</span>
+                        <Calendar className="w-3.5 h-3.5 text-slate-400" /> Ngày mượn: {t.borrow_date || 'N/A'} | Hạn trả:{' '}
+                        <span className="font-bold text-amber-400">{t.due_date}</span>
                       </div>
-                      <div>Số lần gia hạn: <span className="text-teal-300 font-semibold">{t.renewed_count} / 1 lần</span></div>
+                      <div>
+                        Số lần gia hạn: <span className="text-teal-300 font-semibold">{t.renewed_count} / 1 lần</span>
+                      </div>
                     </div>
 
                     {/* Borrowed items list */}
@@ -165,7 +264,10 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
                       <div className="text-xs font-semibold text-slate-400 mb-1">Các cuốn sách mượn:</div>
                       <div className="space-y-1">
                         {t.items?.map((item) => (
-                          <div key={item.id} className="text-xs text-slate-200 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-white/5 flex items-center justify-between">
+                          <div
+                            key={item.id}
+                            className="text-xs text-slate-200 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-white/5 flex items-center justify-between"
+                          >
                             <span>• {item.book_copy?.book?.title || 'Sách'}</span>
                             <span className="text-slate-400 text-[10px]">Mã barcode: {item.book_copy?.barcode}</span>
                           </div>
@@ -177,7 +279,7 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
                       <div className="p-2.5 bg-red-500/20 border border-red-500/30 rounded-lg text-xs text-red-300 flex items-center justify-between">
                         <div className="flex items-center gap-1.5 font-bold">
                           <AlertTriangle className="w-4 h-4 text-red-400" />
-                          Phí phạt quá hạn: {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(t.total_late_fee)}
+                          Phí phạt quá hạn: {formatVnd(t.total_late_fee)}
                         </div>
                         <button
                           onClick={() => onOpenPayment('borrow_ticket', t.id)}
@@ -190,9 +292,9 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex md:flex-col items-end justify-center gap-2 border-t md:border-t-0 md:border-l border-white/10 pt-3 md:pt-0 md:pl-4">
+                  <div className="flex md:flex-col items-end justify-center gap-2 border-t md:border-t-0 md:border-l border-white/10 pt-3 md:pt-0 md:pl-4 md:w-52 shrink-0">
                     <button
-                      onClick={() => setSelectedTicketForPrint(t)}
+                      onClick={() => setPrintTarget({ data: t, type: 'ticket' })}
                       className="btn-secondary text-xs w-full justify-center"
                     >
                       <Printer className="w-3.5 h-3.5 text-indigo-400" /> In Phiếu Mượn
@@ -221,6 +323,173 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
                   </div>
                 </div>
               ))}
+            </div>
+          )
+        ) : activeTab === 'orders' ? (
+          /* MY ORDERS TAB */
+          orders.length === 0 ? (
+            <div className="text-center py-12 text-slate-400 bg-slate-900/40 rounded-2xl border border-white/5">
+              Bạn chưa có đơn mua sách nào. Thêm Manga vào giỏ hàng để đặt mua bản in sưu tầm nhé!
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {orders.map((o) => {
+                const statusMeta = ORDER_STATUS_META[o.order_status] || ORDER_STATUS_META.pending;
+                const isPaid = o.payment_status === 'paid';
+                const canPay = !isPaid && o.order_status !== 'cancelled';
+                const canCancel = ['pending', 'processing'].includes(o.order_status);
+                const canConfirm =
+                  ['shipping', 'processing'].includes(o.order_status) ||
+                  (o.order_status === 'pending' && isPaid);
+                const trackingCode = o.delivery?.tracking_number;
+
+                return (
+                  <div
+                    key={o.id}
+                    className="p-4 bg-slate-900/70 rounded-2xl border border-white/10 hover:border-pink-500/30 transition-all flex flex-col lg:flex-row justify-between gap-4"
+                  >
+                    <div className="space-y-3 flex-1 min-w-0">
+                      {/* Header row */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-extrabold text-white font-mono">
+                          {o.order_number || `ORD-#${o.id}`}
+                        </span>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusMeta.cls}`}>
+                          {statusMeta.label}
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                            isPaid
+                              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                              : 'bg-orange-500/15 text-orange-300 border border-orange-500/30'
+                          }`}
+                        >
+                          {isPaid ? '💳 Đã thanh toán' : '⏳ Chưa thanh toán'}
+                        </span>
+                        <span className="text-[11px] text-slate-400 ml-auto">
+                          {o.created_at ? new Date(o.created_at).toLocaleString('vi-VN') : ''}
+                        </span>
+                      </div>
+
+                      {/* Order items */}
+                      <div className="space-y-1.5">
+                        {(o.items || []).map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex items-center gap-3 bg-slate-800/70 px-3 py-2 rounded-xl border border-white/5"
+                          >
+                            {item.book?.cover_image && (
+                              <img
+                                src={item.book.cover_image}
+                                alt={item.book.title}
+                                className="w-9 h-12 object-cover rounded-md border border-white/10 shrink-0"
+                              />
+                            )}
+                            <div className="flex-1 min-w-0">
+                              <div className="text-xs font-bold text-slate-100 truncate">
+                                {item.book?.title || `Sách #${item.book_id}`}
+                              </div>
+                              <div className="text-[11px] text-slate-400">
+                                SL: <strong className="text-slate-200">{item.quantity}</strong> × {formatVnd(item.unit_price)}
+                              </div>
+                            </div>
+                            <div className="text-xs font-extrabold text-pink-300 shrink-0">
+                              {formatVnd(item.subtotal)}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Shipping & Pricing footer */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-slate-950/60 p-3 rounded-xl border border-white/5">
+                        <div className="space-y-1">
+                          <div className="text-slate-400 flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+                            <span className="font-semibold text-slate-200">{o.recipient_name}</span>
+                            <span>· {o.recipient_phone}</span>
+                          </div>
+                          <div className="text-[11px] text-slate-400 pl-5 line-clamp-2">{o.shipping_address}</div>
+                          {trackingCode && (
+                            <div className="pl-5 pt-1 flex items-center gap-2 flex-wrap">
+                              <span className="text-[11px] font-mono bg-amber-500/15 text-amber-300 px-2 py-0.5 rounded-md border border-amber-500/30">
+                                Mã vận đơn: <strong>{trackingCode}</strong>
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="space-y-1 sm:text-right">
+                          <div className="text-slate-400">
+                            Phí ship:{' '}
+                            <span className="font-semibold text-slate-200">
+                              {Number(o.shipping_fee || 0) === 0 ? 'Miễn phí 🎉' : formatVnd(o.shipping_fee)}
+                            </span>
+                          </div>
+                          {Number(o.discount_amount || 0) > 0 && (
+                            <div className="text-emerald-400 flex sm:justify-end items-center gap-1">
+                              <Ticket className="w-3.5 h-3.5" />
+                              Voucher ({o.voucher_code}): <strong>-{formatVnd(o.discount_amount)}</strong>
+                            </div>
+                          )}
+                          <div className="text-sm font-black text-white pt-0.5">
+                            Tổng cộng: <span className="text-pink-400">{formatVnd(o.total_amount)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Order Actions Column */}
+                    <div className="flex lg:flex-col justify-center gap-2 border-t lg:border-t-0 lg:border-l border-white/10 pt-3 lg:pt-0 lg:pl-4 lg:w-52 shrink-0 flex-wrap">
+                      {trackingCode && onTrackDelivery && (
+                        <button
+                          onClick={() => onTrackDelivery(trackingCode)}
+                          className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer flex-1 lg:flex-none"
+                        >
+                          <Truck className="w-3.5 h-3.5" /> Theo Dõi 1 Chạm
+                        </button>
+                      )}
+
+                      {canPay && (
+                        <button
+                          onClick={() => onOpenPayment('order', o.id)}
+                          className="px-3 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer shadow flex-1 lg:flex-none"
+                        >
+                          <CreditCard className="w-3.5 h-3.5" /> Thanh Toán Ngay
+                        </button>
+                      )}
+
+                      {canConfirm && (
+                        <button
+                          onClick={() => handleConfirmReceived(o)}
+                          disabled={actionLoadingId === `confirm-${o.id}`}
+                          className="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer shadow disabled:opacity-60 flex-1 lg:flex-none"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {actionLoadingId === `confirm-${o.id}` ? 'Đang xử lý...' : 'Đã Nhận Hàng (+15💎)'}
+                        </button>
+                      )}
+
+                      <button
+                        onClick={() => setPrintTarget({ data: o, type: 'order' })}
+                        className="btn-secondary text-xs justify-center flex-1 lg:flex-none"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-indigo-400" /> In Hóa Đơn QR
+                      </button>
+
+                      {canCancel && (
+                        <button
+                          onClick={() => handleCancelOrder(o)}
+                          disabled={actionLoadingId === `cancel-${o.id}`}
+                          className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 flex-1 lg:flex-none"
+                        >
+                          <Ban className="w-3.5 h-3.5" />
+                          {actionLoadingId === `cancel-${o.id}` ? 'Đang hủy...' : 'Hủy Đơn'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )
         ) : activeTab === 'reservations' ? (
@@ -335,10 +604,10 @@ export default function MyBorrowsModal({ isOpen, onClose, onOpenPayment }) {
 
         {/* Printable Receipt Modal */}
         <PrintReceiptModal
-          isOpen={!!selectedTicketForPrint}
-          onClose={() => setSelectedTicketForPrint(null)}
-          data={selectedTicketForPrint}
-          type="ticket"
+          isOpen={!!printTarget}
+          onClose={() => setPrintTarget(null)}
+          data={printTarget?.data}
+          type={printTarget?.type || 'ticket'}
         />
       </div>
     </div>

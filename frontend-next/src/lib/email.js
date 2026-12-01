@@ -1,5 +1,13 @@
-import nodemailer from 'nodemailer';
 import { query, queryOne, getSystemConfig } from './db';
+
+function getNodemailer() {
+  try {
+    const mod = eval("require('nodemailer')");
+    return mod?.default || mod;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Lấy cấu hình Gmail SMTP từ system_configs hoặc biến môi trường
@@ -71,6 +79,13 @@ export async function verifyGmailConnection(customConfig = null) {
   }
 
   try {
+    const nodemailer = getNodemailer();
+    if (!nodemailer) {
+      return {
+        success: false,
+        message: 'Thư viện nodemailer chưa được cài đặt trong container backend.',
+      };
+    }
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
@@ -301,14 +316,17 @@ export async function sendBookShowcaseEmail({
 
   if (gmailConfig.is_configured) {
     try {
-      transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          user: gmailConfig.gmail_user,
-          pass: gmailConfig.gmail_app_password.replace(/\s+/g, ''),
-        },
-      });
-      smtpActive = true;
+      const nodemailer = getNodemailer();
+      if (nodemailer) {
+        transporter = nodemailer.createTransport({
+          service: 'gmail',
+          auth: {
+            user: gmailConfig.gmail_user,
+            pass: gmailConfig.gmail_app_password.replace(/\s+/g, ''),
+          },
+        });
+        smtpActive = true;
+      }
     } catch (err) {
       console.warn('Gmail SMTP createTransport warning:', err.message);
     }
@@ -377,4 +395,64 @@ export async function sendBookShowcaseEmail({
       ? `Đã gửi thành công qua Gmail tới ${sentCount} người nhận!`
       : `Đã lưu thông báo giới thiệu sách tới ${sentCount} độc giả (chế độ thông báo nội bộ. Cấu hình Mật khẩu ứng dụng Gmail để chuyển tiếp thư thực tế).`,
   };
+}
+
+/**
+ * Gửi mã OTP 6 số đặt lại mật khẩu qua Gmail SMTP (tự động fallback nếu chưa cấu hình SMTP)
+ */
+export async function sendOtpEmail({ to, recipientName = 'Độc giả', otpCode }) {
+  const gmailConfig = await getGmailConfig();
+  if (!gmailConfig.is_configured || !to) {
+    return { sentViaGmail: false, reason: 'not_configured' };
+  }
+
+  try {
+    const nodemailer = getNodemailer();
+    if (!nodemailer) {
+      return { sentViaGmail: false, reason: 'nodemailer_not_installed' };
+    }
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: gmailConfig.gmail_user,
+        pass: gmailConfig.gmail_app_password.replace(/\s+/g, ''),
+      },
+    });
+
+    const html = `
+      <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 520px; margin: 0 auto; background: #0f172a; color: #f8fafc; border-radius: 18px; overflow: hidden; border: 1px solid #334155;">
+        <div style="background: linear-gradient(135deg, #2563eb, #4f46e5); padding: 24px; text-align: center;">
+          <h2 style="margin: 0; font-size: 20px; color: #ffffff;">🔐 Mã Xác Thực Đặt Lại Mật Khẩu</h2>
+          <p style="margin: 6px 0 0; font-size: 12px; color: #dbeafe;">Thư Viện Online 4.0 — Tri Thức Số Manga</p>
+        </div>
+        <div style="padding: 26px;">
+          <p style="margin: 0 0 14px; font-size: 14px; color: #cbd5e1;">Xin chào <strong style="color: #fff;">${recipientName}</strong>,</p>
+          <p style="margin: 0 0 18px; font-size: 13px; color: #94a3b8; line-height: 1.6;">
+            Bạn vừa yêu cầu khôi phục mật khẩu tài khoản Thư Viện Online. Vui lòng nhập mã OTP gồm 6 chữ số dưới đây (hiệu lực trong <strong>10 phút</strong>):
+          </p>
+          <div style="text-align: center; margin: 22px 0;">
+            <span style="display: inline-block; font-size: 32px; font-weight: 900; letter-spacing: 10px; color: #38bdf8; background: #1e293b; padding: 14px 26px; border-radius: 14px; border: 1px solid #38bdf8;">
+              ${otpCode}
+            </span>
+          </div>
+          <p style="margin: 0; font-size: 11px; color: #64748b;">
+            Nếu bạn không yêu cầu thao tác này, hãy bỏ qua email và tuyệt đối không chia sẻ mã OTP cho bất kỳ ai.
+          </p>
+        </div>
+      </div>
+    `;
+
+    await transporter.sendMail({
+      from: `"${gmailConfig.gmail_sender_name}" <${gmailConfig.gmail_user}>`,
+      to,
+      subject: `[Thư Viện Online] Mã OTP Khôi Phục Mật Khẩu: ${otpCode}`,
+      text: `Xin chào ${recipientName}, mã OTP đặt lại mật khẩu của bạn là: ${otpCode} (có hiệu lực trong 10 phút).`,
+      html,
+    });
+
+    return { sentViaGmail: true };
+  } catch (err) {
+    console.warn('sendOtpEmail Gmail SMTP failed, falling back to system demo mode:', err.message);
+    return { sentViaGmail: false, reason: err.message };
+  }
 }

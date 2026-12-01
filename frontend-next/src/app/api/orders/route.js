@@ -18,7 +18,8 @@ export async function GET(request) {
     const conditions = [];
     const params = [];
 
-    if (user.role === 'reader') {
+    const mineOnly = searchParams.get('mine') === '1' || searchParams.get('mine') === 'true';
+    if (user.role === 'reader' || mineOnly) {
       conditions.push('reader_id = ?');
       params.push(user.id);
     }

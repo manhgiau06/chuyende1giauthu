@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
+import ChapterPagesManagerModal from './ChapterPagesManagerModal';
 import { getCultivationRealm } from '../utils/gamification';
 
 function buildComprehensivePreviewPages(book) {
@@ -92,6 +93,7 @@ const ANIME_STICKERS = [
 export default function BookDetailModal({ 
   book, 
   onClose, 
+  onOpenFlipbook,
   onBorrow, 
   onAddToCart, 
   user,
@@ -99,6 +101,7 @@ export default function BookDetailModal({
   onFilterByAuthor,
   allBooks = []
 }) {
+  const [isChapterManagerOpen, setIsChapterManagerOpen] = useState(false);
   const [reviews, setReviews] = useState([]);
   const [avgRating, setAvgRating] = useState(5.0);
   const [newRating, setNewRating] = useState(5);
@@ -325,18 +328,48 @@ export default function BookDetailModal({
                 }}
               />
 
-              {/* Look Inside Overlay Trigger */}
+              {/* 3D Realistic Flipbook Primary Trigger */}
               <button
                 type="button"
                 onClick={() => {
-                  setIsPreviewOpen(true);
+                  if (onOpenFlipbook) {
+                    onOpenFlipbook(book);
+                  } else {
+                    setIsPreviewOpen(true);
+                    setPreviewPage(0);
+                  }
+                }}
+                className="absolute inset-x-3 bottom-3 py-2.5 px-3 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 shadow-xl transition-all hover:scale-102 cursor-pointer border border-amber-300"
+              >
+                <BookOpen className="w-4 h-4" />
+                Mở Sách Giả Lật 3D (Trang Thật)
+              </button>
+            </div>
+
+            {/* Secondary Scroll Mode & Staff Chapter Manager */}
+            <div className="w-full max-w-[280px] mt-2.5 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPreviewOpen(!isPreviewOpen);
                   setPreviewPage(0);
                 }}
-                className="absolute inset-x-4 bottom-4 py-2.5 px-3 bg-slate-950/90 hover:bg-black text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 backdrop-blur-md shadow-md transition-all hover:scale-102 cursor-pointer border border-slate-700"
+                className="w-full py-2 px-3 rounded-xl bg-[#161F30] hover:bg-slate-800 text-blue-300 border border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <BookOpen className="w-4 h-4 text-amber-300" />
-                Đọc Thử (Look Inside)
+                <Layers className="w-3.5 h-3.5 text-blue-400" />
+                {isPreviewOpen ? 'Ẩn khung đọc cuộn dọc' : 'Đọc chế độ cuộn dọc Webtoon'}
               </button>
+
+              {user && (user.role === 'admin' || user.role === 'librarian') && (
+                <button
+                  type="button"
+                  onClick={() => setIsChapterManagerOpen(true)}
+                  className="w-full py-2 px-3 rounded-xl bg-amber-950/60 hover:bg-amber-900/70 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  Quản Lý & Tải Trang Đọc Thử
+                </button>
+              )}
             </div>
 
             {/* Rating Summary Card */}
@@ -1085,6 +1118,15 @@ export default function BookDetailModal({
             </button>
           </div>
         </div>
+
+        <ChapterPagesManagerModal
+          isOpen={isChapterManagerOpen}
+          onClose={() => {
+            setIsChapterManagerOpen(false);
+            fetchChapters(book.id);
+          }}
+          book={book}
+        />
 
       </div>
     </div>

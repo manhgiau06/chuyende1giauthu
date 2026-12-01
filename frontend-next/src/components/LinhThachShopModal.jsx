@@ -10,6 +10,7 @@ export default function LinhThachShopModal({
   currentUser,
   onUpdateUser,
   onOpenCheckin,
+  onOpenLuckyWheel,
 }) {
   const [activeTab, setActiveTab] = useState('frames'); // 'frames' | 'avatars' | 'titles' | 'vouchers'
   const [loading, setLoading] = useState(false);
@@ -230,6 +231,15 @@ export default function LinhThachShopModal({
               <span className="text-sm font-extrabold text-amber-300 font-mono">{spiritStones.toLocaleString('vi-VN')}</span>
               <span className="text-xs text-amber-400 font-semibold">💎</span>
             </div>
+
+            {onOpenLuckyWheel && (
+              <button
+                onClick={onOpenLuckyWheel}
+                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white shadow-md transition-all cursor-pointer"
+              >
+                🎡 Vòng Quay Bảo Khố
+              </button>
+            )}
 
             {onOpenCheckin && (
               <button

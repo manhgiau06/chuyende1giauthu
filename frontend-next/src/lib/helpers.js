@@ -22,7 +22,7 @@ export async function parseRequestData(request) {
 }
 
 const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg']);
-const ALLOWED_FOLDERS = new Set(['covers', 'avatars', 'frames']);
+const ALLOWED_FOLDERS = new Set(['covers', 'avatars', 'frames', 'chapters']);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
 
 export async function saveUploadedFile(file, folder = 'covers') {

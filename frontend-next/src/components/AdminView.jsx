@@ -656,6 +656,105 @@ export default function AdminView({ user }) {
             );
           })()}
 
+          {/* Top 5 Best-Selling & Most-Borrowed Manga Leaderboard */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Top 5 Doanh Thu Bán Chạy */}
+            <div className="glass-panel p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-pink-600" /> Top 5 Đầu Truyện Doanh Thu Cao Nhất
+                </h3>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700">
+                  Bán Chạy
+                </span>
+              </div>
+              {!stats?.top_selling_books?.length ? (
+                <div className="text-center py-6 text-xs text-slate-400">Chưa có dữ liệu bán sách.</div>
+              ) : (
+                <div className="space-y-2.5">
+                  {stats.top_selling_books.map((b, idx) => (
+                    <div
+                      key={b.id}
+                      className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-pink-300 transition"
+                    >
+                      <div
+                        className={`w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${
+                          idx === 0
+                            ? 'bg-amber-400 text-slate-950'
+                            : idx === 1
+                            ? 'bg-slate-300 text-slate-900'
+                            : idx === 2
+                            ? 'bg-orange-300 text-slate-900'
+                            : 'bg-slate-200 text-slate-600'
+                        }`}
+                      >
+                        #{idx + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-extrabold text-slate-900 truncate">{b.title}</div>
+                        <div className="text-[11px] text-slate-500 truncate">
+                          {b.author} · Đã bán <strong className="text-slate-700">{b.sold_qty} cuốn</strong>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-xs font-black text-pink-600">
+                          {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(b.total_revenue)}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Top 5 Lượt Mượn Nhiều Nhất */}
+            <div className="glass-panel p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-teal-600" /> Top 5 Đầu Truyện Lượt Mượn Cao Nhất
+                </h3>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-700">
+                  Mượn Nhiều
+                </span>
+              </div>
+              {!stats?.top_borrowed_books?.length ? (
+                <div className="text-center py-6 text-xs text-slate-400">Chưa có dữ liệu mượn sách.</div>
+              ) : (
+                <div className="space-y-2.5">
+                  {stats.top_borrowed_books.map((b, idx) => (
+                    <div
+                      key={b.id}
+                      className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-teal-300 transition"
+                    >
+                      <div
+                        className={`w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${
+                          idx === 0
+                            ? 'bg-teal-500 text-white'
+                            : idx === 1
+                            ? 'bg-sky-400 text-white'
+                            : idx === 2
+                            ? 'bg-indigo-400 text-white'
+                            : 'bg-slate-200 text-slate-600'
+                        }`}
+                      >
+                        #{idx + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-extrabold text-slate-900 truncate">{b.title}</div>
+                        <div className="text-[11px] text-slate-500 truncate">{b.author}</div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 font-black text-xs border border-teal-200">
+                          {b.borrow_count} lượt mượn
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Unpaid Late Fee Readers */}
           <div className="glass-panel p-6 space-y-4">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">

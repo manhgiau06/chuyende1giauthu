@@ -28,6 +28,9 @@ import DailyCheckinModal from './components/DailyCheckinModal';
 import ReleaseScheduleModal from './components/ReleaseScheduleModal';
 import LinhThachShopModal from './components/LinhThachShopModal';
 import LeaderboardModal from './components/LeaderboardModal';
+import LuckyWheelModal from './components/LuckyWheelModal';
+import RealisticFlipbookModal from './components/RealisticFlipbookModal';
+import HomepageHighlights from './components/HomepageHighlights';
 import ContinueReadingBar from './components/ContinueReadingBar';
 import AIChatWidget from './components/AIChatWidget';
 
@@ -64,6 +67,7 @@ export default function App() {
   const [isDigitalCardOpen, setIsDigitalCardOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isTrackDeliveryOpen, setIsTrackDeliveryOpen] = useState(false);
+  const [trackingPrefill, setTrackingPrefill] = useState('');
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isCategoryManageOpen, setIsCategoryManageOpen] = useState(false);
   const [isAddBookOpen, setIsAddBookOpen] = useState(false);
@@ -77,6 +81,37 @@ export default function App() {
   const [isReleaseScheduleOpen, setIsReleaseScheduleOpen] = useState(false);
   const [isShopOpen, setIsShopOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+  const [isLuckyWheelOpen, setIsLuckyWheelOpen] = useState(false);
+  const [flipbookBook, setFlipbookBook] = useState(null);
+
+  const handleOpenFlipbook = async (bookOrPartial) => {
+    if (!bookOrPartial) {
+      setFlipbookBook(null);
+      return;
+    }
+    const extraProps = {};
+    if (bookOrPartial.resumePage !== undefined) extraProps.resumePage = bookOrPartial.resumePage;
+    if (bookOrPartial.resumeChapter !== undefined) extraProps.resumeChapter = bookOrPartial.resumeChapter;
+
+    if (bookOrPartial.sale_price !== undefined && bookOrPartial.author && bookOrPartial.cover_image) {
+      setFlipbookBook(bookOrPartial);
+      return;
+    }
+
+    const foundLocal = books.find((b) => Number(b.id) === Number(bookOrPartial.id));
+    if (foundLocal) {
+      setFlipbookBook({ ...foundLocal, ...extraProps });
+      return;
+    }
+
+    try {
+      const res = await api.get(`/books/${bookOrPartial.id}`);
+      const fullBook = res.data.book || res.data;
+      setFlipbookBook({ ...fullBook, ...extraProps });
+    } catch {
+      setFlipbookBook(bookOrPartial);
+    }
+  };
 
   const handleSelectBook = async (bookOrPartial) => {
     if (!bookOrPartial) {
@@ -408,6 +443,7 @@ export default function App() {
           onOpenReleaseSchedule={() => setIsReleaseScheduleOpen(true)}
           onOpenShop={() => setIsShopOpen(true)}
           onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
+          onOpenLuckyWheel={() => setIsLuckyWheelOpen(true)}
           searchKeyword={searchKeyword}
           setSearchKeyword={setSearchKeyword}
           allBooks={books}
@@ -474,6 +510,17 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            {/* 1.5. Flash Sale Countdown & Personalized Recommendations */}
+            {!debouncedKeyword && !selectedCategory && currentPage === 1 && availabilityFilter === 'all' && (
+              <HomepageHighlights
+                catalogBooks={books}
+                wishlistBookIds={wishlistBookIds}
+                onSelectBook={handleSelectBook}
+                onOpenFlipbook={handleOpenFlipbook}
+                onAddToCart={handleAddToCart}
+              />
+            )}
 
             {/* 2. Breadcrumbs Navigation (Thanh điều hướng phân cấp) */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-1 text-xs">
@@ -741,6 +788,7 @@ export default function App() {
                       key={b.id}
                       book={b}
                       onSelect={setSelectedBook}
+                      onOpenFlipbook={handleOpenFlipbook}
                       onBorrow={handleBorrowBook}
                       onAddToCart={handleAddToCart}
                       user={user}
@@ -821,6 +869,10 @@ export default function App() {
       <BookDetailModal
         book={selectedBook}
         onClose={() => setSelectedBook(null)}
+        onOpenFlipbook={(b) => {
+          setSelectedBook(null);
+          handleOpenFlipbook(b);
+        }}
         onBorrow={handleBorrowBook}
         onAddToCart={handleAddToCart}
         user={user}
@@ -832,10 +884,29 @@ export default function App() {
         allBooks={books}
       />
 
+      <RealisticFlipbookModal
+        isOpen={!!flipbookBook}
+        onClose={() => setFlipbookBook(null)}
+        book={flipbookBook}
+        user={user}
+        onUpdateUser={setUser}
+        onBorrow={handleBorrowBook}
+        onAddToCart={handleAddToCart}
+      />
+
       <MyBorrowsModal
         isOpen={isMyBorrowsOpen}
         onClose={() => setIsMyBorrowsOpen(false)}
         onOpenPayment={handleOpenPayment}
+        onUpdateUser={(updatedUser) => {
+          setUser(updatedUser);
+          showToast('Đã nhận thưởng +25 EXP & +15 💎 Linh Thạch!');
+        }}
+        onTrackDelivery={(code) => {
+          setIsMyBorrowsOpen(false);
+          setTrackingPrefill(code || '');
+          setIsTrackDeliveryOpen(true);
+        }}
       />
 
       {/* 5. Slide-out Mini Cart Drawer */}
@@ -853,7 +924,12 @@ export default function App() {
 
       <DeliveryModal
         isOpen={isTrackDeliveryOpen}
-        onClose={() => setIsTrackDeliveryOpen(false)}
+        onClose={() => {
+          setIsTrackDeliveryOpen(false);
+          setTrackingPrefill('');
+        }}
+        initialTrackingNumber={trackingPrefill}
+        user={user}
       />
 
       <BankPaymentModal
@@ -911,6 +987,19 @@ export default function App() {
           setIsShopOpen(false);
           setIsDailyCheckinOpen(true);
         }}
+        onOpenLuckyWheel={() => {
+          setIsShopOpen(false);
+          setIsLuckyWheelOpen(true);
+        }}
+      />
+
+      <LuckyWheelModal
+        isOpen={isLuckyWheelOpen}
+        onClose={() => setIsLuckyWheelOpen(false)}
+        user={user}
+        onUpdateUser={(updatedUser) => {
+          setUser(updatedUser);
+        }}
       />
 
       <DailyCheckinModal
@@ -930,7 +1019,7 @@ export default function App() {
         allBooks={books}
       />
 
-      <ContinueReadingBar onSelectBook={handleSelectBook} />
+      <ContinueReadingBar onSelectBook={handleOpenFlipbook} />
 
       <CategoryManageModal
         isOpen={isCategoryManageOpen}

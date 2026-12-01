@@ -1,12 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  Lock, Mail, User, Phone, MapPin, ArrowRight, Sparkles, 
-  BookOpen, Shield, CheckCircle2, UserCheck, KeyRound 
+import {
+  Lock, Mail, User, Phone, MapPin, ArrowRight, Sparkles,
+  BookOpen, Shield, CheckCircle2, UserCheck, KeyRound, ArrowLeft, ShieldCheck
 } from 'lucide-react';
 import api from '../api';
 
 export default function LoginGate({ onLoginSuccess }) {
-  const [isLogin, setIsLogin] = useState(true);
+  const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
   const [formData, setFormData] = useState({
     name: '',
     email: 'docgia1@gmail.com',
@@ -14,8 +14,20 @@ export default function LoginGate({ onLoginSuccess }) {
     phone: '',
     address: '',
   });
+
+  // Forgot password OTP state
+  const [forgotStep, setForgotStep] = useState(1); // 1: enter email, 2: verify OTP & set new pwd
+  const [otpEmail, setOtpEmail] = useState('docgia1@gmail.com');
+  const [otpCode, setOtpCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [demoOtpHint, setDemoOtpHint] = useState('');
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+
+  const isLogin = mode === 'login';
 
   // Generate random magical glowing particles
   const particles = useMemo(() => {
@@ -25,10 +37,10 @@ export default function LoginGate({ onLoginSuccess }) {
       size: `${Math.floor((i % 4) * 2 + 3)}px`,
       duration: `${7 + (i % 5) * 1.8}s`,
       delay: `-${((i * 1.7) % 9).toFixed(1)}s`,
-      bg: i % 3 === 0 
-        ? 'bg-amber-300 shadow-[0_0_12px_#fcd34d]' 
-        : i % 3 === 1 
-          ? 'bg-cyan-300 shadow-[0_0_12px_#67e8f9]' 
+      bg: i % 3 === 0
+        ? 'bg-amber-300 shadow-[0_0_12px_#fcd34d]'
+        : i % 3 === 1
+          ? 'bg-cyan-300 shadow-[0_0_12px_#67e8f9]'
           : 'bg-emerald-300 shadow-[0_0_12px_#6ee7b7]',
     }));
   }, []);
@@ -37,6 +49,7 @@ export default function LoginGate({ onLoginSuccess }) {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setSuccessMsg('');
 
     try {
       const endpoint = isLogin ? '/auth/login' : '/auth/register';
@@ -50,30 +63,82 @@ export default function LoginGate({ onLoginSuccess }) {
     }
   };
 
+  const handleRequestOtp = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    setSuccessMsg('');
+    setDemoOtpHint('');
+
+    try {
+      const res = await api.post('/auth/forgot-password', { email: otpEmail });
+      setSuccessMsg(res.data.message);
+      if (res.data.demo_otp) {
+        setDemoOtpHint(res.data.demo_otp);
+      }
+      setForgotStep(2);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Không thể gửi mã OTP!');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+
+    if (newPassword.length < 6) {
+      setError('Mật khẩu mới phải có ít nhất 6 ký tự.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setError('Xác nhận mật khẩu mới không khớp!');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await api.post('/auth/reset-password', {
+        email: otpEmail,
+        otp_code: otpCode,
+        new_password: newPassword,
+        confirm_password: confirmNewPassword,
+      });
+      setFormData((prev) => ({ ...prev, email: otpEmail, password: '' }));
+      setMode('login');
+      setForgotStep(1);
+      setOtpCode('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setDemoOtpHint('');
+      setSuccessMsg(res.data.message || 'Đặt lại mật khẩu thành công! Vui lòng đăng nhập.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Mã OTP không đúng hoặc đã hết hạn!');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleQuickSelect = (email) => {
     setFormData({ ...formData, email, password: 'password' });
     setError('');
+    setSuccessMsg('');
   };
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden select-none">
-      
-      {/* ========================================================================= */}
       {/* ANIMATED BACKGROUND IMAGE & PARTICLES */}
-      {/* ========================================================================= */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        {/* Fantasy Landscape Image with Pan & Zoom Movement */}
         <img
           src="/login-bg.jpg"
           alt="Thư Viện Fantasy Background"
           className="w-full h-full object-cover animate-pan-zoom scale-105 filter contrast-105"
         />
-
-        {/* Ambient Dark & Gradient Overlays for depth and text legibility */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/35 to-sky-950/30 backdrop-blur-[1.5px]" />
         <div className="absolute inset-0 bg-radial from-transparent via-slate-950/20 to-slate-950/60" />
 
-        {/* Floating Magical Glowing Dust Particles */}
         {particles.map((p) => (
           <span
             key={p.id}
@@ -89,11 +154,8 @@ export default function LoginGate({ onLoginSuccess }) {
         ))}
       </div>
 
-      {/* ========================================================================= */}
       {/* FLOATING GLASSMORPHISM LOGIN CARD */}
-      {/* ========================================================================= */}
       <div className="relative z-10 w-full max-w-md bg-[#131B2E]/95 backdrop-blur-2xl p-7 sm:p-9 rounded-[32px] border border-slate-700/80 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.8)] animate-float-gentle transition-all duration-300">
-        
         {/* Top Floating Glow Pill */}
         <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-lg shadow-blue-500/30 flex items-center gap-1.5 border border-blue-400/30">
           <Sparkles className="w-3 h-3 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
@@ -117,196 +179,341 @@ export default function LoginGate({ onLoginSuccess }) {
 
           <div>
             <div className="flex items-center justify-center gap-1.5">
-              <span className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                THƯ VIỆN
-              </span>
+              <span className="text-2xl sm:text-3xl font-black tracking-tight text-white">THƯ VIỆN</span>
               <span className="px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-md shadow-xs">
                 ONLINE 4.0
               </span>
             </div>
             <p className="text-xs text-slate-300 font-medium mt-1">
-              {isLogin ? 'Đăng nhập để mượn, mua sách & quản lý trực tuyến' : 'Đăng ký tài khoản độc giả để sử dụng thư viện'}
+              {mode === 'forgot'
+                ? 'Khôi phục mật khẩu nhanh qua mã xác thực OTP 6 số'
+                : isLogin
+                ? 'Đăng nhập để mượn, mua sách & quản lý trực tuyến'
+                : 'Đăng ký tài khoản độc giả để sử dụng thư viện'}
             </p>
           </div>
         </div>
 
-        {/* Error Alert */}
+        {/* Alerts */}
+        {successMsg && (
+          <div className="mt-3 p-3 bg-emerald-950/70 border border-emerald-700 text-emerald-200 text-xs font-semibold rounded-2xl text-center flex items-center justify-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+        )}
+
         {error && (
-          <div className="p-3 bg-rose-950/60 border border-rose-800 text-rose-300 text-xs font-semibold rounded-2xl text-center shadow-xs animate-in fade-in duration-200">
+          <div className="mt-3 p-3 bg-rose-950/60 border border-rose-800 text-rose-300 text-xs font-semibold rounded-2xl text-center shadow-xs">
             {error}
           </div>
         )}
 
-        {/* Form Inputs */}
-        <form onSubmit={handleSubmit} className="space-y-3.5 mt-2">
-          {!isLogin && (
-            <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-300 block">Họ và tên độc giả</label>
-              <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  required
-                  placeholder="Nguyễn Văn A"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-300 block">Email đăng nhập</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="email"
-                required
-                placeholder="name@example.com"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-slate-300 block">Mật khẩu</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="password"
-                required
-                placeholder="••••••••"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
-              />
-            </div>
-          </div>
-
-          {!isLogin && (
-            <>
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300 block">Số điện thoại</label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    placeholder="0901234567"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
-                  />
+        {/* FORGOT PASSWORD OTP FLOW */}
+        {mode === 'forgot' ? (
+          <div className="mt-4 space-y-3.5">
+            {forgotStep === 1 ? (
+              <form onSubmit={handleRequestOtp} className="space-y-3.5">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-slate-300 block">Email tài khoản cần khôi phục</label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="email"
+                      required
+                      placeholder="docgia1@gmail.com"
+                      value={otpEmail}
+                      onChange={(e) => setOtpEmail(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 placeholder-slate-400"
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-300 block">Địa chỉ nhận sách</label>
-                <div className="relative">
-                  <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    placeholder="Số nhà, đường, quận/huyện..."
-                    value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
-                  />
-                </div>
-              </div>
-            </>
-          )}
 
-          {/* Submit Button with Shimmer Sweep Effect */}
-          <button 
-            type="submit" 
-            disabled={loading} 
-            className="w-full relative overflow-hidden group py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-3 disabled:opacity-70 cursor-pointer"
-          >
-            {/* Moving Light Shimmer Sweep */}
-            <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer-sweep pointer-events-none" />
-
-            <span className="relative z-10 flex items-center gap-2">
-              {loading ? (
-                'Đang xác thực...'
-              ) : isLogin ? (
-                <>Đăng Nhập Ngay <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></>
-              ) : (
-                <>Tạo Tài Khoản Mới <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></>
-              )}
-            </span>
-          </button>
-        </form>
-
-        {/* 1-Click Demo Accounts Selector */}
-        {isLogin && (
-          <div className="pt-4 border-t border-slate-800 text-center space-y-2">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center justify-center gap-1">
-              <KeyRound className="w-3 h-3 text-blue-400" />
-              <span>Đăng Nhập Nhanh (1-Click Demo)</span>
-            </p>
-
-            <div className="grid grid-cols-3 gap-2">
-              {/* Reader Pill */}
-              <button
-                type="button"
-                onClick={() => handleQuickSelect('docgia1@gmail.com')}
-                className={`py-2 px-2 text-xs font-bold rounded-xl border transition-all flex flex-col items-center gap-0.5 cursor-pointer ${
-                  formData.email === 'docgia1@gmail.com'
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/25 scale-[1.03]'
-                    : 'bg-[#161F30] text-slate-200 border-slate-700 hover:bg-[#1E293B] hover:text-white'
-                }`}
-              >
-                <UserCheck className="w-3.5 h-3.5" />
-                <span className="text-[11px]">Độc Giả</span>
-              </button>
-
-              {/* Librarian Pill */}
-              <button
-                type="button"
-                onClick={() => handleQuickSelect('thuthu@thuvien.vn')}
-                className={`py-2 px-2 text-xs font-bold rounded-xl border transition-all flex flex-col items-center gap-0.5 cursor-pointer ${
-                  formData.email === 'thuthu@thuvien.vn'
-                    ? 'bg-sky-600 text-white border-sky-600 shadow-md shadow-sky-500/25 scale-[1.03]'
-                    : 'bg-[#161F30] text-slate-200 border-slate-700 hover:bg-[#1E293B] hover:text-white'
-                }`}
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span className="text-[11px]">Thủ Thư</span>
-              </button>
-
-              {/* Admin Pill */}
-              <button
-                type="button"
-                onClick={() => handleQuickSelect('admin@thuvien.vn')}
-                className={`py-2 px-2 text-xs font-bold rounded-xl border transition-all flex flex-col items-center gap-0.5 cursor-pointer ${
-                  formData.email === 'admin@thuvien.vn'
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/25 scale-[1.03]'
-                    : 'bg-[#161F30] text-slate-200 border-slate-700 hover:bg-[#1E293B] hover:text-white'
-                }`}
-              >
-                <Shield className="w-3.5 h-3.5" />
-                <span className="text-[11px]">Quản Trị</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Toggle Login / Register */}
-        <div className="text-center pt-1">
-          <button
-            type="button"
-            onClick={() => { setIsLogin(!isLogin); setError(''); }}
-            className="text-xs font-bold text-blue-400 hover:text-blue-300 transition-colors inline-flex items-center gap-1 cursor-pointer hover:underline"
-          >
-            {isLogin ? (
-              <>Chưa có tài khoản? <span>Đăng ký Độc giả mới</span></>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3 px-4 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  {loading ? 'Đang gửi mã OTP...' : 'Gửi Mã Xác Thực OTP (6 Số)'}
+                </button>
+              </form>
             ) : (
-              <>Đã có tài khoản? <span>Đăng nhập ngay</span></>
-            )}
-          </button>
-        </div>
+              <form onSubmit={handleResetPassword} className="space-y-3">
+                {demoOtpHint && (
+                  <div className="p-3 bg-amber-500/15 border border-amber-500/40 rounded-2xl text-xs text-amber-200 flex items-center justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-amber-300">🔑 Mã OTP Demo (Chưa gắn Gmail SMTP):</div>
+                      <div className="text-lg font-mono font-black tracking-[6px] text-white mt-0.5">{demoOtpHint}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setOtpCode(demoOtpHint)}
+                      className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded-xl text-[11px] shrink-0 cursor-pointer"
+                    >
+                      Điền nhanh
+                    </button>
+                  </div>
+                )}
 
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-slate-300 block">Mã OTP 6 chữ số (gửi tới {otpEmail})</label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    placeholder="Nhập 6 chữ số OTP"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                    className="w-full px-4 py-2.5 text-center text-base font-mono font-black tracking-[8px] bg-[#161F30] border border-slate-700 focus:border-cyan-400 rounded-2xl outline-none text-cyan-300"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-slate-300 block">Mật khẩu mới</label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      placeholder="Tối thiểu 6 ký tự"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:border-blue-500 rounded-2xl outline-none text-slate-100"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-slate-300 block">Xác nhận mật khẩu mới</label>
+                  <div className="relative">
+                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      placeholder="Nhập lại mật khẩu mới"
+                      value={confirmNewPassword}
+                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:border-blue-500 rounded-2xl outline-none text-slate-100"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => { setForgotStep(1); setError(''); }}
+                    className="px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
+                  >
+                    Gửi lại mã
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="flex-1 py-2.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg cursor-pointer disabled:opacity-60"
+                  >
+                    {loading ? 'Đang đặt lại...' : 'Xác Nhận Đổi Mật Khẩu'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="text-center pt-2">
+              <button
+                type="button"
+                onClick={() => { setMode('login'); setForgotStep(1); setError(''); setSuccessMsg(''); }}
+                className="text-xs font-bold text-slate-400 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Quay lại màn hình Đăng nhập
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Form Inputs */}
+            <form onSubmit={handleSubmit} className="space-y-3.5 mt-3">
+              {!isLogin && (
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-slate-300 block">Họ và tên độc giả</label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Nguyễn Văn A"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-slate-300 block">Email đăng nhập</label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="email"
+                    required
+                    placeholder="name@example.com"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-bold text-slate-300 block">Mật khẩu</label>
+                  {isLogin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOtpEmail(formData.email || '');
+                        setMode('forgot');
+                        setForgotStep(1);
+                        setError('');
+                        setSuccessMsg('');
+                      }}
+                      className="text-[11px] font-bold text-amber-400 hover:text-amber-300 hover:underline cursor-pointer"
+                    >
+                      Quên mật khẩu (OTP)?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="password"
+                    required
+                    placeholder="••••••••"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
+                  />
+                </div>
+              </div>
+
+              {!isLogin && (
+                <>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-slate-300 block">Số điện thoại</label>
+                    <div className="relative">
+                      <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        placeholder="0901234567"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-slate-300 block">Địa chỉ nhận sách</label>
+                    <div className="relative">
+                      <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        placeholder="Số nhà, đường, quận/huyện..."
+                        value={formData.address}
+                        onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                        className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#161F30] border border-slate-700 focus:bg-[#1E293B] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition-all rounded-2xl outline-none font-medium text-slate-100 shadow-xs placeholder-slate-400"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Submit Button with Shimmer Sweep Effect */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full relative overflow-hidden group py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-3 disabled:opacity-70 cursor-pointer"
+              >
+                <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer-sweep pointer-events-none" />
+                <span className="relative z-10 flex items-center gap-2">
+                  {loading ? (
+                    'Đang xác thực...'
+                  ) : isLogin ? (
+                    <>Đăng Nhập Ngay <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></>
+                  ) : (
+                    <>Tạo Tài Khoản Mới <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></>
+                  )}
+                </span>
+              </button>
+            </form>
+
+            {/* 1-Click Demo Accounts Selector */}
+            {isLogin && (
+              <div className="pt-4 mt-4 border-t border-slate-800 text-center space-y-2">
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center justify-center gap-1">
+                  <KeyRound className="w-3 h-3 text-blue-400" />
+                  <span>Đăng Nhập Nhanh (1-Click Demo)</span>
+                </p>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleQuickSelect('docgia1@gmail.com')}
+                    className={`py-2 px-2 text-xs font-bold rounded-xl border transition-all flex flex-col items-center gap-0.5 cursor-pointer ${
+                      formData.email === 'docgia1@gmail.com'
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/25 scale-[1.03]'
+                        : 'bg-[#161F30] text-slate-200 border-slate-700 hover:bg-[#1E293B] hover:text-white'
+                    }`}
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    <span className="text-[11px]">Độc Giả</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleQuickSelect('thuthu@thuvien.vn')}
+                    className={`py-2 px-2 text-xs font-bold rounded-xl border transition-all flex flex-col items-center gap-0.5 cursor-pointer ${
+                      formData.email === 'thuthu@thuvien.vn'
+                        ? 'bg-sky-600 text-white border-sky-600 shadow-md shadow-sky-500/25 scale-[1.03]'
+                        : 'bg-[#161F30] text-slate-200 border-slate-700 hover:bg-[#1E293B] hover:text-white'
+                    }`}
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span className="text-[11px]">Thủ Thư</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleQuickSelect('admin@thuvien.vn')}
+                    className={`py-2 px-2 text-xs font-bold rounded-xl border transition-all flex flex-col items-center gap-0.5 cursor-pointer ${
+                      formData.email === 'admin@thuvien.vn'
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/25 scale-[1.03]'
+                        : 'bg-[#161F30] text-slate-200 border-slate-700 hover:bg-[#1E293B] hover:text-white'
+                    }`}
+                  >
+                    <Shield className="w-3.5 h-3.5" />
+                    <span className="text-[11px]">Quản Trị</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Toggle Login / Register */}
+            <div className="text-center pt-3">
+              <button
+                type="button"
+                onClick={() => { setMode(isLogin ? 'register' : 'login'); setError(''); setSuccessMsg(''); }}
+                className="text-xs font-bold text-blue-400 hover:text-blue-300 transition-colors inline-flex items-center gap-1 cursor-pointer hover:underline"
+              >
+                {isLogin ? (
+                  <>Chưa có tài khoản? <span>Đăng ký Độc giả mới</span></>
+                ) : (
+                  <>Đã có tài khoản? <span>Đăng nhập ngay</span></>
+                )}
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -3,11 +3,12 @@ import { Bot, X, Send, Sparkles, BookOpen, MessageCircle } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 
 const QUICK_PROMPTS = [
-  'Gợi ý truyện tranh Manga & Anime hot nhất',
-  'Tìm truyện Shonen & Hành động đỉnh cao',
-  'Truyện tranh giá ưu đãi dưới 50k',
-  'Quy định mượn truyện & cách kiếm Linh Thạch',
-  'Tóm tắt cốt truyện One Piece & Dragon Ball',
+  'Lịch phát hành manga hôm nay có gì?',
+  'Gợi ý truyện hành động nghẹt thở',
+  'Tìm truyện trinh thám đấu trí hack não',
+  'Cách cày Linh Thạch, Vòng Quay & Voucher',
+  'Top Bảng Phong Thần & Truyện hot nhất',
+  'Quy định mượn trả & Freeship 200k',
 ];
 
 export default function AIChatWidget({ onSelectBook }) {

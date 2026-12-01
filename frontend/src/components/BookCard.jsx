@@ -1,9 +1,10 @@
 import React from 'react';
-import { Bookmark, ShoppingCart, Heart, Star } from 'lucide-react';
+import { Bookmark, ShoppingCart, Heart, Star, BookOpen } from 'lucide-react';
 
 export default function BookCard({ 
   book, 
   onSelect, 
+  onOpenFlipbook,
   onBorrow, 
   onAddToCart, 
   user, 
@@ -28,17 +29,34 @@ export default function BookCard({
         onClick={() => onSelect(book)}
         title={`Xem chi tiết sách ${book.title}`}
       >
-        {/* Physical 3D Book Cover with realistic drop-shadow */}
-        <img
-          src={book.cover_image}
-          alt={book.title}
-          loading="lazy"
-          decoding="async"
-          className="max-h-full max-w-[85%] object-contain rounded-md shadow-lg shadow-black/40 group-hover:scale-105 group-hover:shadow-2xl transition-transform duration-300 ease-out"
-          onError={(e) => {
-            e.target.src = 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=600&q=80';
-          }}
-        />
+        {/* Physical 3D Book Cover with realistic drop-shadow & spine highlight */}
+        <div className="relative h-full flex items-center justify-center">
+          <img
+            src={book.cover_image}
+            alt={book.title}
+            loading="lazy"
+            decoding="async"
+            className="max-h-full max-w-[85%] object-contain rounded-r-md rounded-l-xs shadow-[6px_10px_20px_rgba(0,0,0,0.65)] group-hover:scale-105 group-hover:-rotate-1 transition-all duration-300 ease-out border-l-4 border-stone-200/30"
+            onError={(e) => {
+              e.target.src = 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=600&q=80';
+            }}
+          />
+        </div>
+
+        {/* Quick 3D Flipbook Trigger on Cover Hover */}
+        {onOpenFlipbook && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenFlipbook(book);
+            }}
+            className="opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200 absolute bottom-2.5 inset-x-4 py-1.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-[11px] shadow-xl flex items-center justify-center gap-1.5 z-20 cursor-pointer"
+            title="Mở đọc thử cuốn sách giả lật 3D như thật"
+          >
+            <BookOpen className="w-3.5 h-3.5" /> Mở Sách Lật 3D
+          </button>
+        )}
 
         {/* Minimal Single Badge on Top-Left */}
         <div className="absolute top-2.5 left-2.5 flex items-center gap-1 z-10 pointer-events-none">

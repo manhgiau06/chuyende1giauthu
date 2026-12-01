@@ -100,6 +100,25 @@ function getSqliteDb() {
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT DEFAULT CURRENT_TIMESTAMP
       );
+      CREATE TABLE IF NOT EXISTS password_otps (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        email TEXT NOT NULL,
+        otp_code TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        used_at TEXT DEFAULT NULL,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE TABLE IF NOT EXISTS lucky_wheel_spins (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        spin_date TEXT NOT NULL,
+        is_free INTEGER NOT NULL DEFAULT 1,
+        cost_stones INTEGER NOT NULL DEFAULT 0,
+        prize_key TEXT NOT NULL,
+        prize_label TEXT NOT NULL,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+      );
     `);
   } catch {}
 
@@ -175,6 +194,36 @@ async function checkDatabaseBackend() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `).catch(() => {});
 
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS \`password_otps\` (
+        \`id\` bigint unsigned NOT NULL AUTO_INCREMENT,
+        \`user_id\` bigint unsigned NOT NULL,
+        \`email\` varchar(255) NOT NULL,
+        \`otp_code\` varchar(12) NOT NULL,
+        \`expires_at\` datetime NOT NULL,
+        \`used_at\` datetime NULL DEFAULT NULL,
+        \`created_at\` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (\`id\`),
+        KEY \`idx_otp_email\` (\`email\`),
+        KEY \`idx_otp_user\` (\`user_id\`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `).catch(() => {});
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS \`lucky_wheel_spins\` (
+        \`id\` bigint unsigned NOT NULL AUTO_INCREMENT,
+        \`user_id\` bigint unsigned NOT NULL,
+        \`spin_date\` varchar(20) NOT NULL,
+        \`is_free\` tinyint(1) NOT NULL DEFAULT 1,
+        \`cost_stones\` int NOT NULL DEFAULT 0,
+        \`prize_key\` varchar(64) NOT NULL,
+        \`prize_label\` varchar(180) NOT NULL,
+        \`created_at\` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (\`id\`),
+        KEY \`idx_wheel_user_date\` (\`user_id\`, \`spin_date\`)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `).catch(() => {});
+
     const compositeIndexes = [
       ['book_copies', 'idx_book_copies_book_status', '(book_id, status)'],
       ['books', 'idx_books_cat_price', '(category_id, sale_price)'],
@@ -206,10 +255,21 @@ function normalizeSqlForSqlite(sql) {
     const sqliteFmt = fmt.replace(/%i/g, '%M').replace(/%s/g, '%S');
     return `strftime('${sqliteFmt}', ${col.trim()})`;
   });
-  // 3. Translate NOW() and CURDATE()
+  // 3. Translate NOW(), CURDATE() and GREATEST()
   s = s.replace(/\bNOW\(\)/gi, "datetime('now')");
   s = s.replace(/\bCURDATE\(\)/gi, "date('now')");
+  s = s.replace(/\bGREATEST\(/gi, 'MAX(');
   return s;
+}
+
+function normalizeMysqlParams(params = []) {
+  return params.map((p) => {
+    if (p === undefined) return null;
+    if (typeof p === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(p)) {
+      return p.slice(0, 19).replace('T', ' ');
+    }
+    return p;
+  });
 }
 
 let sqliteTxDepth = 0;
@@ -248,14 +308,7 @@ export async function query(sql, params = []) {
   }
 
   // MySQL query (normalize ISO string dates & undefined for MySQL 8.4 strict mode)
-  const mysqlParams = params.map((p) => {
-    if (p === undefined) return null;
-    if (typeof p === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(p)) {
-      return p.slice(0, 19).replace('T', ' ');
-    }
-    return p;
-  });
-  const [rows] = await pool.query(sql, mysqlParams);
+  const [rows] = await pool.query(sql, normalizeMysqlParams(params));
   return rows;
 }
 
@@ -295,11 +348,11 @@ export async function withTransaction(callback) {
     await conn.beginTransaction();
     const tx = {
       query: async (sql, params = []) => {
-        const [rows] = await conn.query(sql, params);
+        const [rows] = await conn.query(sql, normalizeMysqlParams(params));
         return rows;
       },
       queryOne: async (sql, params = []) => {
-        const [rows] = await conn.query(sql, params);
+        const [rows] = await conn.query(sql, normalizeMysqlParams(params));
         return rows[0] || null;
       },
     };
