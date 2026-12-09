@@ -3,11 +3,18 @@ import { query, queryOne } from '@/lib/db';
 import { getAuthUser, requireRole, formatUser } from '@/lib/auth';
 import { parseRequestData, saveUploadedFile } from '@/lib/helpers';
 
+const MAX_PREVIEW_PAGES = 20;
+
 export async function GET(request, { params }) {
   try {
     const { id } = await params;
     const bookId = Number(id);
     const user = await getAuthUser(request);
+    const { searchParams } = new URL(request.url);
+    const requestFull =
+      searchParams.get('full') === '1' &&
+      user &&
+      ['admin', 'librarian'].includes(user.role);
 
     const rows = await query(
       'SELECT * FROM book_chapters WHERE book_id = ? ORDER BY chapter_number ASC',
@@ -22,26 +29,52 @@ export async function GET(request, { params }) {
       );
     }
 
-    const chapters = rows.map((r) => {
-      let pages = [];
+    let remainingPreview = MAX_PREVIEW_PAGES;
+    let totalAvailablePages = 0;
+    let previewPagesCount = 0;
+
+    const chapters = [];
+    for (const r of rows) {
+      let rawPages = [];
       try {
-        pages = JSON.parse(r.pages_json || '[]');
+        rawPages = JSON.parse(r.pages_json || '[]');
       } catch {
-        pages = [];
+        rawPages = [];
       }
-      return {
+      if (!Array.isArray(rawPages)) rawPages = [];
+
+      const normalized = rawPages.map((p, idx) => ({
+        ...p,
+        pageNumber: Number(p.pageNumber || idx + 1),
+        pageType: p.pageType || (p.image ? 'manga_scan' : p.paragraphs ? 'novel' : 'manga_scan'),
+      }));
+
+      totalAvailablePages += normalized.length;
+
+      let pages = normalized;
+      if (!requestFull) {
+        if (remainingPreview <= 0) continue;
+        pages = normalized.slice(0, remainingPreview);
+        remainingPreview -= pages.length;
+      }
+      previewPagesCount += pages.length;
+
+      chapters.push({
         id: r.id,
         book_id: r.book_id,
         chapter_number: Number(r.chapter_number),
         title: r.title,
         views_count: Number(r.views_count || 0),
         pages,
-      };
-    });
+      });
+    }
 
     return NextResponse.json({
       chapters,
       progress,
+      preview_limit: MAX_PREVIEW_PAGES,
+      preview_pages_count: previewPagesCount,
+      total_available_pages: totalAvailablePages,
     });
   } catch (err) {
     console.error('Chapters GET error:', err);

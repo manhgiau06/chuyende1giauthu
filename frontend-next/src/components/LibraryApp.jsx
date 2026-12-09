@@ -33,7 +33,7 @@ import LuckyWheelModal from './LuckyWheelModal';
 import RealisticFlipbookModal from './RealisticFlipbookModal';
 import HomepageHighlights from './HomepageHighlights';
 import ContinueReadingBar from './ContinueReadingBar';
-import AIChatWidget from './AIChatWidget';
+import ChatGroupsModal from './ChatGroupsModal';
 
 const LibrarianView = lazy(() => import('./LibrarianView'));
 const AdminView = lazy(() => import('./AdminView'));
@@ -83,6 +83,7 @@ export default function App() {
   const [isShopOpen, setIsShopOpen] = useState(false);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [isLuckyWheelOpen, setIsLuckyWheelOpen] = useState(false);
+  const [isChatGroupsOpen, setIsChatGroupsOpen] = useState(false);
   const [flipbookBook, setFlipbookBook] = useState(null);
 
   const handleOpenFlipbook = async (bookOrPartial) => {
@@ -320,10 +321,14 @@ export default function App() {
     }
   };
 
-  // 5. Slide-out Mini Cart trigger immediately upon Add to Cart
+  // 5. Slide-out Mini Cart trigger immediately upon Add to Cart (Chỉ dành cho Độc giả)
   const handleAddToCart = (book) => {
     if (!user) {
       setIsAuthOpen(true);
+      return;
+    }
+    if (user.role !== 'reader') {
+      showToast('Chỉ tài khoản Độc giả mới được mua sách! Thủ thư & Quản trị viên chỉ có quyền quản lý.');
       return;
     }
     const existing = cart.find(item => item.id === book.id);
@@ -424,7 +429,13 @@ export default function App() {
           notificationCount={notificationCount}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
-          onOpenCart={() => setIsCartOpen(true)}
+          onOpenCart={() => {
+            if (user && user.role !== 'reader') {
+              showToast('Chỉ tài khoản Độc giả mới có giỏ hàng mua sách!');
+              return;
+            }
+            setIsCartOpen(true);
+          }}
           onOpenMyBorrows={() => setIsMyBorrowsOpen(true)}
           onOpenTrackDelivery={() => setIsTrackDeliveryOpen(true)}
           onOpenProfile={() => setIsProfileOpen(true)}
@@ -440,11 +451,25 @@ export default function App() {
           onOpenDigitalCard={() => setIsDigitalCardOpen(true)}
           onOpenFindBook={() => setIsFindBookOpen(true)}
           onOpenAvatarFrames={() => setIsAvatarFrameOpen(true)}
-          onOpenDailyCheckin={() => setIsDailyCheckinOpen(true)}
+          onOpenDailyCheckin={() => {
+            if (user && user.role !== 'reader') return;
+            setIsDailyCheckinOpen(true);
+          }}
           onOpenReleaseSchedule={() => setIsReleaseScheduleOpen(true)}
-          onOpenShop={() => setIsShopOpen(true)}
+          onOpenShop={() => {
+            if (user && user.role !== 'reader') {
+              setIsAvatarFrameOpen(true);
+              showToast('Tài khoản Quản trị/Thủ thư đã mở khóa miễn phí 100% Khung & Danh Hiệu!');
+              return;
+            }
+            setIsShopOpen(true);
+          }}
           onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
-          onOpenLuckyWheel={() => setIsLuckyWheelOpen(true)}
+          onOpenLuckyWheel={() => {
+            if (user && user.role !== 'reader') return;
+            setIsLuckyWheelOpen(true);
+          }}
+          onOpenChatGroups={() => setIsChatGroupsOpen(true)}
           searchKeyword={searchKeyword}
           setSearchKeyword={setSearchKeyword}
           allBooks={books}
@@ -491,7 +516,7 @@ export default function App() {
                 </h1>
                 
                 <p className="text-stone-300 text-sm md:text-base leading-relaxed font-sans-book">
-                  Trải nghiệm mượn sách giấy trực tuyến, lật xem thử 5 trang trước khi chọn, hỗ trợ bọc sách plastic chống ẩm và thanh toán chuyển khoản tự động 24/7.
+                  Trải nghiệm mượn sách giấy trực tuyến, lật xem thử 20 trang đầu trước khi chọn, hỗ trợ bọc sách plastic chống ẩm và thanh toán chuyển khoản tự động 24/7.
                 </p>
 
                 {/* Editorial Stat Cards */}
@@ -517,6 +542,7 @@ export default function App() {
               <HomepageHighlights
                 catalogBooks={books}
                 wishlistBookIds={wishlistBookIds}
+                user={user}
                 onSelectBook={handleSelectBook}
                 onOpenFlipbook={handleOpenFlipbook}
                 onAddToCart={handleAddToCart}
@@ -899,6 +925,7 @@ export default function App() {
         isOpen={isMyBorrowsOpen}
         onClose={() => setIsMyBorrowsOpen(false)}
         onOpenPayment={handleOpenPayment}
+        user={user}
         onUpdateUser={(updatedUser) => {
           setUser(updatedUser);
           showToast('Đã nhận thưởng +25 EXP & +15 💎 Linh Thạch!');
@@ -953,7 +980,13 @@ export default function App() {
         onClose={() => setIsProfileOpen(false)}
         user={user}
         onOpenAvatarFrames={() => setIsAvatarFrameOpen(true)}
-        onOpenShop={() => setIsShopOpen(true)}
+        onOpenShop={() => {
+          if (user && user.role !== 'reader') {
+            setIsAvatarFrameOpen(true);
+            return;
+          }
+          setIsShopOpen(true);
+        }}
         onUpdateSuccess={(updatedUser) => {
           setUser(updatedUser);
           showToast('Đã cập nhật thông tin hồ sơ!');
@@ -964,7 +997,10 @@ export default function App() {
         isOpen={isAvatarFrameOpen}
         onClose={() => setIsAvatarFrameOpen(false)}
         user={user}
-        onOpenShop={() => setIsShopOpen(true)}
+        onOpenShop={() => {
+          if (user && user.role !== 'reader') return;
+          setIsShopOpen(true);
+        }}
         onUpdateUser={(updatedUser) => {
           setUser(updatedUser);
           showToast('Đã cập nhật trang bị bảo vật!');
@@ -1088,7 +1124,11 @@ export default function App() {
         onBroadcastSuccess={(data) => showToast(data.message)}
       />
 
-      <AIChatWidget onSelectBook={handleSelectBook} />
+      <ChatGroupsModal
+        isOpen={isChatGroupsOpen}
+        onClose={() => setIsChatGroupsOpen(false)}
+        user={user}
+      />
     </div>
   );
 }

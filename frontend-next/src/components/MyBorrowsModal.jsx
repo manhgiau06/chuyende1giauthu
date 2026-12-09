@@ -24,8 +24,10 @@ export default function MyBorrowsModal({
   onOpenPayment,
   onTrackDelivery,
   onUpdateUser,
+  user = null,
   initialTab = 'tickets',
 }) {
+  const isReader = !user || user.role === 'reader';
   const [activeTab, setActiveTab] = useState(initialTab); // 'tickets', 'orders', 'reservations', 'emails'
   const [tickets, setTickets] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -185,14 +187,16 @@ export default function MyBorrowsModal({
             >
               Phiếu Mượn ({tickets.length})
             </button>
-            <button
-              onClick={() => setActiveTab('orders')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
-                activeTab === 'orders' ? 'bg-pink-600 text-white shadow' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <ShoppingBag className="w-3.5 h-3.5" /> Đơn Mua ({orders.length})
-            </button>
+            {isReader && (
+              <button
+                onClick={() => setActiveTab('orders')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                  activeTab === 'orders' ? 'bg-pink-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <ShoppingBag className="w-3.5 h-3.5" /> Đơn Mua ({orders.length})
+              </button>
+            )}
             <button
               onClick={() => setActiveTab('reservations')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${

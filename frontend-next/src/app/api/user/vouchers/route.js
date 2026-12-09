@@ -42,6 +42,12 @@ export async function POST(request) {
   try {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
+    if (user.role !== 'reader') {
+      return NextResponse.json(
+        { message: 'Tính năng đổi Voucher bằng Linh Thạch chỉ dành cho tài khoản Độc giả.' },
+        { status: 403 }
+      );
+    }
 
     const { data } = await parseRequestData(request);
     const action = data?.action || 'redeem';

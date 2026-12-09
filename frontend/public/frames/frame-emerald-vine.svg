@@ -1,0 +1,50 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="vineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86EFAC"/>
+      <stop offset="50%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </linearGradient>
+    <filter id="vineGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4.5" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#vineGlow)">
+    <circle cx="250" cy="250" r="201" stroke="url(#vineGrad)" stroke-width="8"/>
+    <circle cx="250" cy="250" r="213" stroke="#86EFAC" stroke-width="2.5" stroke-dasharray="18 14"/>
+    <!-- Leaves around ring -->
+    
+    <g transform="rotate(0 250 250)">
+      <path d="M250 24 C268 32, 272 50, 250 62 C228 50, 232 32, 250 24Z" fill="#4ADE80"/>
+      <line x1="250" y1="28" x2="250" y2="58" stroke="#DCFCE7" stroke-width="2"/>
+    </g>
+    <g transform="rotate(60 250 250)">
+      <path d="M250 24 C268 32, 272 50, 250 62 C228 50, 232 32, 250 24Z" fill="#4ADE80"/>
+      <line x1="250" y1="28" x2="250" y2="58" stroke="#DCFCE7" stroke-width="2"/>
+    </g>
+    <g transform="rotate(120 250 250)">
+      <path d="M250 24 C268 32, 272 50, 250 62 C228 50, 232 32, 250 24Z" fill="#4ADE80"/>
+      <line x1="250" y1="28" x2="250" y2="58" stroke="#DCFCE7" stroke-width="2"/>
+    </g>
+    <g transform="rotate(180 250 250)">
+      <path d="M250 24 C268 32, 272 50, 250 62 C228 50, 232 32, 250 24Z" fill="#4ADE80"/>
+      <line x1="250" y1="28" x2="250" y2="58" stroke="#DCFCE7" stroke-width="2"/>
+    </g>
+    <g transform="rotate(240 250 250)">
+      <path d="M250 24 C268 32, 272 50, 250 62 C228 50, 232 32, 250 24Z" fill="#4ADE80"/>
+      <line x1="250" y1="28" x2="250" y2="58" stroke="#DCFCE7" stroke-width="2"/>
+    </g>
+    <g transform="rotate(300 250 250)">
+      <path d="M250 24 C268 32, 272 50, 250 62 C228 50, 232 32, 250 24Z" fill="#4ADE80"/>
+      <line x1="250" y1="28" x2="250" y2="58" stroke="#DCFCE7" stroke-width="2"/>
+    </g>
+    <!-- Glowing Fireflies -->
+    <circle cx="443.99" cy="362" r="5.5" fill="#FEF08A"><animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" repeatCount="indefinite"/></circle>
+    <circle cx="250" cy="474" r="5.5" fill="#FEF08A"><animate attributeName="opacity" values="0.25;1;0.25" dur="1.9000000000000001s" repeatCount="indefinite"/></circle>
+    <circle cx="56.01" cy="362" r="5.5" fill="#FEF08A"><animate attributeName="opacity" values="0.25;1;0.25" dur="2.2s" repeatCount="indefinite"/></circle>
+    <circle cx="56.01" cy="138" r="5.5" fill="#FEF08A"><animate attributeName="opacity" values="0.25;1;0.25" dur="2.5s" repeatCount="indefinite"/></circle>
+    <circle cx="250" cy="26" r="5.5" fill="#FEF08A"><animate attributeName="opacity" values="0.25;1;0.25" dur="2.8s" repeatCount="indefinite"/></circle>
+    <circle cx="443.99" cy="138" r="5.5" fill="#FEF08A"><animate attributeName="opacity" values="0.25;1;0.25" dur="3.1s" repeatCount="indefinite"/></circle>
+  </g>
+</svg>

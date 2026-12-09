@@ -16,6 +16,7 @@ function formatCountdown(sec) {
 export default function HomepageHighlights({
   catalogBooks = [],
   wishlistBookIds = [],
+  user = null,
   onSelectBook,
   onOpenFlipbook,
   onAddToCart,
@@ -221,13 +222,23 @@ export default function HomepageHighlights({
                       >
                         <BookOpen className="w-3 h-3" /> Đọc Thử 3D
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onAddToCart && onAddToCart(b)}
-                        className="flex-1 py-1.5 px-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow cursor-pointer"
-                      >
-                        <ShoppingBag className="w-3 h-3" /> Săn Ngay
-                      </button>
+                      {!user || user.role === 'reader' ? (
+                        <button
+                          type="button"
+                          onClick={() => onAddToCart && onAddToCart(b)}
+                          className="flex-1 py-1.5 px-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow cursor-pointer"
+                        >
+                          <ShoppingBag className="w-3 h-3" /> Săn Ngay
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onSelectBook && onSelectBook(b)}
+                          className="flex-1 py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-300 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          Quản lý
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -39,7 +39,7 @@ const QUEST_DEFINITIONS = [
   {
     key: 'own_treasure',
     title: 'Tích Lũy Bảo Vật Cá Nhân',
-    desc: 'Sở hữu từ 2 vật phẩm (Avatar / Khung / Danh hiệu) trở lên',
+    desc: 'Sở hữu từ 2 vật phẩm (Khung viền / Danh hiệu) trở lên',
     icon: '💎',
     reward_stones: 20,
     reward_exp: 35,
@@ -84,6 +84,13 @@ export async function GET(request) {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
 
+    if (user.role !== 'reader') {
+      return NextResponse.json(
+        { message: 'Nhiệm vụ tích lũy Linh Thạch chỉ áp dụng cho tài khoản Độc giả.' },
+        { status: 403 }
+      );
+    }
+
     const todayStr = new Date().toISOString().slice(0, 10);
     const quests = await evaluateQuestsForUser(user.id, todayStr);
 
@@ -101,6 +108,13 @@ export async function POST(request) {
   try {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
+
+    if (user.role !== 'reader') {
+      return NextResponse.json(
+        { message: 'Nhiệm vụ tích lũy Linh Thạch chỉ áp dụng cho tài khoản Độc giả.' },
+        { status: 403 }
+      );
+    }
 
     const { data } = await parseRequestData(request);
     const questKey = data?.quest_key;

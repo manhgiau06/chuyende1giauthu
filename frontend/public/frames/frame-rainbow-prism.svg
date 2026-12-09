@@ -1,0 +1,30 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="prismGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="20%" stop-color="#F59E0B"/>
+      <stop offset="40%" stop-color="#10B981"/>
+      <stop offset="60%" stop-color="#06B6D4"/>
+      <stop offset="80%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <filter id="prismGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#prismGlow)">
+    <g>
+      <circle cx="250" cy="250" r="203" stroke="url(#prismGrad)" stroke-width="11"/>
+      <circle cx="250" cy="250" r="222" stroke="url(#prismGrad)" stroke-width="4" stroke-dasharray="20 12"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 250 250" to="360 250 250" dur="10s" repeatCount="indefinite"/>
+    </g>
+    <!-- 6 Prismatic Crystals -->
+    <polygon points="250,8 253.54,20.46 266,24 253.54,27.54 250,40 246.46,27.54 234,24 246.46,20.46" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.5"><animate attributeName="opacity" values="0.65;1;0.65" dur="1.5s" repeatCount="indefinite"/></polygon>
+    <polygon points="445.72,121 449.26,133.46 461.72,137 449.26,140.54 445.72,153 442.18,140.54 429.72,137 442.18,133.46" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.5"><animate attributeName="opacity" values="0.65;1;0.65" dur="1.75s" repeatCount="indefinite"/></polygon>
+    <polygon points="445.72,347 449.26,359.46 461.72,363 449.26,366.54 445.72,379 442.18,366.54 429.72,363 442.18,359.46" fill="#F472B6" stroke="#FFFFFF" stroke-width="1.5"><animate attributeName="opacity" values="0.65;1;0.65" dur="2s" repeatCount="indefinite"/></polygon>
+    <polygon points="250,460 253.54,472.46 266,476 253.54,479.54 250,492 246.46,479.54 234,476 246.46,472.46" fill="#34D399" stroke="#FFFFFF" stroke-width="1.5"><animate attributeName="opacity" values="0.65;1;0.65" dur="2.25s" repeatCount="indefinite"/></polygon>
+    <polygon points="54.28,347 57.82,359.46 70.28,363 57.82,366.54 54.28,379 50.74,366.54 38.28,363 50.74,359.46" fill="#C084FC" stroke="#FFFFFF" stroke-width="1.5"><animate attributeName="opacity" values="0.65;1;0.65" dur="2.5s" repeatCount="indefinite"/></polygon>
+    <polygon points="54.28,121 57.82,133.46 70.28,137 57.82,140.54 54.28,153 50.74,140.54 38.28,137 50.74,133.46" fill="#FB923C" stroke="#FFFFFF" stroke-width="1.5"><animate attributeName="opacity" values="0.65;1;0.65" dur="2.75s" repeatCount="indefinite"/></polygon>
+  </g>
+</svg>

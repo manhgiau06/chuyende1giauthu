@@ -1,0 +1,32 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="galGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="35%" stop-color="#818CF8"/>
+      <stop offset="70%" stop-color="#D946EF"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+    <filter id="galGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#galGlow)">
+    <circle cx="250" cy="250" r="203" stroke="url(#galGrad)" stroke-width="10"/>
+    <!-- Rotating Star Orbit -->
+    <g>
+      <circle cx="250" cy="250" r="224" stroke="url(#galGrad)" stroke-width="3" stroke-dasharray="4 14" stroke-linecap="round"/>
+      <circle cx="250" cy="26" r="11" fill="#38BDF8"/>
+      <ellipse cx="250" cy="26" rx="22" ry="6" stroke="#E0F2FE" stroke-width="2.5" transform="rotate(-18 250 26)"/>
+      <circle cx="250" cy="474" r="8" fill="#F472B6"/>
+      <polygon points="26,236 28.83,247.17 40,250 28.83,252.83 26,264 23.17,252.83 12,250 23.17,247.17" fill="#FEF08A"/>
+      <polygon points="474,236 476.83,247.17 488,250 476.83,252.83 474,264 471.17,252.83 460,250 471.17,247.17" fill="#C4B5FD"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 250 250" to="360 250 250" dur="24s" repeatCount="indefinite"/>
+    </g>
+    <!-- Twinkling Nebula Stars -->
+    <polygon points="427.72,386.13 430.19,396.66 440.72,399.13 430.19,401.6 427.72,412.13 425.25,401.6 414.72,399.13 425.25,396.66" fill="#FFFFFF"><animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/></polygon>
+    <polygon points="100.87,414.72 103.34,425.25 113.87,427.72 103.34,430.19 100.87,440.72 98.4,430.19 87.87,427.72 98.4,425.25" fill="#FFFFFF"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.4s" repeatCount="indefinite"/></polygon>
+    <polygon points="72.28,87.87 74.75,98.4 85.28,100.87 74.75,103.34 72.28,113.87 69.81,103.34 59.28,100.87 69.81,98.4" fill="#FFFFFF"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.8s" repeatCount="indefinite"/></polygon>
+    <polygon points="399.13,59.28 401.6,69.81 412.13,72.28 401.6,74.75 399.13,85.28 396.66,74.75 386.13,72.28 396.66,69.81" fill="#FFFFFF"><animate attributeName="opacity" values="0.3;1;0.3" dur="3.2s" repeatCount="indefinite"/></polygon>
+  </g>
+</svg>

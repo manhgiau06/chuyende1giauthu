@@ -7,13 +7,19 @@ export async function POST(request) {
   try {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
+    if (user.role !== 'reader') {
+      return NextResponse.json(
+        { message: 'Thủ thư và Quản trị viên đã được mở khóa toàn bộ Khung Viền & Danh Hiệu miễn phí, không cần mua bằng Linh Thạch!' },
+        { status: 403 }
+      );
+    }
 
     const { data } = await parseRequestData(request);
     const item_type = data?.item_type;
     const item_id = Number(data?.item_id);
 
-    if (!item_type || !['frame', 'avatar', 'title'].includes(item_type) || !item_id) {
-      return NextResponse.json({ message: 'Dữ liệu không hợp lệ (item_type phải là frame, avatar hoặc title)' }, { status: 400 });
+    if (!item_type || !['frame', 'title'].includes(item_type) || !item_id) {
+      return NextResponse.json({ message: 'Dữ liệu không hợp lệ (item_type phải là frame hoặc title)' }, { status: 400 });
     }
 
     // Get fresh user record with spirit stones

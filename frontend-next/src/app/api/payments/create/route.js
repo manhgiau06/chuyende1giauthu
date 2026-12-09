@@ -19,6 +19,15 @@ export async function POST(request) {
     let modelClass = '';
 
     if (payable_type === 'order') {
+      if (user.role !== 'reader') {
+        return NextResponse.json(
+          {
+            message:
+              'Chỉ tài khoản Độc giả mới có quyền thanh toán đơn mua sách! Thủ thư và Quản trị viên chỉ quản lý duyệt thanh toán.',
+          },
+          { status: 403 }
+        );
+      }
       const order = await queryOne('SELECT * FROM orders WHERE id = ? LIMIT 1', [
         Number(payable_id),
       ]);

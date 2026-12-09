@@ -24,7 +24,7 @@ export default function ChapterPagesManagerModal({ isOpen, onClose, book }) {
   const fetchChapters = async () => {
     try {
       setLoading(true);
-      const res = await api.get(`/books/${book.id}/chapters`);
+      const res = await api.get(`/books/${book.id}/chapters?full=1`);
       const list = res.data.chapters || [];
       setChapters(list);
       if (list.length > 0) {

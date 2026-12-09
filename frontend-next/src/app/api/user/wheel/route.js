@@ -116,6 +116,12 @@ export async function GET(request) {
   try {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
+    if (user.role !== 'reader') {
+      return NextResponse.json(
+        { message: 'Vòng Quay Bảo Khố Linh Thạch chỉ dành cho Độc giả. Thủ thư & Admin đã được mở khóa toàn bộ vật phẩm miễn phí!' },
+        { status: 403 }
+      );
+    }
 
     const today = getVnTodayStr();
     const [freeRow, recentSpins, dbUser] = await Promise.all([
@@ -149,6 +155,12 @@ export async function POST(request) {
   try {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
+    if (user.role !== 'reader') {
+      return NextResponse.json(
+        { message: 'Vòng Quay Bảo Khố Linh Thạch chỉ dành cho Độc giả. Thủ thư & Admin đã được mở khóa toàn bộ vật phẩm miễn phí!' },
+        { status: 403 }
+      );
+    }
 
     const today = getVnTodayStr();
     const prizeIndex = pickWeightedIndex();

@@ -1,0 +1,27 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="angGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <filter id="angGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6.5" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#angGlow)">
+    <!-- Halo at Top -->
+    <ellipse cx="250" cy="26" rx="54" ry="12" stroke="#FEF08A" stroke-width="6" fill="none"/>
+    <circle cx="250" cy="250" r="201" stroke="url(#angGrad)" stroke-width="8"/>
+    <circle cx="250" cy="250" r="215" stroke="#FFFFFF" stroke-width="2.5" opacity="0.75"/>
+    <!-- Left Angel Wing -->
+    <path d="M68 320 C16 250, 22 155, 84 105 C64 168, 72 220, 102 260 C62 246, 48 205, 62 162 C60 220, 82 280, 118 328 Z" fill="url(#angGrad)"/>
+    <path d="M84 360 C44 316, 40 274, 58 242 C66 286, 90 326, 134 362 Z" fill="#FFFFFF" opacity="0.9"/>
+    <!-- Right Angel Wing -->
+    <path d="M432 320 C484 250, 478 155, 416 105 C436 168, 428 220, 398 260 C438 246, 452 205, 438 162 C440 220, 418 280, 382 328 Z" fill="url(#angGrad)"/>
+    <path d="M416 360 C456 316, 460 274, 442 242 C434 286, 410 326, 366 362 Z" fill="#FFFFFF" opacity="0.9"/>
+    <!-- Holy Star Bottom -->
+    <polygon points="250,442 253.54,456.46 268,460 253.54,463.54 250,478 246.46,463.54 232,460 246.46,456.46" fill="#FEF08A"/>
+  </g>
+</svg>

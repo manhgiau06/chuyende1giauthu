@@ -1,0 +1,32 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cybGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+    <filter id="cybGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5.5" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#cybGlow)">
+    <!-- Rotating Outer HUD Arc -->
+    <g>
+      <circle cx="250" cy="250" r="228" stroke="#22D3EE" stroke-width="4" stroke-dasharray="60 30 14 20"/>
+      <circle cx="250" cy="250" r="218" stroke="#EC4899" stroke-width="3" stroke-dasharray="30 50 10 30"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 250 250" to="360 250 250" dur="14s" repeatCount="indefinite"/>
+    </g>
+    <circle cx="250" cy="250" r="201" stroke="url(#cybGrad)" stroke-width="8"/>
+    <!-- Hexagonal Tech Corners -->
+    <polygon points="250,12 456.11,131 456.11,369 250,488 43.89,369 43.89,131" stroke="url(#cybGrad)" stroke-width="3.5" fill="none" opacity="0.75"/>
+    <!-- HUD Node Bars -->
+    <rect x="215" y="28" width="70" height="12" rx="4" fill="#22D3EE"/>
+    <rect x="225" y="460" width="50" height="10" rx="4" fill="#EC4899"/>
+    <rect x="22" y="220" width="12" height="60" rx="4" fill="#22D3EE"/>
+    <rect x="466" y="220" width="12" height="60" rx="4" fill="#EC4899"/>
+    <circle cx="250" cy="34" r="5" fill="#FFFFFF">
+      <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>

@@ -76,7 +76,7 @@ function buildComprehensivePreviewPages(book) {
       content: [
         `"Một cuốn sách đáng giá trên kệ sách của mọi gia đình và tủ sách cơ quan."`,
         `Trích nhận định của Báo Tuổi Trẻ & Tạp chí Tri Thức.`,
-        `Bạn vừa trải nghiệm chế độ "Đọc Thử" trực quan (Trích đoạn 5 trang chuẩn biên tập). Hãy nhấn "Mượn Sách" hoặc "Mua Sách" để sở hữu trọn vẹn tác phẩm!`
+        `Bạn vừa trải nghiệm chế độ "Đọc Thử" trực quan (20 trang đầu chuẩn biên tập). Hãy nhấn "Mượn Sách" hoặc "Mua Sách" để sở hữu trọn vẹn tác phẩm!`
       ]
     }
   ];
@@ -563,17 +563,24 @@ export default function BookDetailModal({
                 </button>
               )}
 
-              <button
-                onClick={() => { 
-                  onAddToCart({ ...book, sale_price: currentPrice, format: selectedFormat }); 
-                  onClose(); 
-                }}
-                disabled={stockCount <= 0 && selectedFormat !== 'ebook'}
-                className="py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-md flex-1 cursor-pointer transition-all disabled:opacity-50"
-              >
-                <ShoppingCart className="w-4 h-4" /> 
-                {selectedFormat === 'ebook' ? 'Mua E-Book Tức Thì' : `Thêm Vào Giỏ Mua (${stockCount} kho)`}
-              </button>
+              {!user || user.role === 'reader' ? (
+                <button
+                  onClick={() => { 
+                    onAddToCart({ ...book, sale_price: currentPrice, format: selectedFormat }); 
+                    onClose(); 
+                  }}
+                  disabled={stockCount <= 0 && selectedFormat !== 'ebook'}
+                  className="py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-md flex-1 cursor-pointer transition-all disabled:opacity-50"
+                >
+                  <ShoppingCart className="w-4 h-4" /> 
+                  {selectedFormat === 'ebook' ? 'Mua E-Book Tức Thì' : `Thêm Vào Giỏ Mua (${stockCount} kho)`}
+                </button>
+              ) : (
+                <div className="py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 bg-amber-950/50 text-amber-300 border border-amber-500/40 flex-1">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Tài khoản {user.role === 'admin' ? 'Admin' : 'Thủ thư'} chỉ quản lý (không mua sách)</span>
+                </div>
+              )}
             </div>
 
           </div>
@@ -623,16 +630,22 @@ export default function BookDetailModal({
               <div className="font-serif-book font-extrabold text-xl text-rose-400">
                 {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(comboFinal)}
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  onAddToCart({ ...book, sale_price: comboFinal, format: selectedFormat });
-                  onClose();
-                }}
-                className="mt-2 py-2 px-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer"
-              >
-                Mua Trọn Gói Combo
-              </button>
+              {!user || user.role === 'reader' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onAddToCart({ ...book, sale_price: comboFinal, format: selectedFormat });
+                    onClose();
+                  }}
+                  className="mt-2 py-2 px-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer"
+                >
+                  Mua Trọn Gói Combo
+                </button>
+              ) : (
+                <span className="mt-2 px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 border border-amber-500/30 text-[11px] font-bold">
+                  Chỉ Độc giả được mua
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -643,16 +656,18 @@ export default function BookDetailModal({
             <h3 className="font-serif-book font-bold text-base text-slate-100 flex items-center gap-2">
               <Layers className="w-4 h-4 text-blue-400" /> Các Tập Tiếp Theo Trong Cùng Bộ Sách
             </h3>
-            <button
-              type="button"
-              onClick={() => {
-                onAddToCart({ ...book, title: `Trọn bộ 3 tập — ${book.title}`, sale_price: basePrice * 2.8 });
-                onClose();
-              }}
-              className="text-xs font-bold text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
-            >
-              Mua trọn bộ 3 tập (-15%)
-            </button>
+            {(!user || user.role === 'reader') && (
+              <button
+                type="button"
+                onClick={() => {
+                  onAddToCart({ ...book, title: `Trọn bộ 3 tập — ${book.title}`, sale_price: basePrice * 2.8 });
+                  onClose();
+                }}
+                className="text-xs font-bold text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
+              >
+                Mua trọn bộ 3 tập (-15%)
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
@@ -1107,15 +1122,17 @@ export default function BookDetailModal({
               </button>
             )}
 
-            <button
-              onClick={() => { 
-                onAddToCart({ ...book, sale_price: currentPrice, format: selectedFormat }); 
-                onClose(); 
-              }}
-              className="py-2.5 px-3 bg-[#0D9488] text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm"
-            >
-              <ShoppingCart className="w-3.5 h-3.5" /> Thêm Giỏ
-            </button>
+            {(!user || user.role === 'reader') && (
+              <button
+                onClick={() => { 
+                  onAddToCart({ ...book, sale_price: currentPrice, format: selectedFormat }); 
+                  onClose(); 
+                }}
+                className="py-2.5 px-3 bg-[#0D9488] text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm"
+              >
+                <ShoppingCart className="w-3.5 h-3.5" /> Thêm Giỏ
+              </button>
+            )}
           </div>
         </div>
 

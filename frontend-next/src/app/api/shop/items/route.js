@@ -39,9 +39,9 @@ export async function GET(request) {
         if (Number(t.price_stones) === 0 && !unlockedTitles.includes(t.id)) unlockedTitles.push(t.id);
       });
 
-      if (user.role === 'admin') {
+      if (['admin', 'librarian'].includes(user.role)) {
         unlockedFrames = frames.map((f) => f.id);
-        unlockedAvatars = avatars.map((a) => a.id);
+        unlockedAvatars = [];
         unlockedTitles = titles.map((t) => t.id);
       }
     }
@@ -52,11 +52,7 @@ export async function GET(request) {
         is_active: Boolean(f.is_active),
         price_stones: Number(f.price_stones || 0),
       })),
-      avatars: avatars.map((a) => ({
-        ...a,
-        is_active: Boolean(a.is_active),
-        price_stones: Number(a.price_stones || 0),
-      })),
+      avatars: [],
       titles: titles.map((t) => ({
         ...t,
         is_active: Boolean(t.is_active),
@@ -70,9 +66,10 @@ export async function GET(request) {
       })),
       my_vouchers: myVouchers,
       unlocked_frame_ids: unlockedFrames,
-      unlocked_avatar_ids: unlockedAvatars,
+      unlocked_avatar_ids: [],
       unlocked_title_ids: unlockedTitles,
-      user_spirit_stones: user ? Number(user.spirit_stones || 0) : 0,
+      is_staff_unlocked_all: Boolean(user && ['admin', 'librarian'].includes(user.role)),
+      user_spirit_stones: user && user.role === 'reader' ? Number(user.spirit_stones || 0) : 0,
     });
   } catch (err) {
     console.error('Error fetching shop items:', err);

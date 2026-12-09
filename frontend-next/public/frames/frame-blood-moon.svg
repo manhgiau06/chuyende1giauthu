@@ -1,0 +1,27 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="50%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </linearGradient>
+    <filter id="bldGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6.5" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#bldGlow)">
+    <circle cx="250" cy="250" r="203" stroke="url(#bldGrad)" stroke-width="10"/>
+    <circle cx="250" cy="250" r="218" stroke="#991B1B" stroke-width="3.5" stroke-dasharray="18 10"/>
+    <!-- Blood Moon at Top -->
+    <circle cx="250" cy="42" r="24" fill="#DC2626" stroke="#FDA4AF" stroke-width="2.5"/>
+    <!-- Gothic Bat-Wing Ornaments -->
+    <path d="M180 48 Q210 26 226 46 Q204 54 190 68 Z" fill="url(#bldGrad)"/>
+    <path d="M320 48 Q290 26 274 46 Q296 54 310 68 Z" fill="url(#bldGrad)"/>
+    <!-- Crimson Thorns -->
+    <path d="M170 442 Q250 488 330 442 Q250 456 170 442Z" fill="url(#bldGrad)"/>
+    <polygon points="250,488 260,462 250,446 240,462" fill="#FDA4AF"/>
+    <circle cx="52" cy="250" r="8" fill="#EF4444"/>
+    <circle cx="448" cy="250" r="8" fill="#EF4444"/>
+  </g>
+</svg>

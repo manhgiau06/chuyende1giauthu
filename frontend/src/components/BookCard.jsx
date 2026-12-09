@@ -169,18 +169,29 @@ export default function BookCard({
             {borrowCount > 0 ? 'Mượn sách' : 'Hết bản'}
           </button>
 
-          <button
-            onClick={() => onAddToCart(book)}
-            disabled={stockCount <= 0}
-            className={`py-2 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs ${
-              stockCount > 0
-                ? 'bg-[#0D9488] hover:bg-[#0F766E] text-white active:scale-98'
-                : 'bg-slate-800/40 text-slate-500 border border-slate-800 cursor-not-allowed'
-            }`}
-          >
-            <ShoppingCart className="w-3.5 h-3.5" />
-            {stockCount > 0 ? 'Thêm giỏ' : 'Hết kho'}
-          </button>
+          {!user || user.role === 'reader' ? (
+            <button
+              onClick={() => onAddToCart(book)}
+              disabled={stockCount <= 0}
+              className={`py-2 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs ${
+                stockCount > 0
+                  ? 'bg-[#0D9488] hover:bg-[#0F766E] text-white active:scale-98'
+                  : 'bg-slate-800/40 text-slate-500 border border-slate-800 cursor-not-allowed'
+              }`}
+            >
+              <ShoppingCart className="w-3.5 h-3.5" />
+              {stockCount > 0 ? 'Thêm giỏ' : 'Hết kho'}
+            </button>
+          ) : (
+            <button
+              onClick={() => onSelect(book)}
+              className="py-2 px-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition-all cursor-pointer"
+              title="Tài khoản Thủ thư / Admin chỉ có quyền quản lý, không mua sách"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Quản lý sách
+            </button>
+          )}
         </div>
 
       </div>

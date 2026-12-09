@@ -31,12 +31,15 @@ export async function POST(request) {
     }
 
     const isFree = Number(titleObj.price_stones || 0) === 0;
-    const isOwned = await queryOne(
-      "SELECT id FROM user_unlocked_items WHERE user_id = ? AND item_type = 'title' AND item_id = ? LIMIT 1",
-      [user.id, titleId]
-    );
+    const isStaff = ['admin', 'librarian'].includes(user.role);
+    const isOwned = isStaff
+      ? true
+      : await queryOne(
+          "SELECT id FROM user_unlocked_items WHERE user_id = ? AND item_type = 'title' AND item_id = ? LIMIT 1",
+          [user.id, titleId]
+        );
 
-    if (!isFree && !isOwned && user.role !== 'admin') {
+    if (!isFree && !isOwned) {
       return NextResponse.json({ message: 'Bạn chưa sở hữu Danh Hiệu này! Hãy đổi bằng Linh Thạch trước nhé.' }, { status: 403 });
     }
 

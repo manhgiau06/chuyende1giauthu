@@ -6,6 +6,12 @@ export async function POST(request) {
   try {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
+    if (user.role !== 'reader') {
+      return NextResponse.json(
+        { message: 'Tính năng điểm danh nhận Linh Thạch chỉ dành cho tài khoản Độc giả.' },
+        { status: 403 }
+      );
+    }
 
     const dbUser = await queryOne('SELECT * FROM users WHERE id = ? LIMIT 1', [user.id]);
     if (!dbUser) {

@@ -108,7 +108,7 @@ export default function WishlistModal({
                           <BookOpen className="w-3.5 h-3.5" /> Mượn
                         </button>
                       )}
-                      {book.is_salable && (
+                      {book.is_salable && (!user || user.role === 'reader') && (
                         <button
                           onClick={() => onAddToCart(book)}
                           className="px-2.5 py-1.5 bg-pink-500/20 text-pink-300 hover:bg-pink-500/30 rounded-lg text-xs font-semibold flex items-center gap-1"

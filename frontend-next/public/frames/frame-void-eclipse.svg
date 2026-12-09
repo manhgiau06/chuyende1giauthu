@@ -1,0 +1,37 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="voidGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E879F9"/>
+      <stop offset="35%" stop-color="#9333EA"/>
+      <stop offset="70%" stop-color="#3B0764"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+    <filter id="voidGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#voidGlow)">
+    <circle cx="250" cy="250" r="218" stroke="url(#voidGrad)" stroke-width="5" stroke-dasharray="10 10" opacity="0.85">
+      <animateTransform attributeName="transform" type="rotate" from="360 250 250" to="0 250 250" dur="22s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="250" cy="250" r="203" stroke="#18181B" stroke-width="14"/>
+    <circle cx="250" cy="250" r="203" stroke="url(#voidGrad)" stroke-width="6"/>
+    <!-- Eclipse Crescent at Top -->
+    <circle cx="250" cy="40" r="24" fill="#E879F9"/>
+    <circle cx="250" cy="34" r="20" fill="#09090B"/>
+    <!-- Void Spikes -->
+    <polygon points="453.5,235.77 494,250 453.5,264.23" fill="url(#voidGrad)"/>
+    <polygon points="403.96,383.84 414.05,414.05 383.84,403.96" fill="url(#voidGrad)"/>
+    <polygon points="264.23,453.5 250,494 235.77,453.5" fill="url(#voidGrad)"/>
+    <polygon points="116.16,403.96 85.95,414.05 96.04,383.84" fill="url(#voidGrad)"/>
+    <polygon points="46.5,264.23 6,250 46.5,235.77" fill="url(#voidGrad)"/>
+    <polygon points="96.04,116.16 85.95,85.95 116.16,96.04" fill="url(#voidGrad)"/>
+    <polygon points="235.77,46.5 250,6 264.23,46.5" fill="url(#voidGrad)"/>
+    <polygon points="383.84,96.04 414.05,85.95 403.96,116.16" fill="url(#voidGrad)"/>
+    <polygon points="94,80 96.83,91.17 108,94 96.83,96.83 94,108 91.17,96.83 80,94 91.17,91.17" fill="#F0ABFC"/>
+    <polygon points="406,80 408.83,91.17 420,94 408.83,96.83 406,108 403.17,96.83 392,94 403.17,91.17" fill="#F0ABFC"/>
+    <polygon points="94,394 96.47,403.53 106,406 96.47,408.47 94,418 91.53,408.47 82,406 91.53,403.53" fill="#FB7185"/>
+    <polygon points="406,394 408.47,403.53 418,406 408.47,408.47 406,418 403.53,408.47 394,406 403.53,403.53" fill="#FB7185"/>
+  </g>
+</svg>

@@ -501,3 +501,177 @@ textarea:focus {
   body .bg-red-50 { background-color: rgba(239, 68, 68, 0.16) !important; color: #FCA5A5 !important; border-color: rgba(239, 68, 68, 0.35) !important; }
   body .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16) !important; color: #FCD34D !important; border-color: rgba(245, 158, 11, 0.35) !important; }
 }
+
+/* ==========================================================================
+   GLOWING TITLE BADGES (DANH HIỆU PHÁT SÁNG ĐỘNG)
+   ========================================================================== */
+@keyframes titleShimmerSweep {
+  0% { transform: translateX(-140%) skewX(-24deg); }
+  55%, 100% { transform: translateX(240%) skewX(-24deg); }
+}
+
+@keyframes titleGradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes titlePulseGold {
+  0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.55), 0 0 22px rgba(245, 158, 11, 0.28); }
+  50% { box-shadow: 0 0 16px rgba(253, 224, 71, 0.85), 0 0 32px rgba(245, 158, 11, 0.5); }
+}
+
+@keyframes titlePulseNeon {
+  0%, 100% { box-shadow: 0 0 10px rgba(34, 211, 238, 0.5), 0 0 20px rgba(236, 72, 153, 0.35); }
+  50% { box-shadow: 0 0 18px rgba(34, 211, 238, 0.85), 0 0 32px rgba(236, 72, 153, 0.65); }
+}
+
+@keyframes titlePulseRainbow {
+  0%, 100% { box-shadow: 0 0 12px rgba(250, 204, 21, 0.65), 0 0 24px rgba(168, 85, 247, 0.45); }
+  50% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), 0 0 34px rgba(244, 63, 94, 0.65); }
+}
+
+[class*="title-glow-"] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  letter-spacing: 0.015em;
+}
+
+[class*="title-glow-"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: titleShimmerSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.title-glow-gold {
+  background: linear-gradient(120deg, #78350f, #d97706, #fbbf24, #b45309) !important;
+  background-size: 220% 220% !important;
+  color: #fef9c3 !important;
+  border-color: rgba(253, 224, 71, 0.9) !important;
+  text-shadow: 0 0 8px rgba(254, 240, 138, 0.85);
+  animation: titleGradientFlow 4s ease infinite, titlePulseGold 2.6s ease-in-out infinite;
+}
+
+.title-glow-crimson {
+  background: linear-gradient(120deg, #4c0519, #be123c, #ef4444, #9f1239) !important;
+  background-size: 220% 220% !important;
+  color: #ffe4e6 !important;
+  border-color: rgba(251, 113, 133, 0.85) !important;
+  text-shadow: 0 0 9px rgba(251, 113, 133, 0.9);
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.55), 0 0 26px rgba(220, 38, 38, 0.3);
+  animation: titleGradientFlow 3.5s ease infinite;
+}
+
+.title-glow-phoenix {
+  background: linear-gradient(120deg, #9a3412, #ea580c, #facc15, #dc2626) !important;
+  background-size: 250% 250% !important;
+  color: #fffbeb !important;
+  border-color: rgba(253, 186, 116, 0.95) !important;
+  text-shadow: 0 0 10px rgba(254, 215, 170, 0.95);
+  box-shadow: 0 0 16px rgba(249, 115, 22, 0.65), 0 0 28px rgba(234, 88, 12, 0.35);
+  animation: titleGradientFlow 3s ease infinite;
+}
+
+.title-glow-cyan {
+  background: linear-gradient(120deg, #083344, #0284c7, #22d3ee, #0369a1) !important;
+  background-size: 220% 220% !important;
+  color: #ecfeff !important;
+  border-color: rgba(103, 232, 249, 0.9) !important;
+  text-shadow: 0 0 9px rgba(103, 232, 249, 0.95);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.55), 0 0 26px rgba(14, 165, 233, 0.3);
+  animation: titleGradientFlow 4s ease infinite;
+}
+
+.title-glow-ocean {
+  background: linear-gradient(120deg, #0f172a, #1d4ed8, #06b6d4, #1e3a8a) !important;
+  background-size: 220% 220% !important;
+  color: #e0f2fe !important;
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  box-shadow: 0 0 14px rgba(37, 99, 235, 0.55), 0 0 24px rgba(6, 182, 212, 0.3);
+  animation: titleGradientFlow 4.2s ease infinite;
+}
+
+.title-glow-violet {
+  background: linear-gradient(120deg, #2e1065, #7e22ce, #c084fc, #4c1d95) !important;
+  background-size: 220% 220% !important;
+  color: #f5f3ff !important;
+  border-color: rgba(216, 180, 254, 0.9) !important;
+  text-shadow: 0 0 9px rgba(216, 180, 254, 0.95);
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.6), 0 0 28px rgba(126, 34, 206, 0.35);
+  animation: titleGradientFlow 3.8s ease infinite;
+}
+
+.title-glow-emerald {
+  background: linear-gradient(120deg, #022c22, #059669, #34d399, #047857) !important;
+  background-size: 220% 220% !important;
+  color: #ecfdf5 !important;
+  border-color: rgba(110, 231, 183, 0.9) !important;
+  text-shadow: 0 0 8px rgba(110, 231, 183, 0.9);
+  box-shadow: 0 0 13px rgba(16, 185, 129, 0.5), 0 0 24px rgba(5, 150, 105, 0.3);
+  animation: titleGradientFlow 4s ease infinite;
+}
+
+.title-glow-sakura {
+  background: linear-gradient(120deg, #500724, #db2777, #f9a8d4, #be185d) !important;
+  background-size: 220% 220% !important;
+  color: #fdf2f8 !important;
+  border-color: rgba(249, 168, 212, 0.9) !important;
+  text-shadow: 0 0 8px rgba(251, 207, 232, 0.95);
+  box-shadow: 0 0 14px rgba(236, 72, 153, 0.55), 0 0 24px rgba(244, 114, 182, 0.3);
+  animation: titleGradientFlow 4s ease infinite;
+}
+
+.title-glow-lightning {
+  background: linear-gradient(120deg, #172554, #2563eb, #facc15, #1e40af) !important;
+  background-size: 240% 240% !important;
+  color: #fefce8 !important;
+  border-color: rgba(253, 224, 71, 0.92) !important;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.95);
+  box-shadow: 0 0 15px rgba(250, 204, 21, 0.55), 0 0 26px rgba(59, 130, 246, 0.45);
+  animation: titleGradientFlow 2.6s ease infinite;
+}
+
+.title-glow-galaxy {
+  background: linear-gradient(120deg, #1e1b4b, #6d28d9, #ec4899, #0284c7, #312e81) !important;
+  background-size: 300% 300% !important;
+  color: #f8fafc !important;
+  border-color: rgba(196, 181, 253, 0.95) !important;
+  text-shadow: 0 0 10px rgba(232, 121, 249, 0.95);
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.65), 0 0 30px rgba(236, 72, 153, 0.4);
+  animation: titleGradientFlow 5s ease infinite;
+}
+
+.title-glow-cyber {
+  background: linear-gradient(120deg, #090d1f, #0891b2, #d946ef, #0e7490) !important;
+  background-size: 260% 260% !important;
+  color: #f0fdfa !important;
+  border-color: rgba(34, 211, 238, 0.95) !important;
+  text-shadow: 0 0 10px rgba(34, 211, 238, 0.95);
+  animation: titleGradientFlow 3.2s ease infinite, titlePulseNeon 2.4s ease-in-out infinite;
+}
+
+.title-glow-void {
+  background: linear-gradient(120deg, #09090b, #3b0764, #18181b, #701a75) !important;
+  background-size: 240% 240% !important;
+  color: #f5d0fe !important;
+  border-color: rgba(232, 121, 249, 0.85) !important;
+  text-shadow: 0 0 10px rgba(217, 70, 239, 0.95);
+  box-shadow: 0 0 16px rgba(192, 38, 211, 0.6), 0 0 30px rgba(88, 28, 135, 0.65);
+  animation: titleGradientFlow 4s ease infinite;
+}
+
+.title-glow-rainbow {
+  background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #06b6d4, #6366f1, #ec4899, #ef4444) !important;
+  background-size: 320% 320% !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 255, 255, 0.9);
+  animation: titleGradientFlow 4.5s linear infinite, titlePulseRainbow 2.8s ease-in-out infinite;
+}

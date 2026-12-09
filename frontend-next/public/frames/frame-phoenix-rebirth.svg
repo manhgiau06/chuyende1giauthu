@@ -1,0 +1,40 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="phxGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#DC2626"/>
+      <stop offset="40%" stop-color="#F97316"/>
+      <stop offset="75%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#FEF08A"/>
+    </linearGradient>
+    <radialGradient id="phxOrb" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#EA580C" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="phxGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#phxGlow)">
+    <circle cx="250" cy="250" r="204" stroke="url(#phxGrad)" stroke-width="10"/>
+    <circle cx="250" cy="250" r="220" stroke="url(#phxGrad)" stroke-width="3.5" stroke-dasharray="28 14" opacity="0.85">
+      <animateTransform attributeName="transform" type="rotate" from="0 250 250" to="360 250 250" dur="18s" repeatCount="indefinite"/>
+    </circle>
+    <!-- Left & Right Phoenix Wings -->
+    <path d="M72 340 C20 265, 22 170, 88 92 C68 158, 72 214, 108 258 C78 232, 68 188, 92 145 C86 208, 102 268, 134 316 Z" fill="url(#phxGrad)" opacity="0.95"/>
+    <path d="M428 340 C480 265, 478 170, 412 92 C432 158, 428 214, 392 258 C422 232, 432 188, 408 145 C414 208, 398 268, 366 316 Z" fill="url(#phxGrad)" opacity="0.95"/>
+    <!-- Crown Crest -->
+    <path d="M250 10 C266 44, 274 62, 250 86 C226 62, 234 44, 250 10Z" fill="url(#phxGrad)"/>
+    <path d="M214 34 C232 54, 240 68, 228 84 C212 72, 208 54, 214 34Z" fill="#FB923C"/>
+    <path d="M286 34 C268 54, 260 68, 272 84 C288 72, 292 54, 286 34Z" fill="#FB923C"/>
+    <!-- Tail Plumes -->
+    <path d="M175 436 Q250 494 325 436 Q250 456 175 436Z" fill="url(#phxGrad)"/>
+    <circle cx="250" cy="48" r="14" fill="url(#phxOrb)"/>
+    <!-- Floating embers -->
+    <circle cx="441.68" cy="384.22" r="4" fill="#FEF08A"><animate attributeName="opacity" values="0.35;1;0.35" dur="1.8s" repeatCount="indefinite"/></circle>
+    <circle cx="58.32" cy="384.22" r="6" fill="#FEF08A"><animate attributeName="opacity" values="0.35;1;0.35" dur="2.2s" repeatCount="indefinite"/></circle>
+    <circle cx="58.32" cy="115.78" r="4" fill="#FEF08A"><animate attributeName="opacity" values="0.35;1;0.35" dur="2.6s" repeatCount="indefinite"/></circle>
+    <circle cx="441.68" cy="115.78" r="6" fill="#FEF08A"><animate attributeName="opacity" values="0.35;1;0.35" dur="3s" repeatCount="indefinite"/></circle>
+  </g>
+</svg>

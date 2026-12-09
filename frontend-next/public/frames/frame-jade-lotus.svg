@@ -1,0 +1,28 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="jadeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="50%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#A7F3D0"/>
+    </linearGradient>
+    <filter id="jadeGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5.5" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#jadeGlow)">
+    <circle cx="250" cy="250" r="202" stroke="url(#jadeGrad)" stroke-width="9"/>
+    <circle cx="250" cy="250" r="216" stroke="#6EE7B7" stroke-width="2.5" opacity="0.8"/>
+    <!-- Bottom Jade Lotus Petals -->
+    <path d="M250 416 C272 444, 272 472, 250 492 C228 472, 228 444, 250 416Z" fill="#A7F3D0"/>
+    <path d="M212 426 C240 446, 246 472, 224 484 C198 472, 194 446, 212 426Z" fill="#34D399"/>
+    <path d="M288 426 C260 446, 254 472, 276 484 C302 472, 306 446, 288 426Z" fill="#34D399"/>
+    <path d="M174 420 C206 436, 212 458, 192 468 C168 460, 162 438, 174 420Z" fill="#10B981" opacity="0.9"/>
+    <path d="M326 420 C294 436, 288 458, 308 468 C332 460, 338 438, 326 420Z" fill="#10B981" opacity="0.9"/>
+    <!-- Top Jade Bead & Dewdrops -->
+    <circle cx="250" cy="36" r="14" fill="#A7F3D0" stroke="#059669" stroke-width="3"/>
+    <circle cx="250" cy="36" r="6" fill="#FFFFFF"/>
+    <polygon points="88,98 90.47,107.53 100,110 90.47,112.47 88,122 85.53,112.47 76,110 85.53,107.53" fill="#A7F3D0"/>
+    <polygon points="412,98 414.47,107.53 424,110 414.47,112.47 412,122 409.53,112.47 400,110 409.53,107.53" fill="#A7F3D0"/>
+  </g>
+</svg>

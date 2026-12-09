@@ -16,22 +16,28 @@ export async function POST(request) {
     const address = data.address ?? user.address;
 
     let avatarUrl = user.avatar_url;
-    // Không cho phép tự ý tải file avatar từ máy tính lên
-    if (data.avatar_id) {
-      const targetAvt = await queryOne('SELECT * FROM avatars WHERE id = ? AND is_active = 1 LIMIT 1', [Number(data.avatar_id)]);
-      if (targetAvt) {
-        // Kiểm tra sở hữu nếu là avatar tính phí
-        if (targetAvt.price_stones > 0) {
-          const owned = await queryOne(
-            'SELECT 1 FROM user_unlocked_items WHERE user_id = ? AND item_type = "avatar" AND item_id = ? LIMIT 1',
-            [user.id, targetAvt.id]
-          );
-          if (owned || user.role === 'admin') {
-            avatarUrl = targetAvt.image_url;
-          }
-        } else {
-          avatarUrl = targetAvt.image_url;
-        }
+
+    // 1. Cho phép người dùng tự tải ảnh đại diện mới từ máy tính (multipart/form-data)
+    const uploadedFile = formData
+      ? formData.get('avatar') || formData.get('avatar_file') || formData.get('image')
+      : null;
+
+    if (uploadedFile && typeof uploadedFile !== 'string' && uploadedFile.size > 0) {
+      try {
+        const savedPath = await saveUploadedFile(uploadedFile, 'avatars');
+        if (savedPath) avatarUrl = savedPath;
+      } catch (uploadErr) {
+        return NextResponse.json(
+          { message: uploadErr.message || 'Ảnh đại diện không hợp lệ (chỉ hỗ trợ JPG/PNG/WEBP/GIF tối đa 5MB).' },
+          { status: 422 }
+        );
+      }
+    } else if (data.remove_avatar === true || data.remove_avatar === 'true' || data.remove_avatar === '1') {
+      avatarUrl = null;
+    } else if (typeof data.avatar_url === 'string' && data.avatar_url.trim()) {
+      const candidateUrl = data.avatar_url.trim();
+      if (candidateUrl.startsWith('http://') || candidateUrl.startsWith('https://') || candidateUrl.startsWith('/')) {
+        avatarUrl = candidateUrl;
       }
     }
 
@@ -59,7 +65,7 @@ export async function POST(request) {
     const updated = await queryOne('SELECT * FROM users WHERE id = ? LIMIT 1', [user.id]);
 
     return NextResponse.json({
-      message: 'Cập nhật hồ sơ thành công!',
+      message: 'Cập nhật hồ sơ và ảnh đại diện thành công!',
       user: formatUser(updated),
     });
   } catch (err) {

@@ -1,0 +1,35 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="diaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="30%" stop-color="#BAE6FD"/>
+      <stop offset="65%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <filter id="diaGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6.5" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#diaGlow)">
+    <circle cx="250" cy="250" r="202" stroke="url(#diaGrad)" stroke-width="10"/>
+    <circle cx="250" cy="250" r="218" stroke="#E0F2FE" stroke-width="3" stroke-dasharray="6 10"/>
+    <!-- Diamond Crown at Top -->
+    <polygon points="184,72 198,28 226,52 250,12 274,52 302,28 316,72" fill="url(#diaGrad)" stroke="#FFFFFF" stroke-width="2.5"/>
+    <polygon points="250,30 260,48 250,64 240,48" fill="#FFFFFF"/>
+    <!-- 8 Surrounding Diamond Facets -->
+    <polygon points="404.15,391.15 407.69,400.61 417.15,404.15 407.69,407.69 404.15,417.15 400.61,407.69 391.15,404.15 400.61,400.61" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/>
+    <polygon points="250,455 253.54,464.46 263,468 253.54,471.54 250,481 246.46,471.54 237,468 246.46,464.46" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/>
+    <polygon points="95.85,391.15 99.39,400.61 108.85,404.15 99.39,407.69 95.85,417.15 92.31,407.69 82.85,404.15 92.31,400.61" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/>
+    <polygon points="32,237 35.54,246.46 45,250 35.54,253.54 32,263 28.46,253.54 19,250 28.46,246.46" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/>
+    <polygon points="95.85,82.85 99.39,92.31 108.85,95.85 99.39,99.39 95.85,108.85 92.31,99.39 82.85,95.85 92.31,92.31" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/>
+    <polygon points="250,19 253.54,28.46 263,32 253.54,35.54 250,45 246.46,35.54 237,32 246.46,28.46" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/>
+    <polygon points="404.15,82.85 407.69,92.31 417.15,95.85 407.69,99.39 404.15,108.85 400.61,99.39 391.15,95.85 400.61,92.31" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/>
+    <polygon points="170,15 172.12,23.88 181,26 172.12,28.12 170,37 167.88,28.12 159,26 167.88,23.88" fill="#FFFFFF">
+      <animate attributeName="opacity" values="0.3;1;0.3" dur="1.6s" repeatCount="indefinite"/>
+    </polygon>
+    <polygon points="330,15 332.12,23.88 341,26 332.12,28.12 330,37 327.88,28.12 319,26 327.88,23.88" fill="#FFFFFF">
+      <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/>
+    </polygon>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="mecGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <filter id="mecGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#mecGlow)">
+    <circle cx="250" cy="250" r="201" stroke="#475569" stroke-width="14"/>
+    <circle cx="250" cy="250" r="201" stroke="url(#mecGrad)" stroke-width="5"/>
+    <!-- Rotating Reactor Gear Segments -->
+    <g>
+      <circle cx="250" cy="250" r="222" stroke="#38BDF8" stroke-width="7" stroke-dasharray="28 32"/>
+      <circle cx="250" cy="250" r="234" stroke="#F97316" stroke-width="3" stroke-dasharray="12 24"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 250 250" to="360 250 250" dur="20s" repeatCount="indefinite"/>
+    </g>
+    <!-- Armor Clamp Plates -->
+    <polygon points="222,22 278,22 268,48 232,48" fill="#38BDF8"/>
+    <polygon points="222,478 278,478 268,452 232,452" fill="#F97316"/>
+    <polygon points="22,222 22,278 48,268 48,232" fill="#94A3B8"/>
+    <polygon points="478,222 478,278 452,268 452,232" fill="#94A3B8"/>
+  </g>
+</svg>

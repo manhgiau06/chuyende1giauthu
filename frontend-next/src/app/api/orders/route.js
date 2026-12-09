@@ -57,6 +57,15 @@ export async function POST(request) {
     if (!user) {
       return NextResponse.json({ message: 'Unauthenticated.' }, { status: 401 });
     }
+    if (user.role !== 'reader') {
+      return NextResponse.json(
+        {
+          message:
+            'Chỉ tài khoản Độc giả mới có quyền đặt mua sách! Tài khoản Thủ thư và Quản trị viên chỉ có vai trò quản lý đơn hàng.',
+        },
+        { status: 403 }
+      );
+    }
 
     const { data } = await parseRequestData(request);
     const recipientName = data.recipient_name || data.customer_name || user.name;

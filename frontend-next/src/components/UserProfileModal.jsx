@@ -1,8 +1,8 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  X, User, Phone, MapPin, CheckCircle, Sparkles, Gem, Shield, ShoppingBag,
-  Lock, KeyRound, Eye, EyeOff, ShieldCheck
+  X, User, Phone, MapPin, CheckCircle, Sparkles, Gem, ShoppingBag,
+  Lock, KeyRound, Eye, EyeOff, ShieldCheck, Camera, Link2, Trash2, Crown
 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
@@ -24,6 +24,14 @@ export default function UserProfileModal({
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
 
+  // Custom Avatar Edit States
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState('');
+  const [avatarUrlInput, setAvatarUrlInput] = useState('');
+  const [showUrlInput, setShowUrlInput] = useState(false);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
+  const fileInputRef = useRef(null);
+
   // Change password state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -35,6 +43,11 @@ export default function UserProfileModal({
       setName(user.name || '');
       setPhone(user.phone || '');
       setAddress(user.address || '');
+      setAvatarFile(null);
+      setAvatarPreview(user.avatar_url ? getImageUrl(user.avatar_url) : '');
+      setAvatarUrlInput('');
+      setShowUrlInput(false);
+      setRemoveAvatar(false);
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
@@ -44,7 +57,48 @@ export default function UserProfileModal({
     }
   }, [user, isOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (avatarPreview && avatarPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    };
+  }, [avatarPreview]);
+
   if (!isOpen || !user) return null;
+
+  const isReader = user.role === 'reader';
+
+  const handleSelectAvatarFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Ảnh đại diện tối đa 5MB. Vui lòng chọn ảnh nhẹ hơn!');
+      return;
+    }
+    setError('');
+    setAvatarFile(file);
+    setRemoveAvatar(false);
+    setAvatarUrlInput('');
+    setAvatarPreview(URL.createObjectURL(file));
+  };
+
+  const handleApplyAvatarUrl = () => {
+    const clean = avatarUrlInput.trim();
+    if (!clean) return;
+    setAvatarFile(null);
+    setRemoveAvatar(false);
+    setAvatarPreview(clean);
+    setShowUrlInput(false);
+  };
+
+  const handleClearAvatar = () => {
+    setAvatarFile(null);
+    setAvatarUrlInput('');
+    setRemoveAvatar(true);
+    setAvatarPreview('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   const getPasswordStrength = (pwd) => {
     if (!pwd) return { score: 0, label: '', color: 'bg-slate-700' };
@@ -68,20 +122,34 @@ export default function UserProfileModal({
     setError('');
 
     try {
-      const res = await api.post('/auth/profile', {
-        name,
-        phone,
-        address
-      });
+      let res;
+      if (avatarFile) {
+        const fd = new FormData();
+        fd.append('name', name);
+        fd.append('phone', phone || '');
+        fd.append('address', address || '');
+        fd.append('avatar', avatarFile);
+        res = await api.post('/auth/profile', fd, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+      } else {
+        const payload = { name, phone, address };
+        if (removeAvatar) {
+          payload.remove_avatar = true;
+        } else if (avatarPreview && avatarPreview !== (user.avatar_url ? getImageUrl(user.avatar_url) : '')) {
+          payload.avatar_url = avatarPreview;
+        }
+        res = await api.post('/auth/profile', payload);
+      }
 
-      setMsg('Cập nhật hồ sơ cá nhân thành công!');
+      setMsg(res.data.message || 'Cập nhật hồ sơ và ảnh đại diện thành công!');
       if (onUpdateSuccess) {
         onUpdateSuccess(res.data.user);
       }
       setTimeout(() => {
         setMsg('');
         onClose();
-      }, 1200);
+      }, 1100);
     } catch (err) {
       setError(err.response?.data?.message || err.response?.data?.error || 'Có lỗi xảy ra khi cập nhật hồ sơ!');
     } finally {
@@ -130,7 +198,7 @@ export default function UserProfileModal({
 
         <div className="text-center mb-4">
           <h2 className="text-2xl font-bold text-white">Hồ Sơ & Bảo Mật</h2>
-          <p className="text-xs text-slate-400">Thông tin cá nhân, bảo vật & mật khẩu tài khoản</p>
+          <p className="text-xs text-slate-400">Chỉnh sửa ảnh đại diện, thông tin cá nhân & mật khẩu</p>
         </div>
 
         {/* Mode Switch Tabs */}
@@ -173,26 +241,82 @@ export default function UserProfileModal({
 
         {activeTab === 'profile' ? (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Avatar Preview with Frame (Strict Policy: No arbitrary uploads) */}
+            {/* Editable Avatar with Frame */}
             <div className="flex flex-col items-center justify-center gap-2.5">
-              <div className="relative p-2 flex items-center justify-center">
+              <div
+                className="relative p-2 flex items-center justify-center group cursor-pointer"
+                onClick={() => fileInputRef.current?.click()}
+                title="Bấm để chọn ảnh đại diện mới từ máy tính"
+              >
                 <AvatarFrame
-                  src={getImageUrl(user?.avatar_url)}
+                  src={avatarPreview}
                   frameUrl={getImageUrl(user?.avatar_frame_url)}
                   size="xl"
                   alt={name || 'Avatar'}
                 />
+                <span className="absolute bottom-1 right-1 z-20 w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-500 text-white border-2 border-slate-900 shadow-lg flex items-center justify-center transition-transform group-hover:scale-110">
+                  <Camera className="w-4 h-4" />
+                </span>
               </div>
 
-              {/* Quy định: Không cho tự ý đổi avatar từ máy tính */}
-              <div className="flex items-center gap-1.5 text-[11px] text-amber-400/90 bg-amber-950/40 px-3 py-1 rounded-full border border-amber-500/30">
-                <Shield className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>Quy chế: Không tự ý tải ảnh lạ · Chỉ dùng Avatar từ Shop</span>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={handleSelectAvatarFile}
+                className="hidden"
+              />
+
+              {/* Avatar Edit Action Pills */}
+              <div className="flex items-center flex-wrap justify-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" /> Tải Ảnh Từ Máy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowUrlInput((v) => !v)}
+                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <Link2 className="w-3.5 h-3.5" /> Dán Link Ảnh
+                </button>
+                {avatarPreview && (
+                  <button
+                    type="button"
+                    onClick={handleClearAvatar}
+                    className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    title="Gỡ ảnh đại diện"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Gỡ
+                  </button>
+                )}
               </div>
 
-              {/* Quick Access to Shop / Frame buttons */}
-              <div className="flex items-center gap-2 mt-1">
-                {onOpenShop && (
+              {showUrlInput && (
+                <div className="w-full flex gap-1.5">
+                  <input
+                    type="url"
+                    value={avatarUrlInput}
+                    onChange={(e) => setAvatarUrlInput(e.target.value)}
+                    placeholder="https://example.com/my-avatar.jpg"
+                    className="input-field text-xs py-1.5 flex-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyAvatarUrl}
+                    className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Áp dụng
+                  </button>
+                </div>
+              )}
+
+              {/* Quick Access to Frames/Titles (Staff = Unlocked 100%, Reader = Shop + Wardrobe) */}
+              <div className="flex items-center gap-2 mt-0.5 flex-wrap justify-center">
+                {isReader && onOpenShop && (
                   <button
                     type="button"
                     onClick={() => {
@@ -202,31 +326,35 @@ export default function UserProfileModal({
                     className="px-3 py-1.5 bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-slate-950 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-md transition-transform active:scale-95 cursor-pointer"
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />
-                    Tiệm Linh Thạch (Đổi Avatar & Khung)
+                    Tiệm Linh Thạch (Khung & Danh Hiệu)
                   </button>
                 )}
 
-                {onOpenAvatarFrames && !onOpenShop && (
+                {onOpenAvatarFrames && (
                   <button
                     type="button"
                     onClick={() => {
                       onClose();
                       onOpenAvatarFrames();
                     }}
-                    className="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      isReader
+                        ? 'bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40'
+                        : 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 shadow-md'
+                    }`}
                   >
-                    <Sparkles className="w-3 h-3 text-amber-400" />
-                    Đổi Khung Avatar
+                    {isReader ? <Sparkles className="w-3.5 h-3.5" /> : <Crown className="w-3.5 h-3.5" />}
+                    {isReader ? 'Tủ Đồ Đã Sở Hữu' : 'Đổi Khung & Danh Hiệu (Mở Khóa 100%)'}
                   </button>
                 )}
               </div>
 
-              {/* Cultivation & Leveling Card */}
+              {/* Cultivation Card (Linh Thạch chỉ hiển thị với Độc giả) */}
               {(() => {
                 const prog = calculateLevelProgress(user?.exp || 0, user?.level || 1);
                 return (
                   <div className="w-full p-3 bg-slate-900/90 rounded-xl border border-slate-700/80 space-y-1.5 mt-1">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5">
                         <span>{prog.icon}</span>
                         <span className="font-bold text-white">Cấp {user?.level || 1}:</span>
@@ -234,10 +362,16 @@ export default function UserProfileModal({
                           {prog.title}
                         </span>
                       </div>
-                      <span className="text-[11px] font-mono text-amber-400 font-bold flex items-center gap-1">
-                        <Gem className="w-3 h-3 text-cyan-400" />
-                        {(user?.spirit_stones || 0).toLocaleString('vi-VN')} Linh Thạch
-                      </span>
+                      {isReader ? (
+                        <span className="text-[11px] font-mono text-amber-400 font-bold flex items-center gap-1">
+                          <Gem className="w-3 h-3 text-cyan-400" />
+                          {(user?.spirit_stones || 0).toLocaleString('vi-VN')} Linh Thạch
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          👑 Đặc Quyền Mở Khóa Toàn Bộ
+                        </span>
+                      )}
                     </div>
                     <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
                       <div
@@ -247,7 +381,7 @@ export default function UserProfileModal({
                     </div>
                     <div className="flex justify-between text-[10px] text-slate-500 font-mono">
                       <span>{prog.currentExp} XP</span>
-                      <span>{prog.nextLevelExp} XP (để đột phá)</span>
+                      <span>{prog.nextExp} XP (để đột phá)</span>
                     </div>
                   </div>
                 );
@@ -330,7 +464,7 @@ export default function UserProfileModal({
             <div className="p-3 bg-indigo-500/10 border border-indigo-500/25 rounded-xl flex items-start gap-2.5 text-xs text-indigo-200">
               <ShieldCheck className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
               <div>
-                Để bảo vệ tài khoản và kho Linh Thạch của bạn, hãy sử dụng mật khẩu mạnh tối thiểu 6 ký tự kết hợp chữ hoa và số.
+                Để bảo vệ tài khoản của bạn, hãy sử dụng mật khẩu mạnh tối thiểu 6 ký tự kết hợp chữ hoa và số.
               </div>
             </div>
 

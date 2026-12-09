@@ -14,7 +14,7 @@ export async function GET() {
                u.active_title_name, u.active_title_icon, u.active_title_color,
                (SELECT COUNT(*) FROM user_unlocked_items ui WHERE ui.user_id = u.id) AS treasures_count
         FROM users u
-        WHERE u.is_active = 1
+        WHERE u.is_active = 1 AND u.role = 'reader'
         ORDER BY COALESCE(u.exp, 0) DESC, COALESCE(u.level, 1) DESC, u.id ASC
         LIMIT 10
       `),
@@ -27,7 +27,7 @@ export async function GET() {
                COALESCE((SELECT SUM(price_paid) FROM user_unlocked_items ui WHERE ui.user_id = u.id), 0) AS stones_spent,
                (SELECT COUNT(*) FROM user_unlocked_items ui WHERE ui.user_id = u.id) AS treasures_count
         FROM users u
-        WHERE u.is_active = 1
+        WHERE u.is_active = 1 AND u.role = 'reader'
         ORDER BY (COALESCE(u.spirit_stones, 0) + COALESCE((SELECT SUM(price_paid) FROM user_unlocked_items ui WHERE ui.user_id = u.id), 0)) DESC, u.id ASC
         LIMIT 10
       `),

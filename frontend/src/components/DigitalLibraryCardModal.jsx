@@ -262,12 +262,21 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <div className="text-[9px] uppercase text-white/60 font-mono">LINH THẠCH</div>
-                    <div className="text-xs font-black text-cyan-300 flex items-center justify-end gap-1">
-                      <Gem className="w-3 h-3" /> {(user.spirit_stones || 0).toLocaleString('vi-VN')}
+                  {user.role === 'reader' ? (
+                    <div className="text-right">
+                      <div className="text-[9px] uppercase text-white/60 font-mono">LINH THẠCH</div>
+                      <div className="text-xs font-black text-cyan-300 flex items-center justify-end gap-1">
+                        <Gem className="w-3 h-3" /> {(user.spirit_stones || 0).toLocaleString('vi-VN')}
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="text-right">
+                      <div className="text-[9px] uppercase text-white/60 font-mono">ĐẶC QUYỀN</div>
+                      <div className="text-xs font-black text-amber-300">
+                        {user.role === 'admin' ? 'QUẢN TRỊ VIÊN' : 'THỦ THƯ'}
+                      </div>
+                    </div>
+                  )}
                   <div className="text-right border-l border-white/20 pl-3">
                     <div className="text-[9px] uppercase text-white/60 font-mono">HIỆU LỰC</div>
                     <div className="text-xs font-extrabold text-white">VĨNH VIỄN</div>

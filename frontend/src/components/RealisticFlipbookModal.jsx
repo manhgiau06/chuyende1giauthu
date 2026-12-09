@@ -102,9 +102,13 @@ export default function RealisticFlipbookModal({
     }
   };
 
-  // Build physical book pages array (always even count for clean 2-page spreads)
+  // Build physical book pages array (tối đa 20 trang đầu đọc thử, luôn chẵn để mở 2 trang song song)
+  const MAX_PREVIEW_PAGES = 20;
   const activeChap = chapters.find((c) => c.chapter_number === selectedChapterNum) || chapters[0];
-  const rawPages = activeChap?.pages || [];
+  const rawPages = React.useMemo(
+    () => (activeChap?.pages || []).slice(0, MAX_PREVIEW_PAGES),
+    [activeChap]
+  );
 
   const allLeafPages = React.useMemo(() => {
     if (!book) return [];
@@ -266,8 +270,9 @@ export default function RealisticFlipbookModal({
   // Render a single physical book page face
   const renderPageContent = (page, side) => {
     if (!page) return null;
+    const resolvedType = page.pageType || (page.image ? 'manga_scan' : page.paragraphs ? 'novel' : '');
 
-    if (page.pageType === 'frontispiece') {
+    if (resolvedType === 'frontispiece') {
       return (
         <div className="w-full h-full bg-[#F4EFE4] text-[#3B2F2F] p-6 sm:p-8 flex flex-col justify-between relative select-none">
           <div className="border-2 border-double border-[#C8B89A] h-full rounded-sm p-5 flex flex-col justify-between items-center text-center">
@@ -298,11 +303,11 @@ export default function RealisticFlipbookModal({
       );
     }
 
-    if (page.pageType === 'title_cover') {
+    if (resolvedType === 'title_cover') {
       return (
         <div className="w-full h-full bg-[#FAF6EC] text-[#2C221E] p-4 sm:p-6 flex flex-col items-center justify-between relative select-none">
           <div className="text-[10px] uppercase tracking-widest text-[#8A7658] font-semibold">
-            Bìa Trong & Trang Tựa
+            Bìa Trong & Đọc Thử {rawPages.length} Trang Đầu
           </div>
           <div className="relative w-[78%] h-[76%] rounded-md overflow-hidden shadow-xl border-4 border-white bg-slate-900">
             <img
@@ -312,13 +317,13 @@ export default function RealisticFlipbookModal({
             />
           </div>
           <div className="text-[11px] font-serif-book font-bold text-[#5C4E3A] flex items-center gap-1.5">
-            <span>Bấm mép trang hoặc phím → để lật đọc Chương 1</span>
+            <span>Bấm mép trang hoặc phím → để lật đọc {rawPages.length} trang đầu</span>
           </div>
         </div>
       );
     }
 
-    if (page.pageType === 'manga_scan') {
+    if (resolvedType === 'manga_scan') {
       return (
         <div className="w-full h-full bg-[#FAF8F2] text-slate-900 flex flex-col justify-between relative select-none overflow-hidden">
           {/* Top Running Header */}
@@ -352,7 +357,7 @@ export default function RealisticFlipbookModal({
       );
     }
 
-    if (page.pageType === 'novel') {
+    if (resolvedType === 'novel') {
       return (
         <div className="w-full h-full bg-[#FCF6E6] text-[#2F2418] p-6 sm:p-8 flex flex-col justify-between relative select-none overflow-y-auto">
           <div>
@@ -394,18 +399,18 @@ export default function RealisticFlipbookModal({
       );
     }
 
-    if (page.pageType === 'colophon_cta') {
+    if (resolvedType === 'colophon_cta') {
       return (
         <div className="w-full h-full bg-[#F6EFE0] text-[#2E2318] p-6 sm:p-8 flex flex-col items-center justify-center text-center relative">
           <div className="border-2 border-dashed border-[#BA9B6B] rounded-xl p-5 w-full h-full flex flex-col items-center justify-center gap-3">
             <div className="px-3 py-1 rounded-full bg-rose-900/15 border border-rose-800/40 text-rose-900 text-[10px] font-black uppercase tracking-widest">
-              Hết Phần Đọc Thử Chương 1
+              Hết {rawPages.length} Trang Đọc Thử Miễn Phí
             </div>
             <h3 className="font-serif-book font-black text-base sm:text-lg text-[#2C1E12]">
               Đọc Trọn Bộ Bản Giấy Sắc Nét!
             </h3>
             <p className="text-xs text-[#5E4B35] leading-relaxed max-w-xs">
-              Bạn muốn theo dõi tiếp diễn biến hấp dẫn của <strong>{book.title}</strong>? Đặt mượn tại thư viện hoặc sở hữu ngay ấn bản bìa rời!
+              Bạn vừa đọc hết <strong>{rawPages.length} trang đầu tiên</strong> của <strong>{book.title}</strong>. Hãy đặt mượn tại thư viện hoặc sở hữu ngay ấn bản trọn bộ để theo dõi diễn biến tiếp theo!
             </p>
 
             <div className="w-full space-y-2 pt-2 max-w-[230px]">
@@ -422,7 +427,7 @@ export default function RealisticFlipbookModal({
                   <Bookmark className="w-3.5 h-3.5" /> Mượn Sách Giấy ({borrowCount} bản sẵn)
                 </button>
               )}
-              {onAddToCart && (
+              {onAddToCart && (!user || user.role === 'reader') && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -492,6 +497,9 @@ export default function RealisticFlipbookModal({
               ) : (
                 <span className="text-amber-300 font-semibold truncate">{activeChap?.title || 'Chương 1'}</span>
               )}
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold shrink-0">
+                Đọc thử {rawPages.length}/20 trang đầu
+              </span>
             </div>
           </div>
         </div>

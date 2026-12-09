@@ -6,26 +6,19 @@ import {
 import api from '../api';
 
 const COLOR_PRESETS = [
-  {
-    label: 'Hoàng Kim Rực Rỡ',
-    cls: 'bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 text-transparent bg-clip-text font-black',
-  },
-  {
-    label: 'Băng Lam Huyền Ảo',
-    cls: 'bg-gradient-to-r from-cyan-300 via-sky-300 to-indigo-400 text-transparent bg-clip-text font-black',
-  },
-  {
-    label: 'Huyết Long Đỏ Rực',
-    cls: 'bg-gradient-to-r from-rose-400 via-red-400 to-orange-400 text-transparent bg-clip-text font-black',
-  },
-  {
-    label: 'Lôi Đình Tử Sắc',
-    cls: 'bg-gradient-to-r from-fuchsia-400 via-purple-400 to-indigo-400 text-transparent bg-clip-text font-black',
-  },
-  {
-    label: 'Lục Bảo Thanh Phong',
-    cls: 'bg-gradient-to-r from-emerald-300 via-teal-300 to-cyan-400 text-transparent bg-clip-text font-black',
-  },
+  { label: 'Hoàng Kim Rực Rỡ', cls: 'title-glow-gold font-black' },
+  { label: 'Phượng Hoàng Niết Bàn', cls: 'title-glow-phoenix font-black' },
+  { label: 'Huyết Long Đỏ Rực', cls: 'title-glow-crimson font-black' },
+  { label: 'Băng Lam Huyền Ảo', cls: 'title-glow-cyan font-black' },
+  { label: 'Thủy Thần Đại Dương', cls: 'title-glow-ocean font-black' },
+  { label: 'Chú Thuật Tử Sắc', cls: 'title-glow-violet font-black' },
+  { label: 'Lục Bảo Thanh Phong', cls: 'title-glow-emerald font-black' },
+  { label: 'Anh Đào Lãng Mạn', cls: 'title-glow-sakura font-black' },
+  { label: 'Lôi Đình Cửu Thiên', cls: 'title-glow-lightning font-black' },
+  { label: 'Tinh Vân Ngân Hà', cls: 'title-glow-galaxy font-black' },
+  { label: 'Cyberpunk Neon', cls: 'title-glow-cyber font-black' },
+  { label: 'Hắc Ám Thâm Uyên', cls: 'title-glow-void font-black' },
+  { label: 'Cầu Vồng Thần Thoại', cls: 'title-glow-rainbow font-black' },
 ];
 
 const RARITIES = [

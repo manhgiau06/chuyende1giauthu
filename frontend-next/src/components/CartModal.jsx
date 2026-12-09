@@ -74,9 +74,15 @@ export default function CartModal({
 
   const total = Math.max(0, subtotal + plasticFee + giftFee + shippingFee - voucherDiscount);
 
+  const isStaff = Boolean(user && user.role !== 'reader');
+
   const handleCheckout = async (e) => {
     e.preventDefault();
     if (cart.length === 0) return;
+    if (isStaff) {
+      setError('Chỉ tài khoản Độc giả mới được đặt mua sách! Thủ thư và Quản trị viên chỉ có quyền quản lý đơn hàng.');
+      return;
+    }
     setLoading(true);
     setError('');
 
@@ -171,7 +177,26 @@ export default function CartModal({
               </div>
             )}
 
-            {cart.length === 0 ? (
+            {isStaff ? (
+              <div className="text-center py-14 space-y-3 bg-amber-950/30 border border-amber-500/30 rounded-2xl p-5">
+                <div className="w-14 h-14 mx-auto bg-amber-500/20 rounded-full flex items-center justify-center text-amber-400">
+                  <ShieldCheck className="w-7 h-7" />
+                </div>
+                <p className="font-serif-book font-bold text-amber-200 text-base">
+                  Chế Độ Quản Lý ({user?.role === 'admin' ? 'Quản trị viên' : 'Thủ thư'})
+                </p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Chức năng giỏ hàng và đặt mua sách chỉ dành riêng cho tài khoản <strong>Độc giả</strong>. Vui lòng sử dụng phân hệ Quản lý để duyệt đơn hàng và cập nhật vận chuyển.
+                </p>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="mt-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold cursor-pointer"
+                >
+                  Đóng cửa sổ
+                </button>
+              </div>
+            ) : cart.length === 0 ? (
               <div className="text-center py-16 space-y-3">
                 <div className="w-16 h-16 mx-auto bg-[#161F30] rounded-full flex items-center justify-center text-slate-500">
                   <ShoppingBag className="w-8 h-8" />
@@ -352,7 +377,7 @@ export default function CartModal({
           </div>
 
           {/* Footer Summary & Checkout */}
-          {cart.length > 0 && (
+          {!isStaff && cart.length > 0 && (
             <div className="p-4 sm:p-5 bg-[#161F30] border-t border-slate-700/80 space-y-3">
               {/* Voucher Selector from Spirit Stones */}
               <div className="p-2.5 rounded-xl bg-[#0F172A] border border-amber-500/30 space-y-1.5">
@@ -440,7 +465,7 @@ export default function CartModal({
               <button
                 type="button"
                 onClick={handleCheckout}
-                disabled={loading}
+                disabled={loading || isStaff}
                 className="w-full py-3 px-4 bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50"
               >
                 {loading ? 'Đang tạo đơn hàng...' : 'Tiến Hành Đặt Hàng & Thanh Toán'}

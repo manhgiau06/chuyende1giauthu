@@ -18,14 +18,17 @@ export async function POST(request) {
         return NextResponse.json({ message: 'Khung viền không tồn tại hoặc đã bị khóa.' }, { status: 404 });
       }
 
-      // Check ownership (free frames price_stones = 0, or owned in user_unlocked_items, or admin)
+      // Check ownership (free frames price_stones = 0, or owned in user_unlocked_items, or staff admin/librarian)
       const isFree = Number(frame.price_stones) === 0;
-      const isOwned = await queryOne(
-        "SELECT id FROM user_unlocked_items WHERE user_id = ? AND item_type = 'frame' AND item_id = ? LIMIT 1",
-        [user.id, frameId]
-      );
+      const isStaff = ['admin', 'librarian'].includes(user.role);
+      const isOwned = isStaff
+        ? true
+        : await queryOne(
+            "SELECT id FROM user_unlocked_items WHERE user_id = ? AND item_type = 'frame' AND item_id = ? LIMIT 1",
+            [user.id, frameId]
+          );
 
-      if (!isFree && !isOwned && user.role !== 'admin') {
+      if (!isFree && !isOwned) {
         return NextResponse.json({ message: 'Bạn chưa mở khóa khung viền này! Hãy vào Shop Linh Thạch để sở hữu nhé.' }, { status: 403 });
       }
 

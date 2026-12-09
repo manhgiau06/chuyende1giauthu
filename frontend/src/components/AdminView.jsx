@@ -7,7 +7,6 @@ import {
 import api, { getImageUrl } from '../api';
 import BookBroadcastEmailModal from './BookBroadcastEmailModal';
 import AdminAvatarFramesPanel from './AdminAvatarFramesPanel';
-import AdminAvatarsPanel from './AdminAvatarsPanel';
 import AdminShopPanel from './AdminShopPanel';
 import AvatarFrame from './AvatarFrame';
 
@@ -826,10 +825,10 @@ export default function AdminView({ user }) {
       )}
 
       {/* ========================================================================= */}
-      {/* TAB: TRUNG TÂM QUẢN LÝ TIỆM LINH THẠCH (SHOP AVATAR & KHUNG VIỀN) */}
+      {/* TAB: TRUNG TÂM QUẢN LÝ TIỆM LINH THẠCH (KHUNG VIỀN, DANH HIỆU & VOUCHER) */}
       {/* ========================================================================= */}
       {(activeAdminTab === 'shop' || activeAdminTab === 'avatars' || activeAdminTab === 'frames') && (
-        <AdminShopPanel defaultTab={activeAdminTab === 'frames' ? 'frames' : 'avatars'} />
+        <AdminShopPanel defaultTab="frames" />
       )}
 
       {/* ========================================================================= */}

@@ -1,0 +1,29 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ocnGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="50%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#A5F3FC"/>
+    </linearGradient>
+    <filter id="ocnGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#ocnGlow)">
+    <circle cx="250" cy="250" r="202" stroke="url(#ocnGrad)" stroke-width="10"/>
+    <circle cx="250" cy="250" r="219" stroke="#22D3EE" stroke-width="3.5" stroke-dasharray="36 16">
+      <animateTransform attributeName="transform" type="rotate" from="360 250 250" to="0 250 250" dur="16s" repeatCount="indefinite"/>
+    </circle>
+    <!-- Trident Crest Top -->
+    <path d="M250 12 L250 68 M228 24 C228 48, 250 52, 250 52 C250 52, 272 48, 272 24" stroke="#A5F3FC" stroke-width="6" stroke-linecap="round"/>
+    <polygon points="250,6 258,22 242,22" fill="#A5F3FC"/>
+    <!-- Sweeping Ocean Waves Bottom -->
+    <path d="M110 410 Q180 475 250 452 Q320 475 390 410 Q320 446 250 434 Q180 446 110 410Z" fill="url(#ocnGrad)"/>
+    <!-- Glowing Bubbles -->
+    <circle cx="62" cy="180" r="8" stroke="#A5F3FC" stroke-width="2.5" fill="#06B6D4" fill-opacity="0.4"/>
+    <circle cx="438" cy="180" r="8" stroke="#A5F3FC" stroke-width="2.5" fill="#06B6D4" fill-opacity="0.4"/>
+    <circle cx="80" cy="340" r="6" fill="#A5F3FC"/>
+    <circle cx="420" cy="340" r="6" fill="#A5F3FC"/>
+  </g>
+</svg>

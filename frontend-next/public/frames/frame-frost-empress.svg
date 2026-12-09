@@ -1,0 +1,35 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="iceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <filter id="iceGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <g filter="url(#iceGlow)">
+    <circle cx="250" cy="250" r="202" stroke="url(#iceGrad)" stroke-width="9"/>
+    <circle cx="250" cy="250" r="216" stroke="#BAE6FD" stroke-width="3" stroke-dasharray="14 10"/>
+    <!-- 12 Ice Crystal Spikes -->
+    <polygon points="229.09,51.1 250,6 270.91,51.1" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="337.67,70.24 364,52.55 361.84,84.19" fill="#38BDF8" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="411.8,132.44 461.31,128 432.71,168.65" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="449.51,236.05 478,250 449.51,263.95" fill="#38BDF8" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="432.71,331.35 461.31,372 411.8,367.56" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="361.84,415.81 364,447.45 337.67,429.76" fill="#38BDF8" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="270.91,448.9 250,494 229.09,448.9" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="162.33,429.76 136,447.45 138.16,415.81" fill="#38BDF8" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="88.2,367.56 38.69,372 67.29,331.35" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="50.49,263.95 22,250 50.49,236.05" fill="#38BDF8" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="67.29,168.65 38.69,128 88.2,132.44" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.5"/>
+    <polygon points="138.16,84.19 136,52.55 162.33,70.24" fill="#38BDF8" stroke="#7DD3FC" stroke-width="1.5"/>
+    <!-- Top Diamond Snowflake -->
+    <polygon points="250,12 264,40 250,68 236,40" fill="#FFFFFF"/>
+    <polygon points="222,40 250,28 278,40 250,52" fill="#BAE6FD" opacity="0.85"/>
+    <!-- Bottom Frost Gem -->
+    <polygon points="250,432 266,460 250,486 234,460" fill="#7DD3FC"/>
+  </g>
+</svg>

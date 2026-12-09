@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Sparkles, Award, Crown, Ticket } from 'lucide-react';
-import AdminAvatarsPanel from './AdminAvatarsPanel';
+import { ShoppingBag, Sparkles, Crown, Ticket } from 'lucide-react';
 import AdminAvatarFramesPanel from './AdminAvatarFramesPanel';
 import AdminTitlesPanel from './AdminTitlesPanel';
 import AdminVouchersPanel from './AdminVouchersPanel';
 
-export default function AdminShopPanel({ defaultTab = 'avatars' }) {
-  const [shopSubTab, setShopSubTab] = useState(defaultTab); // 'avatars' | 'frames' | 'titles' | 'vouchers'
+export default function AdminShopPanel({ defaultTab = 'frames' }) {
+  const [shopSubTab, setShopSubTab] = useState(defaultTab === 'avatars' ? 'frames' : defaultTab); // 'frames' | 'titles' | 'vouchers'
 
   return (
     <div className="space-y-6 animate-fadeIn">
@@ -22,24 +21,12 @@ export default function AdminShopPanel({ defaultTab = 'avatars' }) {
             </h2>
           </div>
           <p className="text-xs text-slate-400">
-            Trung tâm quản trị toàn diện 4 phân khu: Thêm, Sửa, Xóa & định giá Linh Thạch (💎) cho Avatar, Khung Viền, Danh Hiệu & Voucher.
+            Quản lý Thêm, Sửa, Xóa & định giá Linh Thạch (💎) cho Khung Viền, Danh Hiệu Phát Sáng & Kho Voucher (dành cho Độc giả).
           </p>
         </div>
 
-        {/* 4 Subtabs Switcher */}
+        {/* 3 Subtabs Switcher (Không bán Avatar — người dùng tự chỉnh ảnh đại diện) */}
         <div className="flex items-center flex-wrap gap-1 p-1 bg-slate-900/90 border border-slate-700/80 rounded-xl">
-          <button
-            onClick={() => setShopSubTab('avatars')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-              shopSubTab === 'avatars'
-                ? 'bg-gradient-to-r from-amber-600 to-yellow-600 text-slate-950 shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-            }`}
-          >
-            <Award className="w-3.5 h-3.5" />
-            Avatar Anime
-          </button>
-
           <button
             onClick={() => setShopSubTab('frames')}
             className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
@@ -49,7 +36,7 @@ export default function AdminShopPanel({ defaultTab = 'avatars' }) {
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            Khung Viền
+            Khung Viền Avatar
           </button>
 
           <button
@@ -80,7 +67,6 @@ export default function AdminShopPanel({ defaultTab = 'avatars' }) {
 
       {/* Tab Panels */}
       <div>
-        {shopSubTab === 'avatars' && <AdminAvatarsPanel />}
         {shopSubTab === 'frames' && <AdminAvatarFramesPanel />}
         {shopSubTab === 'titles' && <AdminTitlesPanel />}
         {shopSubTab === 'vouchers' && <AdminVouchersPanel />}

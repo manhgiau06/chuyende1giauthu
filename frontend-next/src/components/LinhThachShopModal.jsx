@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { X, Sparkles, Gem, Check, ShieldCheck, ShoppingBag, Award, Flame, AlertCircle, RefreshCw, Crown, Ticket } from 'lucide-react';
+import { X, Sparkles, Gem, Check, ShieldCheck, ShoppingBag, Flame, AlertCircle, RefreshCw, Crown, Ticket } from 'lucide-react';
 import AvatarFrame from './AvatarFrame';
 import api, { getImageUrl } from '../api';
 
@@ -12,7 +12,8 @@ export default function LinhThachShopModal({
   onOpenCheckin,
   onOpenLuckyWheel,
 }) {
-  const [activeTab, setActiveTab] = useState('frames'); // 'frames' | 'avatars' | 'titles' | 'vouchers'
+  const [activeTab, setActiveTab] = useState('frames'); // 'frames' | 'titles' | 'vouchers'
+  const [rarityFilter, setRarityFilter] = useState('all');
   const [loading, setLoading] = useState(false);
   const [buyingId, setBuyingId] = useState(null);
   const [equippingId, setEquippingId] = useState(null);
@@ -20,18 +21,17 @@ export default function LinhThachShopModal({
   const [error, setError] = useState(null);
 
   const [frames, setFrames] = useState([]);
-  const [avatars, setAvatars] = useState([]);
   const [titles, setTitles] = useState([]);
   const [shopVouchers, setShopVouchers] = useState([]);
   const [myVouchers, setMyVouchers] = useState([]);
 
   const [unlockedFrames, setUnlockedFrames] = useState([]);
-  const [unlockedAvatars, setUnlockedAvatars] = useState([]);
   const [unlockedTitles, setUnlockedTitles] = useState([]);
   const [spiritStones, setSpiritStones] = useState(currentUser?.spirit_stones || 0);
 
+  const isStaff = Boolean(currentUser && currentUser.role !== 'reader');
+
   // Live preview state
-  const [previewAvatarUrl, setPreviewAvatarUrl] = useState(currentUser?.avatar_url || '');
   const [previewFrameUrl, setPreviewFrameUrl] = useState(currentUser?.avatar_frame_url || null);
   const [previewTitle, setPreviewTitle] = useState(
     currentUser?.active_title_name
@@ -44,9 +44,8 @@ export default function LinhThachShopModal({
   );
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !isStaff) {
       fetchShopData();
-      setPreviewAvatarUrl(currentUser?.avatar_url || '');
       setPreviewFrameUrl(currentUser?.avatar_frame_url || null);
       setPreviewTitle(
         currentUser?.active_title_name
@@ -61,7 +60,7 @@ export default function LinhThachShopModal({
       setMessage(null);
       setError(null);
     }
-  }, [isOpen, currentUser]);
+  }, [isOpen, currentUser, isStaff]);
 
   const fetchShopData = async () => {
     setLoading(true);
@@ -69,12 +68,10 @@ export default function LinhThachShopModal({
       const res = await api.get('/shop/items');
       const data = res.data;
       setFrames(data.frames || []);
-      setAvatars(data.avatars || []);
       setTitles(data.titles || []);
       setShopVouchers(data.shop_vouchers || []);
       setMyVouchers(data.my_vouchers || []);
       setUnlockedFrames(data.unlocked_frame_ids || []);
-      setUnlockedAvatars(data.unlocked_avatar_ids || []);
       setUnlockedTitles(data.unlocked_title_ids || []);
       if (data.user_spirit_stones !== undefined) {
         setSpiritStones(data.user_spirit_stones);
@@ -87,6 +84,28 @@ export default function LinhThachShopModal({
   };
 
   if (!isOpen) return null;
+
+  if (isStaff) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+        <div className="w-full max-w-md bg-slate-900 border border-amber-500/40 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+            <Crown className="w-7 h-7" />
+          </div>
+          <h3 className="text-lg font-extrabold text-amber-300">Đặc Quyền Quản Trị & Thủ Thư</h3>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            Tài khoản <strong className="text-white">{currentUser?.role === 'admin' ? 'Quản trị viên' : 'Thủ thư'}</strong> đã được mở khóa miễn phí 100% toàn bộ Khung Viền & Danh Hiệu. Bạn không cần dùng Linh Thạch (💎) để mua vật phẩm — hãy mở mục <strong>Tủ Đồ Đặc Quyền</strong> để trang bị ngay!
+          </p>
+          <button
+            onClick={onClose}
+            className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer"
+          >
+            Đã Hiểu
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleBuy = async (itemType, itemId, price, itemName) => {
     if (spiritStones < price) {
@@ -106,7 +125,6 @@ export default function LinhThachShopModal({
       setSpiritStones(data.spirit_stones);
 
       if (itemType === 'frame') setUnlockedFrames((prev) => [...prev, itemId]);
-      else if (itemType === 'avatar') setUnlockedAvatars((prev) => [...prev, itemId]);
       else if (itemType === 'title') setUnlockedTitles((prev) => [...prev, itemId]);
 
       if (onUpdateUser) {
@@ -127,22 +145,6 @@ export default function LinhThachShopModal({
       const res = await api.post('/auth/avatar-frame', { frame_id: frameId });
       setMessage(frameId ? '✨ Đã trang bị khung viền thành công!' : 'Đã tháo khung viền!');
       setPreviewFrameUrl(frameUrl);
-      if (onUpdateUser && res.data.user) onUpdateUser(res.data.user);
-    } catch (err) {
-      setError(err.response?.data?.message || err.message);
-    } finally {
-      setEquippingId(null);
-    }
-  };
-
-  const handleEquipAvatar = async (avatarId, avatarUrl) => {
-    setEquippingId(`avatar_${avatarId}`);
-    setError(null);
-    setMessage(null);
-    try {
-      const res = await api.post('/user/equip-avatar', { avatar_id: avatarId });
-      setMessage('✨ Đã đổi Avatar thành công!');
-      setPreviewAvatarUrl(avatarUrl);
       if (onUpdateUser && res.data.user) onUpdateUser(res.data.user);
     } catch (err) {
       setError(err.response?.data?.message || err.message);
@@ -219,7 +221,7 @@ export default function LinhThachShopModal({
                 <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
               </h2>
               <p className="text-xs text-slate-400">
-                Đổi Linh Thạch lấy Khung Viền, Avatar Anime, Danh Hiệu Phát Sáng & Voucher Mua/Mượn Truyện
+                Đổi Linh Thạch lấy Khung Viền, Danh Hiệu Phát Sáng & Voucher Mua/Mượn Truyện
               </p>
             </div>
           </div>
@@ -265,7 +267,7 @@ export default function LinhThachShopModal({
           <div className="flex items-center gap-4">
             <div className="relative flex items-center justify-center p-1">
               <AvatarFrame
-                src={getImageUrl(previewAvatarUrl)}
+                src={getImageUrl(currentUser?.avatar_url)}
                 frameUrl={getImageUrl(previewFrameUrl)}
                 alt={currentUser?.name || 'Độc Giả'}
                 size="lg"
@@ -285,7 +287,7 @@ export default function LinhThachShopModal({
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Bấm vào bất kỳ Khung Viền, Avatar hoặc Danh Hiệu nào bên dưới để ướm thử ngay!
+                Bấm vào bất kỳ Khung Viền hoặc Danh Hiệu nào bên dưới để ướm thử ngay! (Bạn có thể tự đổi ảnh đại diện miễn phí trong Hồ Sơ Cá Nhân)
               </p>
             </div>
           </div>
@@ -311,40 +313,57 @@ export default function LinhThachShopModal({
           </div>
         )}
 
-        {/* 4 Tabs */}
-        <div className="flex border-b border-slate-800 px-6 bg-slate-900/50 mt-1 overflow-x-auto no-scrollbar">
-          <button
-            onClick={() => setActiveTab('frames')}
-            className={`py-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
-              activeTab === 'frames' ? 'border-amber-400 text-amber-300 bg-amber-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Sparkles className="w-4 h-4" /> Khung Viền ({frames.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('avatars')}
-            className={`py-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
-              activeTab === 'avatars' ? 'border-amber-400 text-amber-300 bg-amber-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Award className="w-4 h-4" /> Avatar Anime ({avatars.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('titles')}
-            className={`py-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
-              activeTab === 'titles' ? 'border-purple-400 text-purple-300 bg-purple-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Crown className="w-4 h-4 text-purple-400" /> Danh Hiệu Phát Sáng ({titles.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('vouchers')}
-            className={`py-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
-              activeTab === 'vouchers' ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Ticket className="w-4 h-4 text-emerald-400" /> Đổi Voucher & Lệnh Bài ({shopVouchers.length})
-          </button>
+        {/* 3 Tabs + Rarity Filter */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-6 bg-slate-900/50 mt-1">
+          <div className="flex overflow-x-auto no-scrollbar">
+            <button
+              onClick={() => { setActiveTab('frames'); setRarityFilter('all'); }}
+              className={`py-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
+                activeTab === 'frames' ? 'border-amber-400 text-amber-300 bg-amber-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Sparkles className="w-4 h-4" /> Khung Viền ({frames.length})
+            </button>
+            <button
+              onClick={() => { setActiveTab('titles'); setRarityFilter('all'); }}
+              className={`py-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
+                activeTab === 'titles' ? 'border-purple-400 text-purple-300 bg-purple-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Crown className="w-4 h-4 text-purple-400" /> Danh Hiệu Phát Sáng ({titles.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('vouchers')}
+              className={`py-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
+                activeTab === 'vouchers' ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Ticket className="w-4 h-4 text-emerald-400" /> Đổi Voucher & Lệnh Bài ({shopVouchers.length})
+            </button>
+          </div>
+          {(activeTab === 'frames' || activeTab === 'titles') && (
+            <div className="flex items-center gap-1 py-2 overflow-x-auto no-scrollbar">
+              {[
+                { id: 'all', label: 'Tất cả' },
+                { id: 'mythic', label: 'Thần Thoại' },
+                { id: 'legendary', label: 'Huyền Thoại' },
+                { id: 'epic', label: 'Cực Phẩm' },
+                { id: 'rare', label: 'Hiếm' },
+              ].map((rf) => (
+                <button
+                  key={rf.id}
+                  onClick={() => setRarityFilter(rf.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    rarityFilter === rf.id
+                      ? 'bg-amber-500 text-slate-950'
+                      : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  {rf.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Scrollable Content */}
@@ -356,7 +375,7 @@ export default function LinhThachShopModal({
             </div>
           ) : activeTab === 'frames' ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {frames.map((frame) => {
+              {frames.filter((f) => rarityFilter === 'all' || f.rarity === rarityFilter).map((frame) => {
                 const isOwned = unlockedFrames.includes(frame.id) || Number(frame.price_stones) === 0;
                 const isCurrent = currentUser?.avatar_frame_id === frame.id;
                 return (
@@ -373,7 +392,7 @@ export default function LinhThachShopModal({
                     </div>
                     <div className="flex items-center justify-center my-3 py-2">
                       <AvatarFrame
-                        src={getImageUrl(previewAvatarUrl || currentUser?.avatar_url)}
+                        src={getImageUrl(currentUser?.avatar_url)}
                         frameUrl={getImageUrl(frame.image_url)}
                         alt={frame.name}
                         size="lg"
@@ -415,71 +434,10 @@ export default function LinhThachShopModal({
                 );
               })}
             </div>
-          ) : activeTab === 'avatars' ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5">
-              {avatars.map((avt) => {
-                const isOwned = unlockedAvatars.includes(avt.id) || Number(avt.price_stones) === 0;
-                const isCurrent = currentUser?.avatar_url && getImageUrl(currentUser.avatar_url) === getImageUrl(avt.image_url);
-                return (
-                  <div
-                    key={avt.id}
-                    onClick={() => setPreviewAvatarUrl(avt.image_url)}
-                    className={`rounded-2xl p-3 bg-slate-950/70 border transition-all cursor-pointer flex flex-col justify-between ${
-                      isCurrent ? 'border-emerald-500' : 'border-slate-800 hover:border-amber-400/60'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      {getRarityBadge(avt.rarity)}
-                      {isCurrent && <span className="text-[10px] text-emerald-400 font-bold">✓ Dùng</span>}
-                    </div>
-                    <div className="flex items-center justify-center my-2">
-                      <img
-                        src={getImageUrl(avt.image_url)}
-                        alt={avt.name}
-                        className="w-16 h-16 rounded-full object-cover border-2 border-slate-700"
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = 'https://api.dicebear.com/7.x/bottts/svg?seed=' + avt.id;
-                        }}
-                      />
-                    </div>
-                    <div className="text-center mb-2">
-                      <h4 className="font-bold text-slate-100 text-xs truncate">{avt.name}</h4>
-                      <p className="text-[10px] text-slate-400 truncate">{avt.description}</p>
-                    </div>
-                    <div className="pt-2 border-t border-slate-800 flex flex-col gap-1.5">
-                      <div className="text-center text-[11px] font-bold text-amber-300 font-mono">
-                        {Number(avt.price_stones) === 0 ? 'Khởi đầu' : `${avt.price_stones} 💎`}
-                      </div>
-                      {isCurrent ? (
-                        <span className="w-full py-1 text-center rounded-md text-[11px] font-semibold bg-emerald-950/60 text-emerald-300">
-                          ✓ Đang dùng
-                        </span>
-                      ) : isOwned ? (
-                        <button
-                          onClick={(e) => { e.stopPropagation(); handleEquipAvatar(avt.id, avt.image_url); }}
-                          className="w-full py-1 rounded-md text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer"
-                        >
-                          Trang bị
-                        </button>
-                      ) : (
-                        <button
-                          disabled={buyingId === `avatar_${avt.id}`}
-                          onClick={(e) => { e.stopPropagation(); handleBuy('avatar', avt.id, avt.price_stones, avt.name); }}
-                          className="w-full py-1 rounded-md text-[11px] font-bold bg-gradient-to-r from-amber-600 to-yellow-600 text-slate-950 cursor-pointer"
-                        >
-                          Mua ngay
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           ) : activeTab === 'titles' ? (
             /* TAB 3: GLOWING TITLE BADGES */
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {titles.map((t) => {
+              {titles.filter((t) => rarityFilter === 'all' || t.rarity === rarityFilter).map((t) => {
                 const isOwned = unlockedTitles.includes(t.id) || Number(t.price_stones) === 0;
                 const isCurrent = currentUser?.active_title_id === t.id || currentUser?.active_title_name === t.name;
                 return (

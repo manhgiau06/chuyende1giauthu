@@ -7,6 +7,15 @@ export async function POST(request, { params }) {
   try {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
+    if (user.role !== 'reader') {
+      return NextResponse.json(
+        {
+          message:
+            'Chỉ Độc giả đặt mua sách mới xác nhận nhận hàng! Thủ thư/Admin vui lòng cập nhật trạng thái tại mục Quản lý Đơn hàng.',
+        },
+        { status: 403 }
+      );
+    }
 
     const { id } = await params;
     const orderId = Number(id);
