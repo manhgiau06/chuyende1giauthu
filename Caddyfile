@@ -7,9 +7,9 @@
 (app_routes) {
     encode zstd gzip
 
-    # Chặn các bot scan file nhạy cảm và file hệ thống (.env, .git, Dockerfile, v.v.)
+    # Chặn các bot scan file nhạy cảm, đường dẫn hệ thống và payload khai thác Vite dev server
     @blocked {
-        path /.env* /.git* /Dockerfile* /package*.json /.vscode*
+        path /.env* /.git* /Dockerfile* /package*.json /.vscode* /@fs* /@vite* /@id* /__vite* /proc/* /etc/* /public/*
     }
     respond @blocked 404
 
