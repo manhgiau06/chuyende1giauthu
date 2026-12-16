@@ -69,16 +69,26 @@ export async function hydrateBooks(books) {
   const categoryIds = [...new Set(books.map((b) => b.category_id).filter(Boolean))];
   const catPlaceholders = categoryIds.map(() => '?').join(',');
 
-  const [categories, inventories, copies] = await Promise.all([
+  const [categories, inventories, copies, reviewStats, chapterStats] = await Promise.all([
     categoryIds.length > 0
       ? query(`SELECT * FROM categories WHERE id IN (${catPlaceholders})`, categoryIds)
       : Promise.resolve([]),
     query(`SELECT * FROM book_inventories WHERE book_id IN (${placeholders})`, bookIds),
     query(`SELECT * FROM book_copies WHERE book_id IN (${placeholders})`, bookIds),
+    query(
+      `SELECT book_id, ROUND(AVG(rating), 1) AS avg_rating, COUNT(*) AS reviews_count FROM book_reviews WHERE book_id IN (${placeholders}) GROUP BY book_id`,
+      bookIds
+    ).catch(() => []),
+    query(
+      `SELECT book_id, COALESCE(SUM(views_count), 0) AS views_count FROM book_chapters WHERE book_id IN (${placeholders}) GROUP BY book_id`,
+      bookIds
+    ).catch(() => []),
   ]);
 
   const catMap = Object.fromEntries(categories.map((c) => [c.id, c]));
   const invMap = Object.fromEntries(inventories.map((i) => [i.book_id, i]));
+  const reviewMap = Object.fromEntries(reviewStats.map((r) => [r.book_id, r]));
+  const viewMap = Object.fromEntries(chapterStats.map((v) => [v.book_id, Number(v.views_count || 0)]));
   const copiesMap = {};
   for (const c of copies) {
     if (!copiesMap[c.book_id]) copiesMap[c.book_id] = [];
@@ -88,6 +98,7 @@ export async function hydrateBooks(books) {
   return books.map((b) => {
     const bookCopies = copiesMap[b.id] || [];
     const inv = invMap[b.id] || null;
+    const rev = reviewMap[b.id] || null;
     const availableCopiesCount = bookCopies.filter((c) => c.status === 'available').length;
     const availableStockCount = inv
       ? Math.max(0, Number(inv.stock_quantity || 0) - Number(inv.reserved_quantity || 0))
@@ -104,6 +115,9 @@ export async function hydrateBooks(books) {
       copies: bookCopies,
       available_copies_count: availableCopiesCount,
       available_stock_count: availableStockCount,
+      avg_rating: rev ? Number(rev.avg_rating) : null,
+      reviews_count: rev ? Number(rev.reviews_count) : 0,
+      views_count: viewMap[b.id] || 0,
       created_by: b.created_by || 2,
       created_by_user: {
         id: 2,

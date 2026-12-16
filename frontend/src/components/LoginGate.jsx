@@ -1,12 +1,15 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   Lock, Mail, User, Phone, MapPin, ArrowRight, Sparkles,
-  BookOpen, Shield, CheckCircle2, UserCheck, KeyRound, ArrowLeft, ShieldCheck
+  BookOpen, Shield, CheckCircle2, UserCheck, KeyRound, ArrowLeft, ShieldCheck, Sun, Moon
 } from 'lucide-react';
 import api from '../api';
 
-export default function LoginGate({ onLoginSuccess }) {
+export default function LoginGate({ onLoginSuccess, theme = 'dark', onToggleTheme }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
+  const [googleClientId, setGoogleClientId] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const googleBtnRef = useRef(null);
   const [formData, setFormData] = useState({
     name: '',
     email: 'docgia1@gmail.com',
@@ -44,6 +47,101 @@ export default function LoginGate({ onLoginSuccess }) {
           : 'bg-emerald-300 shadow-[0_0_12px_#6ee7b7]',
     }));
   }, []);
+
+  const handleGoogleCredential = useCallback(async (response) => {
+    const credential = response?.credential;
+    if (!credential) {
+      setError('Không nhận được mã xác thực từ Google. Vui lòng thử lại.');
+      return;
+    }
+    setGoogleLoading(true);
+    setError('');
+    setSuccessMsg('');
+    try {
+      const res = await api.post('/auth/google', { credential });
+      localStorage.setItem('token', res.data.access_token);
+      onLoginSuccess(res.data.user);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Đăng nhập bằng Google thất bại. Vui lòng thử lại!');
+    } finally {
+      setGoogleLoading(false);
+    }
+  }, [onLoginSuccess]);
+
+  // Fetch GOOGLE_CLIENT_ID from backend runtime config
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/auth/google/config')
+      .then((res) => {
+        if (active && res.data?.enabled && res.data?.client_id) {
+          setGoogleClientId(res.data.client_id);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Load Google Identity Services SDK & render official button
+  useEffect(() => {
+    if (!googleClientId || mode === 'forgot') return;
+    let cancelled = false;
+
+    const renderGoogleBtn = () => {
+      if (cancelled || !googleBtnRef.current || !window.google?.accounts?.id) return;
+      try {
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: handleGoogleCredential,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+        });
+        googleBtnRef.current.innerHTML = '';
+        const boxWidth = Math.min(340, Math.max(240, googleBtnRef.current.parentElement?.offsetWidth || 320));
+        window.google.accounts.id.renderButton(googleBtnRef.current, {
+          type: 'standard',
+          theme: theme === 'dark' ? 'filled_black' : 'outline',
+          size: 'large',
+          text: 'continue_with',
+          shape: 'pill',
+          locale: 'vi',
+          width: boxWidth,
+        });
+      } catch (e) {
+        console.warn('Google GIS render error:', e);
+      }
+    };
+
+    if (window.google?.accounts?.id) {
+      renderGoogleBtn();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const existing = document.getElementById('google-gsi-client-script');
+    if (existing) {
+      existing.addEventListener('load', renderGoogleBtn);
+      return () => {
+        cancelled = true;
+        existing.removeEventListener('load', renderGoogleBtn);
+      };
+    }
+
+    const script = document.createElement('script');
+    script.id = 'google-gsi-client-script';
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = renderGoogleBtn;
+    document.head.appendChild(script);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [googleClientId, mode, theme, handleGoogleCredential]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -129,15 +227,46 @@ export default function LoginGate({ onLoginSuccess }) {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden select-none">
+      {/* Floating Light / Dark Theme Switcher on Login Screen */}
+      {onToggleTheme && (
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          className="fixed top-4 right-4 z-30 h-10 px-3.5 rounded-2xl bg-[#131B2E]/90 hover:bg-[#1E293B] border border-slate-700/80 backdrop-blur-xl shadow-lg flex items-center gap-2 text-xs font-bold text-slate-200 transition-all cursor-pointer active:scale-95"
+          title={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+          aria-label="Chuyển đổi giao diện Sáng Tối"
+        >
+          {theme === 'dark' ? (
+            <>
+              <Sun className="w-4 h-4 text-amber-400" />
+              <span className="hidden sm:inline">Giao diện Sáng</span>
+            </>
+          ) : (
+            <>
+              <Moon className="w-4 h-4 text-indigo-500" />
+              <span className="hidden sm:inline">Giao diện Tối</span>
+            </>
+          )}
+        </button>
+      )}
+
       {/* ANIMATED BACKGROUND IMAGE & PARTICLES */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <img
           src="/login-bg.jpg"
           alt="Thư Viện Fantasy Background"
-          className="w-full h-full object-cover animate-pan-zoom scale-105 filter contrast-105"
+          className="w-full h-full object-cover animate-pan-zoom scale-105 filter contrast-105 saturate-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/35 to-sky-950/30 backdrop-blur-[1.5px]" />
-        <div className="absolute inset-0 bg-radial from-transparent via-slate-950/20 to-slate-950/60" />
+        <div
+          className={`absolute inset-0 transition-colors duration-300 ${
+            theme === 'light'
+              ? 'bg-gradient-to-t from-violet-950/25 via-transparent to-indigo-950/10'
+              : 'bg-gradient-to-t from-slate-950/70 via-slate-900/35 to-sky-950/30 backdrop-blur-[1.5px]'
+          }`}
+        />
+        {theme === 'dark' && (
+          <div className="absolute inset-0 bg-radial from-transparent via-slate-950/20 to-slate-950/60" />
+        )}
 
         {particles.map((p) => (
           <span
@@ -164,8 +293,8 @@ export default function LoginGate({ onLoginSuccess }) {
 
         {/* Brand Modern SVG Logo & Header */}
         <div className="text-center space-y-2.5 pt-1">
-          <div className="inline-flex relative items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 p-0.5 shadow-xl shadow-blue-500/30 animate-neon-glow mb-1">
-            <div className="w-full h-full bg-slate-900/80 rounded-[14px] flex items-center justify-center">
+          <div data-keep-dark="true" className="inline-flex relative items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 p-0.5 shadow-xl shadow-blue-500/30 animate-neon-glow mb-1">
+            <div className="w-full h-full bg-slate-900/85 rounded-[14px] flex items-center justify-center">
               <svg className="w-8 h-8 text-white drop-shadow-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" fill="white" fillOpacity="0.25" />
                 <path d="M6 2v20" />
@@ -431,7 +560,7 @@ export default function LoginGate({ onLoginSuccess }) {
               {/* Submit Button with Shimmer Sweep Effect */}
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || googleLoading}
                 className="w-full relative overflow-hidden group py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-3 disabled:opacity-70 cursor-pointer"
               >
                 <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer-sweep pointer-events-none" />
@@ -446,6 +575,29 @@ export default function LoginGate({ onLoginSuccess }) {
                 </span>
               </button>
             </form>
+
+            {/* Google Identity Services Sign-In Button */}
+            {googleClientId && (
+              <div className="mt-4 space-y-2.5">
+                <div className="relative flex items-center justify-center">
+                  <div className="w-full border-t border-slate-700/80" />
+                  <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-[#131B2E] whitespace-nowrap absolute">
+                    Hoặc tiếp tục với Google
+                  </span>
+                </div>
+
+                <div className="pt-1 flex flex-col items-center justify-center min-h-[44px]" data-testid="google-signin-wrapper">
+                  {googleLoading ? (
+                    <div className="w-full py-2.5 px-4 rounded-full bg-[#161F30] border border-slate-700 text-xs font-bold text-slate-300 flex items-center justify-center gap-2">
+                      <span className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                      <span>Đang xác thực tài khoản Google...</span>
+                    </div>
+                  ) : (
+                    <div ref={googleBtnRef} className="flex justify-center w-full" />
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* 1-Click Demo Accounts Selector */}
             {isLogin && (

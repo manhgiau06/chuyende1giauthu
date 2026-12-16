@@ -30,6 +30,16 @@ async function main() {
     syncedCount++;
   }
 
+  // Prune stale component files in frontend-next that no longer exist in frontend
+  const srcSet = new Set(files);
+  const destFiles = await fs.readdir(destComponentsDir);
+  for (const dFile of destFiles) {
+    if (dFile === 'LibraryApp.jsx') continue;
+    if ((dFile.endsWith('.jsx') || dFile.endsWith('.js')) && !srcSet.has(dFile)) {
+      await fs.unlink(path.join(destComponentsDir, dFile));
+    }
+  }
+
   // Sync App.jsx -> LibraryApp.jsx (adjusting relative paths from ./components/X to ./X and ./api to ../api)
   const appContent = await fs.readFile(srcAppFile, 'utf8');
   const libraryAppContent = appContent
@@ -53,7 +63,17 @@ async function main() {
     console.warn('Utils sync skipped:', e.message);
   }
 
-  console.log(`✅ Đã đồng bộ ${syncedCount} components + LibraryApp.jsx + utils từ frontend -> frontend-next (UTF-8 chuẩn).`);
+  // Sync index.css -> globals.css so Light & Dark themes stay 100% identical
+  try {
+    const srcCss = path.join(rootDir, 'frontend', 'src', 'index.css');
+    const destCss = path.join(rootDir, 'frontend-next', 'src', 'app', 'globals.css');
+    const cssContent = await fs.readFile(srcCss, 'utf8');
+    await fs.writeFile(destCss, cssContent, 'utf8');
+  } catch (e) {
+    console.warn('CSS sync skipped:', e.message);
+  }
+
+  console.log(`✅ Đã đồng bộ ${syncedCount} components + LibraryApp.jsx + utils + CSS từ frontend -> frontend-next (UTF-8 chuẩn).`);
 }
 
 main().catch((err) => {

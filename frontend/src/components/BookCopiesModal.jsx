@@ -69,7 +69,7 @@ export default function BookCopiesModal({ isOpen, onClose, bookId }) {
       <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden my-6">
         
         {/* Modal Header */}
-        <div className="relative px-6 py-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white flex items-center justify-between shadow-md">
+        <div data-keep-dark="true" className="relative px-6 py-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white flex items-center justify-between shadow-md">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-xs">
               <Barcode className="w-5 h-5 text-sky-300" />

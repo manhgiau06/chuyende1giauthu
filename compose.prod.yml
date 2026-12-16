@@ -31,6 +31,7 @@ services:
       DB_USER: ${DB_USER:-chuyende1_user}
       DB_PASSWORD: ${DB_PASSWORD:?Chưa đặt DB_PASSWORD trong .env}
       APP_KEY: ${APP_KEY:?Chưa đặt APP_KEY trong .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-}
       WATCHPACK_POLLING: "false"
     volumes:

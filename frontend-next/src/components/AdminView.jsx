@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 import BookBroadcastEmailModal from './BookBroadcastEmailModal';
-import AdminAvatarFramesPanel from './AdminAvatarFramesPanel';
 import AdminShopPanel from './AdminShopPanel';
 import AvatarFrame from './AvatarFrame';
 
@@ -828,7 +827,7 @@ export default function AdminView({ user }) {
       {/* ========================================================================= */}
       {/* TAB: TRUNG TÂM QUẢN LÝ TIỆM LINH THẠCH (KHUNG VIỀN, DANH HIỆU & VOUCHER) */}
       {/* ========================================================================= */}
-      {(activeAdminTab === 'shop' || activeAdminTab === 'avatars' || activeAdminTab === 'frames') && (
+      {activeAdminTab === 'shop' && (
         <AdminShopPanel defaultTab="frames" />
       )}
 

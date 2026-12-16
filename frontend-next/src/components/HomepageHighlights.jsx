@@ -37,6 +37,11 @@ export default function HomepageHighlights({
   }, []);
 
   useEffect(() => {
+    // Reuse catalogBooks passed from App.jsx when full pool is already loaded (avoids duplicate /api/books request)
+    if (Array.isArray(catalogBooks) && catalogBooks.length >= 12) {
+      setPoolBooks(catalogBooks);
+      return;
+    }
     let active = true;
     api
       .get('/books', { params: { per_page: 30, page: 1 } })
@@ -49,7 +54,7 @@ export default function HomepageHighlights({
     return () => {
       active = false;
     };
-  }, []);
+  }, [catalogBooks]);
 
   const allBooks = poolBooks.length > 0 ? poolBooks : catalogBooks;
 
@@ -204,7 +209,7 @@ export default function HomepageHighlights({
 
                   {/* Progress Bar "Đã bán X/20 suất" */}
                   <div className="space-y-2">
-                    <div className="relative w-full h-4 rounded-full bg-rose-950/90 border border-rose-500/30 overflow-hidden">
+                    <div data-keep-dark="true" className="relative w-full h-4 rounded-full bg-rose-950/90 border border-rose-500/30 overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 rounded-full transition-all"
                         style={{ width: `${soldPct}%` }}

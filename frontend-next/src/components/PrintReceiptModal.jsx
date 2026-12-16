@@ -47,8 +47,8 @@ export default function PrintReceiptModal({ isOpen, onClose, data, type }) {
           <X className="w-6 h-6" />
         </button>
 
-        {/* Printable Area */}
-        <div className="p-6 bg-white text-slate-900 rounded-2xl shadow-2xl space-y-5 text-xs" id="printable-receipt">
+        {/* Printable Area (Luôn giữ nền giấy trắng chuẩn in ấn) */}
+        <div data-keep-light="true" className="p-6 bg-white text-slate-900 rounded-2xl shadow-2xl space-y-5 text-xs" id="printable-receipt">
           {/* Header with Live Verification QR */}
           <div className="flex items-start justify-between gap-4 border-b pb-4">
             <div className="space-y-1">

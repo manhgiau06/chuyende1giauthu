@@ -9,8 +9,10 @@ export async function GET(request) {
     const keyword = searchParams.get('keyword') || '';
     const categoryId = searchParams.get('category_id') || '';
     const availability = searchParams.get('availability') || '';
+    const priceRange = searchParams.get('price_range') || '';
+    const publisher = searchParams.get('publisher') || '';
     const sort = searchParams.get('sort') || 'newest';
-    const perPage = Math.max(1, Number(searchParams.get('per_page') || 15));
+    const perPage = Math.max(1, Math.min(200, Number(searchParams.get('per_page') || 15)));
     const page = Math.max(1, Number(searchParams.get('page') || 1));
     const offset = (page - 1) * perPage;
 
@@ -26,6 +28,19 @@ export async function GET(request) {
     if (categoryId) {
       conditions.push(`category_id = ?`);
       params.push(Number(categoryId));
+    }
+
+    if (priceRange === 'under100k') {
+      conditions.push(`sale_price < 100000`);
+    } else if (priceRange === '100kTo200k') {
+      conditions.push(`sale_price >= 100000 AND sale_price <= 200000`);
+    } else if (priceRange === 'above200k') {
+      conditions.push(`sale_price > 200000`);
+    }
+
+    if (publisher.trim() && publisher !== 'all') {
+      conditions.push(`publisher LIKE ?`);
+      params.push(`%${publisher.trim()}%`);
     }
 
     if (availability === 'borrowable') {

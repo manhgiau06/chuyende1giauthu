@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   BookOpen, ShoppingBag, BookmarkCheck, User, LogOut, Shield, Truck, 
   Bell, Heart, ChevronDown, Search, Sparkles, Filter, ChevronRight, X, Mail,
-  Calendar, Flame, Layers, QrCode, SearchCheck, Settings, FolderPlus, Send, BookPlus, Gem, Trophy, Gift, Crown, MessageSquare
+  Calendar, Flame, Layers, QrCode, SearchCheck, Settings, FolderPlus, Send, BookPlus, Gem, Trophy, Gift, Crown, MessageSquare, Sun, Moon
 } from 'lucide-react';
 import { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
@@ -24,6 +24,8 @@ function removeVietnameseTones(str) {
 
 export default function Navbar({ 
   user, 
+  theme = 'dark',
+  onToggleTheme,
   onOpenAuth, 
   onLogout, 
   cartCount, 
@@ -132,8 +134,8 @@ export default function Navbar({
   const isReader = !user || user.role === 'reader';
 
   return (
-    <nav className="py-2.5 px-3 sm:px-6 mb-6 border-b border-slate-800/90 bg-[#0B0F17]/95 backdrop-blur-md sticky top-0 z-40 shadow-xl select-none">
-      <div className="max-w-[1600px] w-full mx-auto flex items-center justify-between gap-2.5 lg:gap-4">
+    <nav className="py-2 sm:py-2.5 px-3 sm:px-6 mb-4 sm:mb-6 border-b border-slate-800/90 bg-[#0B0F17]/95 backdrop-blur-md sticky top-0 z-40 shadow-xl select-none transition-colors duration-300">
+      <div className="max-w-[1600px] w-full mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 lg:gap-3">
         
         {/* ========================================================================= */}
         {/* 1. LEFT ZONE: Brand Logo & Navigation Links */}
@@ -184,7 +186,7 @@ export default function Navbar({
 
             {/* Mega Menu Dropdown */}
             {isMegaMenuOpen && (
-              <div className="absolute left-0 mt-2 w-[540px] max-w-[90vw] bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-700/90 p-5 z-50 animate-in fade-in slide-in-from-top-2 text-slate-100">
+              <div className="absolute left-0 mt-2 w-[540px] max-w-[calc(100vw-1.5rem)] max-h-[75dvh] overflow-y-auto bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-700/90 p-4 sm:p-5 z-50 animate-in fade-in slide-in-from-top-2 text-slate-100">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs">
                   {/* Column 1: Manga Shonen */}
                   <div className="space-y-3">
@@ -258,11 +260,11 @@ export default function Navbar({
           {/* Lịch Truyện Button */}
           <button
             onClick={onOpenReleaseSchedule}
-            className="h-9 px-3 rounded-xl text-xs font-bold bg-[#161F30] hover:bg-blue-950/80 text-blue-300 hover:text-blue-200 border border-slate-700/80 hover:border-blue-500/60 flex items-center gap-1.5 cursor-pointer transition-all shrink-0"
+            className="h-9 px-2.5 rounded-xl text-xs font-bold bg-[#161F30] hover:bg-blue-950/80 text-blue-300 hover:text-blue-200 border border-slate-700/80 hover:border-blue-500/60 flex items-center gap-1.5 cursor-pointer transition-all shrink-0"
             title="Lịch phát hành manga theo tuần"
           >
             <Calendar className="w-3.5 h-3.5 text-blue-400" />
-            <span className="hidden md:inline">Lịch Truyện</span>
+            <span className="hidden 2xl:inline">Lịch Truyện</span>
           </button>
 
           {/* Bảng Phong Thần Button (Compact Icon + BXH) */}
@@ -273,7 +275,7 @@ export default function Navbar({
               title="Bảng Phong Thần: Xếp hạng Cao Thủ Tu Vi & Top Manga"
             >
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden xl:inline">BXH</span>
+              <span className="hidden 2xl:inline">BXH</span>
             </button>
           )}
         </div>
@@ -281,7 +283,7 @@ export default function Navbar({
         {/* ========================================================================= */}
         {/* 2. CENTER ZONE: Spacious Smart Search Bar with Auto-suggest */}
         {/* ========================================================================= */}
-        <div className="flex-1 min-w-[280px] max-w-2xl relative mx-2 lg:mx-3" ref={searchBarRef}>
+        <div className="order-3 lg:order-none w-full lg:w-auto lg:flex-1 lg:min-w-[220px] max-w-2xl relative lg:mx-2" ref={searchBarRef}>
           <form onSubmit={handleSearchSubmit} className="relative w-full">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -392,11 +394,11 @@ export default function Navbar({
           {user && user.role === 'reader' && (
             <button
               onClick={onOpenDailyCheckin}
-              className="h-8.5 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-orange-500/20 to-amber-500/20 hover:from-orange-500/30 text-orange-300 border border-orange-500/40 hover:border-orange-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
+              className="h-9 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-orange-500/20 to-amber-500/20 hover:from-orange-500/30 text-orange-300 border border-orange-500/40 hover:border-orange-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
               title="Điểm danh tu vi hàng ngày nhận Linh Thạch"
             >
               <Flame className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-              <span className="text-[11px] font-bold">Báo Danh</span>
+              <span className="text-[11px] font-bold hidden 2xl:inline">Báo Danh</span>
             </button>
           )}
 
@@ -404,11 +406,11 @@ export default function Navbar({
           {isStaff && (
             <button
               onClick={onOpenAvatarFrames}
-              className="h-8.5 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500/20 to-purple-500/20 hover:from-amber-500/30 hover:to-purple-500/30 text-amber-300 border border-amber-500/40 hover:border-amber-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
+              className="h-9 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500/20 to-purple-500/20 hover:from-amber-500/30 hover:to-purple-500/30 text-amber-300 border border-amber-500/40 hover:border-amber-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
               title="Mở khóa miễn phí toàn bộ Khung Viền & Danh Hiệu dành cho Quản trị / Thủ thư"
             >
               <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span className="text-[11px] font-bold hidden sm:inline">Tủ Đồ VIP</span>
+              <span className="text-[11px] font-bold hidden 2xl:inline">Tủ Đồ VIP</span>
             </button>
           )}
 
@@ -416,11 +418,11 @@ export default function Navbar({
           {user && onOpenChatGroups && (
             <button
               onClick={onOpenChatGroups}
-              className="h-8.5 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-blue-600/25 to-indigo-600/25 hover:from-blue-600/40 hover:to-indigo-600/40 text-blue-200 border border-blue-500/40 hover:border-blue-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
+              className="h-9 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-blue-600/25 to-indigo-600/25 hover:from-blue-600/40 hover:to-indigo-600/40 text-blue-200 border border-blue-500/40 hover:border-blue-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
               title={isStaff ? 'Nhóm Chat Thư Viện (Tạo nhóm & Phân quyền thành viên)' : 'Nhóm Chat Cộng Đồng Thư Viện'}
             >
               <MessageSquare className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-              <span className="text-[11px] font-bold hidden sm:inline">Nhóm Chat</span>
+              <span className="text-[11px] font-bold hidden 2xl:inline">Nhóm Chat</span>
             </button>
           )}
 
@@ -436,12 +438,12 @@ export default function Navbar({
               title="Dịch vụ & Tiện ích thư viện"
             >
               <Layers className="w-3.5 h-3.5 text-indigo-400" />
-              <span className="hidden xl:inline">Dịch Vụ</span>
+              <span className="hidden 2xl:inline">Dịch Vụ</span>
               <ChevronDown className={`w-3 h-3 transition-transform ${isServicesMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isServicesMenuOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-700 p-2 z-50 animate-in fade-in slide-in-from-top-2 text-slate-100 text-xs">
+              <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] max-h-[75dvh] overflow-y-auto bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-700 p-2 z-50 animate-in fade-in slide-in-from-top-2 text-slate-100 text-xs">
                 <div className="px-3 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-800 mb-1">
                   Tiện Ích Độc Giả
                 </div>
@@ -485,20 +487,6 @@ export default function Navbar({
                   <div>
                     <div className="font-bold">Thẻ Thư Viện Số</div>
                     <div className="text-[10px] text-slate-400">Mã QR mượn đọc tại quầy</div>
-                  </div>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setIsServicesMenuOpen(false);
-                    onOpenMyBorrows();
-                  }}
-                  className="w-full px-3 py-2 rounded-xl hover:bg-slate-800/80 flex items-center gap-2.5 text-left text-slate-200 hover:text-cyan-300 transition-colors cursor-pointer"
-                >
-                  <BookmarkCheck className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <div>
-                    <div className="font-bold">Tủ Sách & Đơn Mua</div>
-                    <div className="text-[10px] text-slate-400">Phiếu mượn, đơn hàng & đặt trước</div>
                   </div>
                 </button>
 
@@ -556,6 +544,28 @@ export default function Navbar({
               </div>
             )}
           </div>
+
+          {/* Light / Dark Theme Toggle Button */}
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              data-testid="theme-toggle-btn"
+              className={`relative w-9 h-9 flex items-center justify-center rounded-xl border transition-all cursor-pointer shadow-xs active:scale-95 ${
+                theme === 'light'
+                  ? 'bg-violet-100 hover:bg-violet-200/90 border-violet-300 text-violet-700'
+                  : 'bg-[#161F30] hover:bg-slate-800 border-slate-700/80 text-amber-400 hover:text-amber-300'
+              }`}
+              title={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+              aria-label={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 transition-transform duration-300 hover:rotate-45" />
+              ) : (
+                <Moon className="w-4 h-4 text-indigo-600 transition-transform duration-300 hover:-rotate-12" />
+              )}
+            </button>
+          )}
 
           {/* Notifications Button */}
           <button
@@ -622,7 +632,7 @@ export default function Navbar({
 
               {/* User Dropdown Menu */}
               {isUserMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-700/90 p-2.5 z-50 animate-in fade-in slide-in-from-top-2 text-slate-100 text-xs">
+                <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[75dvh] overflow-y-auto bg-[#131B2E] rounded-2xl shadow-2xl border border-slate-700/90 p-2.5 z-50 animate-in fade-in slide-in-from-top-2 text-slate-100 text-xs">
                   {/* User Profile Header Card */}
                   <div className="p-3 bg-[#0F172A] rounded-xl border border-slate-700/80 mb-2 flex items-center gap-3">
                     <AvatarFrame
@@ -660,48 +670,8 @@ export default function Navbar({
                     </div>
                   </div>
 
-                  {/* Menu Items */}
+                {/* Menu Items (Tinh gọn, không trùng lặp nút đã nằm trên thanh Navbar) */}
                   <div className="space-y-0.5">
-                    {/* Tiệm Linh Thạch (Chỉ Độc giả) */}
-                    {!isStaff && (
-                      <button
-                        onClick={() => {
-                          setIsUserMenuOpen(false);
-                          if (onOpenShop) onOpenShop();
-                        }}
-                        className="w-full px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500/10 to-cyan-500/10 hover:from-amber-500/20 hover:to-cyan-500/20 border border-amber-500/30 flex items-center gap-2.5 text-left text-amber-200 transition-colors cursor-pointer group mb-1"
-                      >
-                        <Gem className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1.5 text-xs text-amber-300">
-                            Tiệm Linh Thạch
-                            <span className="text-[9px] bg-amber-400/20 text-amber-300 px-1 rounded font-normal">HOT</span>
-                          </div>
-                          <div className="text-[10px] text-slate-400">Khung Viền, Danh Hiệu & Voucher</div>
-                        </div>
-                      </button>
-                    )}
-
-                    {/* Vòng Quay Bảo Khố (Chỉ Độc giả) */}
-                    {!isStaff && onOpenLuckyWheel && (
-                      <button
-                        onClick={() => {
-                          setIsUserMenuOpen(false);
-                          onOpenLuckyWheel();
-                        }}
-                        className="w-full px-3 py-2 rounded-xl bg-gradient-to-r from-pink-500/10 to-amber-500/10 hover:from-pink-500/20 hover:to-amber-500/20 border border-pink-500/30 flex items-center gap-2.5 text-left text-pink-200 transition-colors cursor-pointer group mb-1"
-                      >
-                        <Gift className="w-4 h-4 text-pink-400 group-hover:rotate-12 transition-transform" />
-                        <div>
-                          <div className="font-bold flex items-center gap-1.5 text-xs text-pink-300">
-                            🎡 Vòng Quay Bảo Khố
-                            <span className="text-[9px] bg-emerald-500/25 text-emerald-300 px-1 rounded font-bold">FREE</span>
-                          </div>
-                          <div className="text-[10px] text-slate-400">Quay trúng 200💎 & Voucher 15K</div>
-                        </div>
-                      </button>
-                    )}
-
                     {/* Tủ Đồ Đặc Quyền VIP (Cho Thủ Thư & Admin — Mở khóa 100% miễn phí) */}
                     {isStaff && (
                       <button
@@ -722,43 +692,7 @@ export default function Navbar({
                       </button>
                     )}
 
-                    {/* Nhóm Chat Thư Viện */}
-                    {onOpenChatGroups && (
-                      <button
-                        onClick={() => {
-                          setIsUserMenuOpen(false);
-                          onOpenChatGroups();
-                        }}
-                        className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-blue-300 transition-colors cursor-pointer"
-                      >
-                        <MessageSquare className="w-4 h-4 text-blue-400" />
-                        <div>
-                          <div className="font-bold">Nhóm Chat Thư Viện</div>
-                          <div className="text-[10px] text-slate-400">
-                            {isStaff ? 'Tạo nhóm, trò chuyện & phân quyền thành viên' : 'Phòng thảo luận & thông báo thư viện'}
-                          </div>
-                        </div>
-                      </button>
-                    )}
-
-                    {/* Bảng Phong Thần */}
-                    {onOpenLeaderboard && (
-                      <button
-                        onClick={() => {
-                          setIsUserMenuOpen(false);
-                          onOpenLeaderboard();
-                        }}
-                        className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-amber-300 transition-colors cursor-pointer"
-                      >
-                        <Trophy className="w-4 h-4 text-amber-400" />
-                        <div>
-                          <div className="font-bold">Bảng Phong Thần (BXH)</div>
-                          <div className="text-[10px] text-slate-400">Top Cao Thủ Tu Vi & Truyện Hot</div>
-                        </div>
-                      </button>
-                    )}
-
-                    {/* Tủ Đồ Bảo Vật Đã Sở Hữu (Chỉ Độc giả, vì Staff đã có nút VIP phía trên) */}
+                    {/* Tủ Đồ Bảo Vật Đã Sở Hữu (Chỉ Độc giả) */}
                     {!isStaff && (
                       <button
                         onClick={() => {
@@ -771,23 +705,6 @@ export default function Navbar({
                         <div>
                           <div className="font-bold">Tủ Đồ Đã Sở Hữu</div>
                           <div className="text-[10px] text-slate-400">Thay nhanh Khung & Danh Hiệu đã mua</div>
-                        </div>
-                      </button>
-                    )}
-
-                    {/* Điểm danh hàng ngày (Chỉ Độc giả) */}
-                    {!isStaff && (
-                      <button
-                        onClick={() => {
-                          setIsUserMenuOpen(false);
-                          onOpenDailyCheckin();
-                        }}
-                        className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-orange-300 transition-colors cursor-pointer"
-                      >
-                        <Flame className="w-4 h-4 text-orange-400" />
-                        <div>
-                          <div className="font-bold">Điểm Danh & Tu Vi</div>
-                          <div className="text-[10px] text-slate-400">Chuỗi {user.streak_days || 1} ngày liên tiếp</div>
                         </div>
                       </button>
                     )}
@@ -807,7 +724,7 @@ export default function Navbar({
                       </div>
                     </button>
 
-                    {/* Tủ Sách Cá Nhân */}
+                    {/* Tủ Sách & Đơn Mua Cá Nhân */}
                     <button
                       onClick={() => {
                         setIsUserMenuOpen(false);
@@ -817,23 +734,8 @@ export default function Navbar({
                     >
                       <BookmarkCheck className="w-4 h-4 text-cyan-400" />
                       <div>
-                        <div className="font-bold">Tủ Truyện Cá Nhân</div>
-                        <div className="text-[10px] text-slate-400">Lịch sử mượn trả & gia hạn</div>
-                      </div>
-                    </button>
-
-                    {/* Thẻ Thư Viện */}
-                    <button
-                      onClick={() => {
-                        setIsUserMenuOpen(false);
-                        onOpenDigitalCard();
-                      }}
-                      className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-purple-300 transition-colors cursor-pointer"
-                    >
-                      <QrCode className="w-4 h-4 text-purple-400" />
-                      <div>
-                        <div className="font-bold">Thẻ Thư Viện Điện Tử</div>
-                        <div className="text-[10px] text-slate-400">Mã QR mượn tại quầy</div>
+                        <div className="font-bold">Tủ Truyện & Đơn Mua</div>
+                        <div className="text-[10px] text-slate-400">Lịch sử mượn trả, gia hạn & đơn hàng</div>
                       </div>
                     </button>
                   </div>
@@ -866,6 +768,40 @@ export default function Navbar({
                           </button>
                         )}
                       </div>
+                    </div>
+                  )}
+
+                  {/* Theme Switcher inside User Dropdown */}
+                  {onToggleTheme && (
+                    <div className="border-t border-slate-800 mt-2 pt-2 px-1">
+                      <button
+                        type="button"
+                        onClick={onToggleTheme}
+                        className="w-full px-2.5 py-2 rounded-xl hover:bg-slate-800 flex items-center justify-between text-left text-slate-200 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2">
+                          {theme === 'dark' ? (
+                            <Sun className="w-4 h-4 text-amber-400" />
+                          ) : (
+                            <Moon className="w-4 h-4 text-indigo-500" />
+                          )}
+                          <div>
+                            <div className="font-bold">Giao Diện {theme === 'dark' ? 'Tối' : 'Sáng'}</div>
+                            <div className="text-[10px] text-slate-400">
+                              Bấm để chuyển sang chế độ {theme === 'dark' ? 'Sáng' : 'Tối'}
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                            theme === 'light'
+                              ? 'bg-amber-100 text-amber-700 border-amber-300'
+                              : 'bg-slate-800 text-amber-300 border-slate-600'
+                          }`}
+                        >
+                          {theme === 'light' ? '☀️ Sáng' : '🌙 Tối'}
+                        </span>
+                      </button>
                     </div>
                   )}
 

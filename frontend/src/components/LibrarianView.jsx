@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { 
   Plus, BookOpen, CheckCircle, RotateCcw, Truck, Upload, AlertCircle, Trash2, 
   Printer, Search, QrCode, Camera, Clock, Bell, CreditCard, CheckCircle2, 
@@ -6,15 +6,17 @@ import {
 } from 'lucide-react';
 import api from '../api';
 import PrintReceiptModal from './PrintReceiptModal';
-import CameraScannerModal from './CameraScannerModal';
 import BankConfigModal from './BankConfigModal';
 import AddBookModal from './AddBookModal';
 import EditBookModal from './EditBookModal';
 import BookCopiesModal from './BookCopiesModal';
 import SendNotificationModal from './SendNotificationModal';
-import BookMaintenancePanel from './BookMaintenancePanel';
 import LibrarianFindRequestsPanel from './LibrarianFindRequestsPanel';
-import BookBroadcastEmailModal from './BookBroadcastEmailModal';
+
+// Lazy-load heavy modules (html5-qrcode scanner, maintenance panel & broadcast email) on demand
+const CameraScannerModal = lazy(() => import('./CameraScannerModal'));
+const BookMaintenancePanel = lazy(() => import('./BookMaintenancePanel'));
+const BookBroadcastEmailModal = lazy(() => import('./BookBroadcastEmailModal'));
 
 export default function LibrarianView({ user }) {
   const [activeTab, setActiveTab] = useState('books'); // 'books', 'borrows', 'orders', 'reservations', 'payments', 'maintenance', 'find_requests'
@@ -268,7 +270,7 @@ export default function LibrarianView({ user }) {
       {/* ========================================================================= */}
       {/* FANTASY HERO HEADER BANNER WITH PARTICLES & PAN-ZOOM */}
       {/* ========================================================================= */}
-      <div className="relative overflow-hidden rounded-[32px] border border-white/60 shadow-2xl p-6 sm:p-8 bg-slate-900 text-white">
+      <div data-keep-dark="true" className="relative overflow-hidden rounded-[32px] border border-white/60 shadow-2xl p-6 sm:p-8 bg-slate-900 text-white">
         
         {/* Moving Fantasy Image with Camera Pan-Zoom */}
         <img
@@ -1390,7 +1392,9 @@ export default function LibrarianView({ user }) {
       {/* TAB 6: BẢO QUẢN & BAO BÌA SÁCH */}
       {/* ========================================================================= */}
       {activeTab === 'maintenance' && (
-        <BookMaintenancePanel onDataChanged={fetchData} />
+        <Suspense fallback={<div className="text-center py-12 text-slate-400 text-xs">Đang tải quản lý bảo quản sách...</div>}>
+          <BookMaintenancePanel onDataChanged={fetchData} />
+        </Suspense>
       )}
 
       {/* ========================================================================= */}
@@ -1403,12 +1407,16 @@ export default function LibrarianView({ user }) {
         />
       )}
 
-      {/* Camera Live Scanner Modal */}
-      <CameraScannerModal
-        isOpen={isCameraScannerOpen}
-        onClose={() => setIsCameraScannerOpen(false)}
-        onScanSuccess={(code) => setSearchBorrow(code)}
-      />
+      {/* Camera Live Scanner Modal (Lazy-loaded html5-qrcode on demand) */}
+      {isCameraScannerOpen && (
+        <Suspense fallback={null}>
+          <CameraScannerModal
+            isOpen={isCameraScannerOpen}
+            onClose={() => setIsCameraScannerOpen(false)}
+            onScanSuccess={(code) => setSearchBorrow(code)}
+          />
+        </Suspense>
+      )}
 
       {/* Print Receipt Modal for Librarian */}
       <PrintReceiptModal
@@ -1441,18 +1449,22 @@ export default function LibrarianView({ user }) {
         }}
       />
 
-      {/* Book Broadcast Email via Gmail Modal */}
-      <BookBroadcastEmailModal
-        isOpen={isBroadcastEmailOpen}
-        onClose={() => {
-          setIsBroadcastEmailOpen(false);
-          setSelectedBookForBroadcast(null);
-        }}
-        preselectedBookId={selectedBookForBroadcast}
-        onBroadcastSuccess={(data) => {
-          setMsg(data.message);
-        }}
-      />
+      {/* Book Broadcast Email via Gmail Modal (Lazy-loaded on demand) */}
+      {isBroadcastEmailOpen && (
+        <Suspense fallback={null}>
+          <BookBroadcastEmailModal
+            isOpen={isBroadcastEmailOpen}
+            onClose={() => {
+              setIsBroadcastEmailOpen(false);
+              setSelectedBookForBroadcast(null);
+            }}
+            preselectedBookId={selectedBookForBroadcast}
+            onBroadcastSuccess={(data) => {
+              setMsg(data.message);
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -87,7 +87,7 @@ export default function BookFindRequestModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
       <div className="relative w-full max-w-3xl bg-[#131B2E] rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden my-6 text-slate-100">
         {/* Header */}
-        <div className="relative px-6 py-5 bg-gradient-to-r from-indigo-950 via-blue-900 to-cyan-900 text-white flex items-center justify-between shadow-md">
+        <div data-keep-dark="true" className="relative px-6 py-5 bg-gradient-to-r from-indigo-950 via-blue-900 to-cyan-900 text-white flex items-center justify-between shadow-md">
           <div className="flex items-center gap-3.5">
             <div className="p-2.5 bg-white/15 backdrop-blur-md rounded-2xl border border-white/25">
               <Search className="w-5 h-5 text-amber-300" />

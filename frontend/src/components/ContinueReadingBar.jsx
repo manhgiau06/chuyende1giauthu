@@ -22,8 +22,17 @@ export default function ContinueReadingBar({ onSelectBook }) {
     };
 
     checkHistory();
-    const interval = setInterval(checkHistory, 3000);
-    return () => clearInterval(interval);
+    const handleStorage = (e) => {
+      if (!e.key || e.key === 'manga_reading_history') checkHistory();
+    };
+    window.addEventListener('reading-history-updated', checkHistory);
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('focus', checkHistory);
+    return () => {
+      window.removeEventListener('reading-history-updated', checkHistory);
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('focus', checkHistory);
+    };
   }, []);
 
   if (!history || dismissed) return null;

@@ -5,7 +5,7 @@ import AdminTitlesPanel from './AdminTitlesPanel';
 import AdminVouchersPanel from './AdminVouchersPanel';
 
 export default function AdminShopPanel({ defaultTab = 'frames' }) {
-  const [shopSubTab, setShopSubTab] = useState(defaultTab === 'avatars' ? 'frames' : defaultTab); // 'frames' | 'titles' | 'vouchers'
+  const [shopSubTab, setShopSubTab] = useState(defaultTab); // 'frames' | 'titles' | 'vouchers'
 
   return (
     <div className="space-y-6 animate-fadeIn">

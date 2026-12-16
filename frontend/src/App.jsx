@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
 import { 
   Search, BookOpen, Sparkles, Filter, Bookmark, ShoppingBag, Truck, 
   CheckCircle2, ShieldCheck, HeartHandshake, Plus, ArrowUpDown, 
@@ -6,42 +6,43 @@ import {
 } from 'lucide-react';
 import api from './api';
 import Navbar from './components/Navbar';
-import AuthModal from './components/AuthModal';
 import LoginGate from './components/LoginGate';
 import BookCard from './components/BookCard';
-import BookDetailModal from './components/BookDetailModal';
-import MyBorrowsModal from './components/MyBorrowsModal';
-import CartModal from './components/CartModal';
-import DeliveryModal from './components/DeliveryModal';
-import BankPaymentModal from './components/BankPaymentModal';
-import UserProfileModal from './components/UserProfileModal';
-import CategoryManageModal from './components/CategoryManageModal';
-import AddBookModal from './components/AddBookModal';
-import WishlistModal from './components/WishlistModal';
-import NotificationLogModal from './components/NotificationLogModal';
-import SendNotificationModal from './components/SendNotificationModal';
-import DigitalLibraryCardModal from './components/DigitalLibraryCardModal';
-import BookFindRequestModal from './components/BookFindRequestModal';
-import BookBroadcastEmailModal from './components/BookBroadcastEmailModal';
-import AvatarFrameModal from './components/AvatarFrameModal';
-import DailyCheckinModal from './components/DailyCheckinModal';
-import ReleaseScheduleModal from './components/ReleaseScheduleModal';
-import LinhThachShopModal from './components/LinhThachShopModal';
-import LeaderboardModal from './components/LeaderboardModal';
-import LuckyWheelModal from './components/LuckyWheelModal';
-import RealisticFlipbookModal from './components/RealisticFlipbookModal';
 import HomepageHighlights from './components/HomepageHighlights';
 import ContinueReadingBar from './components/ContinueReadingBar';
-import ChatGroupsModal from './components/ChatGroupsModal';
 
+// Lazy-load all on-demand views & modals to keep initial JS bundle fast and lightweight
 const LibrarianView = lazy(() => import('./components/LibrarianView'));
 const AdminView = lazy(() => import('./components/AdminView'));
+const BookDetailModal = lazy(() => import('./components/BookDetailModal'));
+const RealisticFlipbookModal = lazy(() => import('./components/RealisticFlipbookModal'));
+const MyBorrowsModal = lazy(() => import('./components/MyBorrowsModal'));
+const CartModal = lazy(() => import('./components/CartModal'));
+const DeliveryModal = lazy(() => import('./components/DeliveryModal'));
+const BankPaymentModal = lazy(() => import('./components/BankPaymentModal'));
+const UserProfileModal = lazy(() => import('./components/UserProfileModal'));
+const CategoryManageModal = lazy(() => import('./components/CategoryManageModal'));
+const AddBookModal = lazy(() => import('./components/AddBookModal'));
+const WishlistModal = lazy(() => import('./components/WishlistModal'));
+const NotificationLogModal = lazy(() => import('./components/NotificationLogModal'));
+const SendNotificationModal = lazy(() => import('./components/SendNotificationModal'));
+const DigitalLibraryCardModal = lazy(() => import('./components/DigitalLibraryCardModal'));
+const BookFindRequestModal = lazy(() => import('./components/BookFindRequestModal'));
+const BookBroadcastEmailModal = lazy(() => import('./components/BookBroadcastEmailModal'));
+const AvatarFrameModal = lazy(() => import('./components/AvatarFrameModal'));
+const DailyCheckinModal = lazy(() => import('./components/DailyCheckinModal'));
+const ReleaseScheduleModal = lazy(() => import('./components/ReleaseScheduleModal'));
+const LinhThachShopModal = lazy(() => import('./components/LinhThachShopModal'));
+const LeaderboardModal = lazy(() => import('./components/LeaderboardModal'));
+const LuckyWheelModal = lazy(() => import('./components/LuckyWheelModal'));
+const ChatGroupsModal = lazy(() => import('./components/ChatGroupsModal'));
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [activeTab, setActiveTab] = useState('catalog'); // 'catalog', 'librarian', 'admin'
   const [books, setBooks] = useState([]);
+  const [catalogPool, setCatalogPool] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [searchKeyword, setSearchKeyword] = useState('');
@@ -53,15 +54,12 @@ export default function App() {
   const [totalBooks, setTotalBooks] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  // 2. Faceted Filters State (Standard 2)
+  // 2. Server-side Faceted Filters State
   const [priceRange, setPriceRange] = useState('all'); // 'all' | 'under100k' | '100kTo200k' | 'above200k'
-  const [publisherFilter, setPublisherFilter] = useState('all'); // 'all' | 'Trẻ' | 'Kim Đồng' | 'Nhã Nam' | 'Phụ Nữ'
-  const [coverFormatFilter, setCoverFormatFilter] = useState('all'); // 'all' | 'paperback' | 'hardcover' | 'ebook'
-  const [languageFilter, setLanguageFilter] = useState('all'); // 'all' | 'vi' | 'en'
+  const [publisherFilter, setPublisherFilter] = useState('all');
   const [showFacetedFilters, setShowFacetedFilters] = useState(false);
 
   // Modals visibility
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
   const [isMyBorrowsOpen, setIsMyBorrowsOpen] = useState(false);
   const [isDigitalCardOpen, setIsDigitalCardOpen] = useState(false);
@@ -99,7 +97,8 @@ export default function App() {
       return;
     }
 
-    const foundLocal = books.find((b) => Number(b.id) === Number(bookOrPartial.id));
+    const pool = catalogPool.length > 0 ? catalogPool : books;
+    const foundLocal = pool.find((b) => Number(b.id) === Number(bookOrPartial.id));
     if (foundLocal) {
       setFlipbookBook({ ...foundLocal, ...extraProps });
       return;
@@ -128,7 +127,8 @@ export default function App() {
       return;
     }
 
-    const foundLocal = books.find((b) => Number(b.id) === Number(bookOrPartial.id));
+    const pool = catalogPool.length > 0 ? catalogPool : books;
+    const foundLocal = pool.find((b) => Number(b.id) === Number(bookOrPartial.id));
     if (foundLocal) {
       setSelectedBook({ ...foundLocal, ...extraProps });
       return;
@@ -157,6 +157,37 @@ export default function App() {
       return [];
     }
   });
+
+  // Theme State (Sáng / Tối) persisted in localStorage
+  const [theme, setTheme] = useState(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        return localStorage.getItem('library_theme') === 'light' ? 'light' : 'dark';
+      }
+    } catch {}
+    return 'dark';
+  });
+
+  useEffect(() => {
+    try {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.classList.toggle('theme-light', theme === 'light');
+      document.documentElement.classList.toggle('theme-dark', theme === 'dark');
+      localStorage.setItem('library_theme', theme);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute('content', theme === 'light' ? '#EAE4F7' : '#0B0F17');
+      }
+    } catch {}
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      showToast(next === 'light' ? 'Đã chuyển sang giao diện Sáng ☀️' : 'Đã chuyển sang giao diện Tối 🌙');
+      return next;
+    });
+  };
 
   // Notification Toast
   const [toast, setToast] = useState('');
@@ -201,7 +232,18 @@ export default function App() {
     };
     checkAuth();
     fetchCategories();
+    fetchCatalogPool();
   }, []);
+
+  const fetchCatalogPool = async () => {
+    try {
+      const res = await api.get('/books', { params: { per_page: 100, page: 1, sort: 'newest' } });
+      const rows = res.data?.data || res.data || [];
+      if (Array.isArray(rows)) setCatalogPool(rows);
+    } catch {
+      // fallback to paginated books
+    }
+  };
 
   const fetchWishlistIds = async () => {
     try {
@@ -214,10 +256,7 @@ export default function App() {
   };
 
   const handleToggleWishlist = async (bookId) => {
-    if (!user) {
-      setIsAuthOpen(true);
-      return;
-    }
+    if (!user) return;
     try {
       const res = await api.post(`/wishlist/${bookId}/toggle`);
       if (res.data.is_wishlisted) {
@@ -243,6 +282,8 @@ export default function App() {
       if (debouncedKeyword) params.keyword = debouncedKeyword;
       if (selectedCategory) params.category_id = selectedCategory;
       if (availabilityFilter !== 'all') params.availability = availabilityFilter;
+      if (priceRange !== 'all') params.price_range = priceRange;
+      if (publisherFilter !== 'all') params.publisher = publisherFilter;
 
       const res = await api.get('/books', { params });
       const rawData = res.data?.data || res.data || [];
@@ -284,13 +325,13 @@ export default function App() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedKeyword, selectedCategory, availabilityFilter, sortBy]);
+  }, [debouncedKeyword, selectedCategory, availabilityFilter, priceRange, publisherFilter, sortBy]);
 
   useEffect(() => {
     if (activeTab === 'catalog') {
       fetchBooks(currentPage);
     }
-  }, [debouncedKeyword, selectedCategory, availabilityFilter, sortBy, currentPage, activeTab]);
+  }, [debouncedKeyword, selectedCategory, availabilityFilter, priceRange, publisherFilter, sortBy, currentPage, activeTab]);
 
   const handleLogout = async () => {
     try {
@@ -305,16 +346,14 @@ export default function App() {
   };
 
   const handleBorrowBook = async (book) => {
-    if (!user) {
-      setIsAuthOpen(true);
-      return;
-    }
+    if (!user) return;
     try {
       const res = await api.post('/borrow-tickets', {
         book_ids: [book.id],
       });
       showToast('Đã gửi yêu cầu mượn sách thành công! Vui lòng đợi thủ thư duyệt.');
       fetchBooks();
+      fetchCatalogPool();
     } catch (err) {
       alert(err.response?.data?.message || 'Không thể mượn sách!');
     }
@@ -322,10 +361,7 @@ export default function App() {
 
   // 5. Slide-out Mini Cart trigger immediately upon Add to Cart (Chỉ dành cho Độc giả)
   const handleAddToCart = (book) => {
-    if (!user) {
-      setIsAuthOpen(true);
-      return;
-    }
+    if (!user) return;
     if (user.role !== 'reader') {
       showToast('Chỉ tài khoản Độc giả mới được mua sách! Thủ thư & Quản trị viên chỉ có quyền quản lý.');
       return;
@@ -367,21 +403,18 @@ export default function App() {
 
   const categoryList = Array.isArray(categories) ? categories : [];
   const bookList = Array.isArray(books) ? books : [];
+  const allCatalogBooks = catalogPool.length > 0 ? catalogPool : bookList;
+  const displayedBooks = bookList;
 
-  // 2. Client-side Faceted Filter Refinement
-  const displayedBooks = bookList.filter((b) => {
-    const price = Number(b.sale_price || 0);
-    if (priceRange === 'under100k' && price >= 100000) return false;
-    if (priceRange === '100kTo200k' && (price < 100000 || price > 200000)) return false;
-    if (priceRange === 'above200k' && price <= 200000) return false;
-
-    if (publisherFilter !== 'all') {
-      const pub = (b.publisher || '').toLowerCase();
-      if (!pub.includes(publisherFilter.toLowerCase())) return false;
+  const availablePublishers = useMemo(() => {
+    const set = new Set();
+    for (const b of allCatalogBooks) {
+      if (b.publisher && String(b.publisher).trim()) {
+        set.add(String(b.publisher).trim());
+      }
     }
-
-    return true;
-  });
+    return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
+  }, [allCatalogBooks]);
 
   const resetAllFilters = () => {
     setSelectedCategory(null);
@@ -389,8 +422,6 @@ export default function App() {
     setAvailabilityFilter('all');
     setPriceRange('all');
     setPublisherFilter('all');
-    setCoverFormatFilter('all');
-    setLanguageFilter('all');
     setSortBy('newest');
   };
 
@@ -406,6 +437,8 @@ export default function App() {
   if (!user) {
     return (
       <LoginGate
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         onLoginSuccess={(loggedUser) => {
           setUser(loggedUser);
           fetchWishlistIds();
@@ -417,12 +450,13 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#0B0F17] text-slate-100">
+    <div className="min-h-screen flex flex-col justify-between bg-[#0B0F17] text-slate-100 transition-colors duration-300">
       <div>
         {/* 2. Top Header with Central Smart Search & Mega Menu */}
         <Navbar
           user={user}
-          onOpenAuth={() => setIsAuthOpen(true)}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
           onLogout={handleLogout}
           cartCount={cart.reduce((sum, item) => sum + (item.quantity || 1), 0)}
           notificationCount={notificationCount}
@@ -471,7 +505,7 @@ export default function App() {
           onOpenChatGroups={() => setIsChatGroupsOpen(true)}
           searchKeyword={searchKeyword}
           setSearchKeyword={setSearchKeyword}
-          allBooks={books}
+          allBooks={allCatalogBooks}
           onSelectBook={handleSelectBook}
           categories={categoryList}
           onSelectCategory={(id) => setSelectedCategory(id)}
@@ -497,49 +531,62 @@ export default function App() {
           /* CATALOG VIEW */
           <main className="max-w-7xl mx-auto px-4 pb-16 space-y-6">
             
-            {/* 1. Hero Banner with Soothing Editorial Warm Tones */}
-            <div className="p-8 md:p-12 relative overflow-hidden rounded-3xl shadow-xl bg-gradient-to-r from-[#1E293B] via-[#24354A] to-[#1E293B] text-white border border-stone-700/60">
+            {/* 1. Adaptive Editorial Hero Banner (Tông tím pastel dịu mắt cho Sáng & Navy cho Tối) */}
+            <div
+              data-keep-dark={theme === 'dark' ? 'true' : undefined}
+              className={`p-5 sm:p-8 md:p-12 relative overflow-hidden rounded-2xl sm:rounded-3xl transition-all duration-300 ${
+                theme === 'light'
+                  ? 'bg-gradient-to-br from-[#E4D9F7] via-[#EFEAF9] to-[#E6DCF8] text-[#1E1538] border border-[#D4C7EE] shadow-md'
+                  : 'bg-gradient-to-r from-[#1E293B] via-[#24354A] to-[#1E293B] text-white border border-stone-700/60 shadow-xl'
+              }`}
+            >
               {/* Subtle ambient lighting */}
-              <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute left-1/3 top-0 w-96 h-96 bg-blue-500/15 rounded-full blur-3xl pointer-events-none" />
+              <div className={`absolute -right-20 -bottom-20 w-80 h-80 rounded-full blur-3xl pointer-events-none ${theme === 'light' ? 'bg-purple-400/20' : 'bg-amber-500/15'}`} />
+              <div className={`absolute left-1/3 top-0 w-96 h-96 rounded-full blur-3xl pointer-events-none ${theme === 'light' ? 'bg-indigo-400/15' : 'bg-blue-500/15'}`} />
 
-              <div className="max-w-2xl space-y-4 relative z-10">
-                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 backdrop-blur-md text-amber-200 text-xs font-bold rounded-full border border-white/15 shadow-sm">
-                  <Sparkles className="w-4 h-4 text-amber-300" /> 
+              <div className="max-w-2xl space-y-3 sm:space-y-4 relative z-10">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 backdrop-blur-md text-[11px] sm:text-xs font-bold rounded-full border shadow-sm ${
+                    theme === 'light'
+                      ? 'bg-violet-200/80 text-violet-900 border-violet-300/90'
+                      : 'bg-white/10 text-amber-200 border-white/15'
+                  }`}
+                >
+                  <Sparkles className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${theme === 'light' ? 'text-violet-700' : 'text-amber-300'}`} /> 
                   <span>Không Gian Tri Thức & Xuất Bản Chuẩn Biên Tập</span>
                 </span>
                 
-                <h1 className="font-serif-book text-3xl sm:text-4xl md:text-5xl font-bold leading-tight tracking-tight text-stone-100">
-                  Đắm Mình Vào Từng Trang Sách, <br />
-                  <span className="text-amber-400 italic">Mượn Tiện Lợi & Mua Chu Đáo</span>
+                <h1 className={`font-serif-book text-2xl sm:text-4xl md:text-5xl font-bold leading-tight tracking-tight ${theme === 'light' ? 'text-[#1E1538]' : 'text-white'}`}>
+                  Đắm Mình Vào Từng Trang Sách, <br className="hidden sm:inline" />
+                  <span className={`italic ${theme === 'light' ? 'text-violet-700' : 'text-amber-400'}`}>Mượn Tiện Lợi & Mua Chu Đáo</span>
                 </h1>
                 
-                <p className="text-stone-300 text-sm md:text-base leading-relaxed font-sans-book">
+                <p className={`text-sm md:text-base leading-relaxed font-sans-book ${theme === 'light' ? 'text-[#433763]' : 'text-slate-200'}`}>
                   Trải nghiệm mượn sách giấy trực tuyến, lật xem thử 20 trang đầu trước khi chọn, hỗ trợ bọc sách plastic chống ẩm và thanh toán chuyển khoản tự động 24/7.
                 </p>
 
                 {/* Editorial Stat Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 text-xs">
-                  <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/10">
-                    <div className="font-serif-book font-bold text-lg text-amber-300">Tỷ Lệ 2:3</div>
-                    <div className="text-stone-300 text-[11px] mt-0.5">Khung ảnh bìa chuẩn biên tập</div>
+                  <div className={`p-3 backdrop-blur-md rounded-2xl border ${theme === 'light' ? 'bg-[#F6F3FC]/90 border-[#D6CBF0] shadow-xs' : 'bg-white/10 border-white/15'}`}>
+                    <div className={`font-serif-book font-bold text-lg ${theme === 'light' ? 'text-violet-700' : 'text-amber-300'}`}>Tỷ Lệ 2:3</div>
+                    <div className={`text-[11px] mt-0.5 ${theme === 'light' ? 'text-[#4C406B]' : 'text-slate-200'}`}>Khung ảnh bìa chuẩn biên tập</div>
                   </div>
-                  <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/10">
-                    <div className="font-serif-book font-bold text-lg text-emerald-300">Look Inside</div>
-                    <div className="text-stone-300 text-[11px] mt-0.5">Đọc thử trích đoạn trước khi mua</div>
+                  <div className={`p-3 backdrop-blur-md rounded-2xl border ${theme === 'light' ? 'bg-[#F6F3FC]/90 border-[#D6CBF0] shadow-xs' : 'bg-white/10 border-white/15'}`}>
+                    <div className={`font-serif-book font-bold text-lg ${theme === 'light' ? 'text-emerald-700' : 'text-emerald-300'}`}>Look Inside</div>
+                    <div className={`text-[11px] mt-0.5 ${theme === 'light' ? 'text-[#4C406B]' : 'text-slate-200'}`}>Đọc thử trích đoạn trước khi mua</div>
                   </div>
-                  <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/10">
-                    <div className="font-serif-book font-bold text-lg text-sky-300">Freeship 200k</div>
-                    <div className="text-stone-300 text-[11px] mt-0.5">Tiến trình nhận quà vận chuyển</div>
+                  <div className={`p-3 backdrop-blur-md rounded-2xl border ${theme === 'light' ? 'bg-[#F6F3FC]/90 border-[#D6CBF0] shadow-xs' : 'bg-white/10 border-white/15'}`}>
+                    <div className={`font-serif-book font-bold text-lg ${theme === 'light' ? 'text-indigo-700' : 'text-sky-300'}`}>Freeship 200k</div>
+                    <div className={`text-[11px] mt-0.5 ${theme === 'light' ? 'text-[#4C406B]' : 'text-slate-200'}`}>Tiến trình nhận quà vận chuyển</div>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* 1.5. Flash Sale Countdown & Personalized Recommendations */}
-            {!debouncedKeyword && !selectedCategory && currentPage === 1 && availabilityFilter === 'all' && (
+            {!debouncedKeyword && !selectedCategory && currentPage === 1 && availabilityFilter === 'all' && priceRange === 'all' && publisherFilter === 'all' && (
               <HomepageHighlights
-                catalogBooks={books}
+                catalogBooks={allCatalogBooks}
                 wishlistBookIds={wishlistBookIds}
                 user={user}
                 onSelectBook={handleSelectBook}
@@ -706,9 +753,9 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 2. Faceted Filter Detailed Panel */}
+                {/* 2. Server-side Faceted Filter Detailed Panel (SQL-filtered across entire catalog) */}
                 {showFacetedFilters && (
-                  <div className="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 animate-in fade-in">
+                  <div className="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 items-end animate-in fade-in">
                     
                     {/* Khoảng giá */}
                     <div className="space-y-1.5">
@@ -725,7 +772,7 @@ export default function App() {
                       </select>
                     </div>
 
-                    {/* Nhà xuất bản */}
+                    {/* Nhà xuất bản (Dữ liệu thật từ kho sách) */}
                     <div className="space-y-1.5">
                       <label className="font-bold text-slate-200 block">Nhà xuất bản:</label>
                       <select
@@ -733,42 +780,22 @@ export default function App() {
                         onChange={(e) => setPublisherFilter(e.target.value)}
                         className="w-full p-2 rounded-xl border border-slate-700 bg-[#161F30] font-medium text-slate-200"
                       >
-                        <option value="all">Tất cả NXB</option>
-                        <option value="Trẻ">NXB Trẻ</option>
-                        <option value="Kim Đồng">NXB Kim Đồng</option>
-                        <option value="Nhã Nam">Nhã Nam</option>
-                        <option value="Phụ Nữ">NXB Phụ Nữ</option>
-                        <option value="Tổng Hợp">NXB Tổng Hợp</option>
+                        <option value="all">Tất cả NXB ({availablePublishers.length})</option>
+                        {availablePublishers.map((pub) => (
+                          <option key={pub} value={pub}>{pub}</option>
+                        ))}
                       </select>
                     </div>
 
-                    {/* Định dạng bìa */}
-                    <div className="space-y-1.5">
-                      <label className="font-bold text-slate-200 block">Định dạng bìa:</label>
-                      <select
-                        value={coverFormatFilter}
-                        onChange={(e) => setCoverFormatFilter(e.target.value)}
-                        className="w-full p-2 rounded-xl border border-slate-700 bg-[#161F30] font-medium text-slate-200"
+                    {/* Reset Filter Action */}
+                    <div className="flex items-center justify-end">
+                      <button
+                        type="button"
+                        onClick={resetAllFilters}
+                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#161F30] hover:bg-[#1E293B] border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                       >
-                        <option value="all">Tất cả định dạng</option>
-                        <option value="paperback">Bìa mềm (Paperback)</option>
-                        <option value="hardcover">Bìa cứng (Hardcover)</option>
-                        <option value="ebook">Sách điện tử (E-Book)</option>
-                      </select>
-                    </div>
-
-                    {/* Ngôn ngữ */}
-                    <div className="space-y-1.5">
-                      <label className="font-bold text-slate-200 block">Ngôn ngữ:</label>
-                      <select
-                        value={languageFilter}
-                        onChange={(e) => setLanguageFilter(e.target.value)}
-                        className="w-full p-2 rounded-xl border border-slate-700 bg-[#161F30] font-medium text-slate-200"
-                      >
-                        <option value="all">Tất cả ngôn ngữ</option>
-                        <option value="vi">Tiếng Việt</option>
-                        <option value="en">Tiếng Anh (English)</option>
-                      </select>
+                        <RotateCcw className="w-3.5 h-3.5 text-rose-400" /> Đặt lại bộ lọc
+                      </button>
                     </div>
 
                   </div>
@@ -808,7 +835,7 @@ export default function App() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
                   {displayedBooks.map((b) => (
                     <BookCard
                       key={b.id}
@@ -880,254 +907,291 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Modals & Drawers */}
-      <AuthModal
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-        onLoginSuccess={(loggedUser) => {
-          setUser(loggedUser);
-          fetchWishlistIds();
-          showToast(`Đăng nhập thành công với vai trò: ${loggedUser.role}`);
-        }}
-      />
+      {/* Lazy-Loaded Modals & Drawers (Only downloaded & mounted when opened) */}
+      <Suspense fallback={null}>
+        {selectedBook && (
+          <BookDetailModal
+            book={selectedBook}
+            onClose={() => setSelectedBook(null)}
+            onSelectBook={handleSelectBook}
+            onOpenFlipbook={(b) => {
+              setSelectedBook(null);
+              handleOpenFlipbook(b);
+            }}
+            onBorrow={handleBorrowBook}
+            onAddToCart={handleAddToCart}
+            user={user}
+            onUpdateUser={setUser}
+            onFilterByAuthor={(author) => {
+              setSearchKeyword(author);
+              setSelectedCategory(null);
+            }}
+            allBooks={allCatalogBooks}
+          />
+        )}
 
-      {/* 3. Product Detail Page Modal (PDP) */}
-      <BookDetailModal
-        book={selectedBook}
-        onClose={() => setSelectedBook(null)}
-        onOpenFlipbook={(b) => {
-          setSelectedBook(null);
-          handleOpenFlipbook(b);
-        }}
-        onBorrow={handleBorrowBook}
-        onAddToCart={handleAddToCart}
-        user={user}
-        onUpdateUser={setUser}
-        onFilterByAuthor={(author) => {
-          setSearchKeyword(author);
-          setSelectedCategory(null);
-        }}
-        allBooks={books}
-      />
+        {flipbookBook && (
+          <RealisticFlipbookModal
+            isOpen={!!flipbookBook}
+            onClose={() => setFlipbookBook(null)}
+            book={flipbookBook}
+            user={user}
+            onUpdateUser={setUser}
+            onBorrow={handleBorrowBook}
+            onAddToCart={handleAddToCart}
+          />
+        )}
 
-      <RealisticFlipbookModal
-        isOpen={!!flipbookBook}
-        onClose={() => setFlipbookBook(null)}
-        book={flipbookBook}
-        user={user}
-        onUpdateUser={setUser}
-        onBorrow={handleBorrowBook}
-        onAddToCart={handleAddToCart}
-      />
+        {isMyBorrowsOpen && (
+          <MyBorrowsModal
+            isOpen={isMyBorrowsOpen}
+            onClose={() => setIsMyBorrowsOpen(false)}
+            onOpenPayment={handleOpenPayment}
+            user={user}
+            onUpdateUser={(updatedUser) => {
+              setUser(updatedUser);
+              showToast('Đã nhận thưởng +25 EXP & +15 💎 Linh Thạch!');
+            }}
+            onTrackDelivery={(code) => {
+              setIsMyBorrowsOpen(false);
+              setTrackingPrefill(code || '');
+              setIsTrackDeliveryOpen(true);
+            }}
+          />
+        )}
 
-      <MyBorrowsModal
-        isOpen={isMyBorrowsOpen}
-        onClose={() => setIsMyBorrowsOpen(false)}
-        onOpenPayment={handleOpenPayment}
-        user={user}
-        onUpdateUser={(updatedUser) => {
-          setUser(updatedUser);
-          showToast('Đã nhận thưởng +25 EXP & +15 💎 Linh Thạch!');
-        }}
-        onTrackDelivery={(code) => {
-          setIsMyBorrowsOpen(false);
-          setTrackingPrefill(code || '');
-          setIsTrackDeliveryOpen(true);
-        }}
-      />
+        {isCartOpen && (
+          <CartModal
+            isOpen={isCartOpen}
+            onClose={() => setIsCartOpen(false)}
+            cart={cart}
+            onUpdateQuantity={handleUpdateCartQuantity}
+            onRemoveFromCart={handleRemoveFromCart}
+            onClearCart={() => setCart([])}
+            onOpenPayment={handleOpenPayment}
+            onOpenShop={() => setIsShopOpen(true)}
+            user={user}
+          />
+        )}
 
-      {/* 5. Slide-out Mini Cart Drawer */}
-      <CartModal
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        cart={cart}
-        onUpdateQuantity={handleUpdateCartQuantity}
-        onRemoveFromCart={handleRemoveFromCart}
-        onClearCart={() => setCart([])}
-        onOpenPayment={handleOpenPayment}
-        onOpenShop={() => setIsShopOpen(true)}
-        user={user}
-      />
+        {isTrackDeliveryOpen && (
+          <DeliveryModal
+            isOpen={isTrackDeliveryOpen}
+            onClose={() => {
+              setIsTrackDeliveryOpen(false);
+              setTrackingPrefill('');
+            }}
+            initialTrackingNumber={trackingPrefill}
+            user={user}
+          />
+        )}
 
-      <DeliveryModal
-        isOpen={isTrackDeliveryOpen}
-        onClose={() => {
-          setIsTrackDeliveryOpen(false);
-          setTrackingPrefill('');
-        }}
-        initialTrackingNumber={trackingPrefill}
-        user={user}
-      />
+        {paymentInfo && (
+          <BankPaymentModal
+            isOpen={!!paymentInfo}
+            onClose={() => setPaymentInfo(null)}
+            paymentInfo={paymentInfo}
+            onSuccess={(awaitingApproval) => {
+              if (awaitingApproval) {
+                showToast('Đã gửi thông tin chuyển khoản! Vui lòng đợi thủ thư duyệt.');
+              } else {
+                showToast('Thanh toán đơn hàng/phí phạt thành công!');
+                fetchNotificationCount();
+              }
+              fetchBooks();
+              fetchCatalogPool();
+            }}
+          />
+        )}
 
-      <BankPaymentModal
-        isOpen={!!paymentInfo}
-        onClose={() => setPaymentInfo(null)}
-        paymentInfo={paymentInfo}
-        onSuccess={(awaitingApproval) => {
-          if (awaitingApproval) {
-            showToast('Đã gửi thông tin chuyển khoản! Vui lòng đợi thủ thư duyệt.');
-          } else {
-            showToast('Thanh toán đơn hàng/phí phạt thành công!');
-            fetchNotificationCount();
-          }
-          fetchBooks();
-        }}
-      />
+        {isProfileOpen && (
+          <UserProfileModal
+            isOpen={isProfileOpen}
+            onClose={() => setIsProfileOpen(false)}
+            user={user}
+            onOpenAvatarFrames={() => setIsAvatarFrameOpen(true)}
+            onOpenShop={() => {
+              if (user && user.role !== 'reader') {
+                setIsAvatarFrameOpen(true);
+                return;
+              }
+              setIsShopOpen(true);
+            }}
+            onUpdateSuccess={(updatedUser) => {
+              setUser(updatedUser);
+              showToast('Đã cập nhật thông tin hồ sơ!');
+            }}
+          />
+        )}
 
-      <UserProfileModal
-        isOpen={isProfileOpen}
-        onClose={() => setIsProfileOpen(false)}
-        user={user}
-        onOpenAvatarFrames={() => setIsAvatarFrameOpen(true)}
-        onOpenShop={() => {
-          if (user && user.role !== 'reader') {
-            setIsAvatarFrameOpen(true);
-            return;
-          }
-          setIsShopOpen(true);
-        }}
-        onUpdateSuccess={(updatedUser) => {
-          setUser(updatedUser);
-          showToast('Đã cập nhật thông tin hồ sơ!');
-        }}
-      />
+        {isAvatarFrameOpen && (
+          <AvatarFrameModal
+            isOpen={isAvatarFrameOpen}
+            onClose={() => setIsAvatarFrameOpen(false)}
+            user={user}
+            onOpenShop={() => {
+              if (user && user.role !== 'reader') return;
+              setIsShopOpen(true);
+            }}
+            onUpdateUser={(updatedUser) => {
+              setUser(updatedUser);
+              showToast('Đã cập nhật trang bị bảo vật!');
+            }}
+          />
+        )}
 
-      <AvatarFrameModal
-        isOpen={isAvatarFrameOpen}
-        onClose={() => setIsAvatarFrameOpen(false)}
-        user={user}
-        onOpenShop={() => {
-          if (user && user.role !== 'reader') return;
-          setIsShopOpen(true);
-        }}
-        onUpdateUser={(updatedUser) => {
-          setUser(updatedUser);
-          showToast('Đã cập nhật trang bị bảo vật!');
-        }}
-      />
+        {isLeaderboardOpen && (
+          <LeaderboardModal
+            isOpen={isLeaderboardOpen}
+            onClose={() => setIsLeaderboardOpen(false)}
+            onSelectBook={handleSelectBook}
+          />
+        )}
 
-      <LeaderboardModal
-        isOpen={isLeaderboardOpen}
-        onClose={() => setIsLeaderboardOpen(false)}
-        onSelectBook={handleSelectBook}
-      />
+        {isShopOpen && (
+          <LinhThachShopModal
+            isOpen={isShopOpen}
+            onClose={() => setIsShopOpen(false)}
+            currentUser={user}
+            onUpdateUser={(updatedUser) => {
+              setUser(updatedUser);
+            }}
+            onOpenCheckin={() => {
+              setIsShopOpen(false);
+              setIsDailyCheckinOpen(true);
+            }}
+            onOpenLuckyWheel={() => {
+              setIsShopOpen(false);
+              setIsLuckyWheelOpen(true);
+            }}
+          />
+        )}
 
-      <LinhThachShopModal
-        isOpen={isShopOpen}
-        onClose={() => setIsShopOpen(false)}
-        currentUser={user}
-        onUpdateUser={(updatedUser) => {
-          setUser(updatedUser);
-        }}
-        onOpenCheckin={() => {
-          setIsShopOpen(false);
-          setIsDailyCheckinOpen(true);
-        }}
-        onOpenLuckyWheel={() => {
-          setIsShopOpen(false);
-          setIsLuckyWheelOpen(true);
-        }}
-      />
+        {isLuckyWheelOpen && (
+          <LuckyWheelModal
+            isOpen={isLuckyWheelOpen}
+            onClose={() => setIsLuckyWheelOpen(false)}
+            user={user}
+            onUpdateUser={(updatedUser) => {
+              setUser(updatedUser);
+            }}
+          />
+        )}
 
-      <LuckyWheelModal
-        isOpen={isLuckyWheelOpen}
-        onClose={() => setIsLuckyWheelOpen(false)}
-        user={user}
-        onUpdateUser={(updatedUser) => {
-          setUser(updatedUser);
-        }}
-      />
+        {isDailyCheckinOpen && (
+          <DailyCheckinModal
+            isOpen={isDailyCheckinOpen}
+            onClose={() => setIsDailyCheckinOpen(false)}
+            user={user}
+            onUpdateUser={(updatedUser) => {
+              setUser(updatedUser);
+            }}
+          />
+        )}
 
-      <DailyCheckinModal
-        isOpen={isDailyCheckinOpen}
-        onClose={() => setIsDailyCheckinOpen(false)}
-        user={user}
-        onUpdateUser={(updatedUser) => {
-          setUser(updatedUser);
-        }}
-      />
+        {isReleaseScheduleOpen && (
+          <ReleaseScheduleModal
+            isOpen={isReleaseScheduleOpen}
+            onClose={() => setIsReleaseScheduleOpen(false)}
+            onSelectBook={handleSelectBook}
+            user={user}
+            allBooks={allCatalogBooks}
+          />
+        )}
 
-      <ReleaseScheduleModal
-        isOpen={isReleaseScheduleOpen}
-        onClose={() => setIsReleaseScheduleOpen(false)}
-        onSelectBook={handleSelectBook}
-        user={user}
-        allBooks={books}
-      />
+        {isCategoryManageOpen && (
+          <CategoryManageModal
+            isOpen={isCategoryManageOpen}
+            onClose={() => setIsCategoryManageOpen(false)}
+            onCategoryCreated={(newCat) => {
+              fetchCategories();
+              showToast(`Đã thêm thể loại '${newCat.name}'!`);
+            }}
+          />
+        )}
+
+        {isAddBookOpen && (
+          <AddBookModal
+            isOpen={isAddBookOpen}
+            onClose={() => setIsAddBookOpen(false)}
+            categories={categoryList}
+            onBookCreated={(newBook) => {
+              setSelectedCategory(null);
+              setSearchKeyword('');
+              fetchBooks();
+              fetchCatalogPool();
+              fetchCategories();
+              showToast(`Đã thêm sách '${newBook?.title || ''}' thành công!`);
+            }}
+          />
+        )}
+
+        {isWishlistOpen && (
+          <WishlistModal
+            isOpen={isWishlistOpen}
+            onClose={() => setIsWishlistOpen(false)}
+            onSelectBook={handleSelectBook}
+            onBorrow={handleBorrowBook}
+            onAddToCart={handleAddToCart}
+            user={user}
+          />
+        )}
+
+        {isNotificationLogOpen && (
+          <NotificationLogModal
+            isOpen={isNotificationLogOpen}
+            onClose={() => setIsNotificationLogOpen(false)}
+          />
+        )}
+
+        {isSendNotificationOpen && (
+          <SendNotificationModal
+            isOpen={isSendNotificationOpen}
+            onClose={() => setIsSendNotificationOpen(false)}
+            onSuccess={(data) => {
+              showToast(data.message || 'Đã gửi thông báo thành công!');
+              fetchNotificationCount();
+            }}
+          />
+        )}
+
+        {isDigitalCardOpen && (
+          <DigitalLibraryCardModal
+            isOpen={isDigitalCardOpen}
+            onClose={() => setIsDigitalCardOpen(false)}
+            user={user}
+          />
+        )}
+
+        {isFindBookOpen && (
+          <BookFindRequestModal
+            isOpen={isFindBookOpen}
+            onClose={() => setIsFindBookOpen(false)}
+            user={user}
+            initialKeyword={searchKeyword}
+            onSelectBook={handleSelectBook}
+            onSuccess={(message) => showToast(message)}
+          />
+        )}
+
+        {isBroadcastEmailOpen && (
+          <BookBroadcastEmailModal
+            isOpen={isBroadcastEmailOpen}
+            onClose={() => setIsBroadcastEmailOpen(false)}
+            onBroadcastSuccess={(data) => showToast(data.message)}
+          />
+        )}
+
+        {isChatGroupsOpen && (
+          <ChatGroupsModal
+            isOpen={isChatGroupsOpen}
+            onClose={() => setIsChatGroupsOpen(false)}
+            user={user}
+          />
+        )}
+      </Suspense>
 
       <ContinueReadingBar onSelectBook={handleOpenFlipbook} />
-
-      <CategoryManageModal
-        isOpen={isCategoryManageOpen}
-        onClose={() => setIsCategoryManageOpen(false)}
-        onCategoryCreated={(newCat) => {
-          fetchCategories();
-          showToast(`Đã thêm thể loại '${newCat.name}'!`);
-        }}
-      />
-
-      <AddBookModal
-        isOpen={isAddBookOpen}
-        onClose={() => setIsAddBookOpen(false)}
-        categories={categoryList}
-        onBookCreated={(newBook) => {
-          setSelectedCategory(null);
-          setSearchKeyword('');
-          fetchBooks();
-          fetchCategories();
-          showToast(`Đã thêm sách '${newBook?.title || ''}' thành công!`);
-        }}
-      />
-
-      <WishlistModal
-        isOpen={isWishlistOpen}
-        onClose={() => setIsWishlistOpen(false)}
-        onSelectBook={handleSelectBook}
-        onBorrow={handleBorrowBook}
-        onAddToCart={handleAddToCart}
-        user={user}
-      />
-
-      <NotificationLogModal
-        isOpen={isNotificationLogOpen}
-        onClose={() => setIsNotificationLogOpen(false)}
-      />
-
-      <SendNotificationModal
-        isOpen={isSendNotificationOpen}
-        onClose={() => setIsSendNotificationOpen(false)}
-        onSuccess={(data) => {
-          showToast(data.message || 'Đã gửi thông báo thành công!');
-          fetchNotificationCount();
-        }}
-      />
-
-      <DigitalLibraryCardModal
-        isOpen={isDigitalCardOpen}
-        onClose={() => setIsDigitalCardOpen(false)}
-        user={user}
-      />
-
-      <BookFindRequestModal
-        isOpen={isFindBookOpen}
-        onClose={() => setIsFindBookOpen(false)}
-        user={user}
-        initialKeyword={searchKeyword}
-        onSelectBook={handleSelectBook}
-        onSuccess={(message) => showToast(message)}
-      />
-
-      <BookBroadcastEmailModal
-        isOpen={isBroadcastEmailOpen}
-        onClose={() => setIsBroadcastEmailOpen(false)}
-        onBroadcastSuccess={(data) => showToast(data.message)}
-      />
-
-      <ChatGroupsModal
-        isOpen={isChatGroupsOpen}
-        onClose={() => setIsChatGroupsOpen(false)}
-        user={user}
-      />
     </div>
   );
 }

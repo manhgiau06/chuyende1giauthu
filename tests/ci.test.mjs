@@ -98,3 +98,91 @@ test('RBAC Nhóm Chat: chỉ admin & librarian được tạo nhóm và phân qu
   assert.match(membersRoute, /can_manage_room/, 'POST /api/chat/rooms/[id]/members phải kiểm tra quyền can_manage_room');
   assert.match(membersRoute, /is_muted/, 'API thành viên nhóm chat phải hỗ trợ phân quyền tắt tiếng is_muted');
 });
+
+test('Mobile Flipbook: hỗ trợ vuốt cảm ứng (Touch Swipe) & chế độ 1 trang tối ưu điện thoại', () => {
+  const flipbook = fs.readFileSync(
+    path.join(rootDir, 'frontend', 'src', 'components', 'RealisticFlipbookModal.jsx'),
+    'utf8'
+  );
+  assert.match(flipbook, /onTouchStart=/, 'RealisticFlipbookModal phải xử lý onTouchStart để vuốt trên mobile');
+  assert.match(flipbook, /onTouchMove=/, 'RealisticFlipbookModal phải xử lý onTouchMove kéo trang theo ngón tay');
+  assert.match(flipbook, /onTouchEnd=/, 'RealisticFlipbookModal phải xử lý onTouchEnd để lật trang khi thả tay');
+  assert.match(flipbook, /singlePageMode/, 'RealisticFlipbookModal phải có chế độ 1 trang cho màn hình điện thoại');
+});
+
+test('Giao diện Sáng / Tối: có nút chuyển đổi ở Navbar & LoginGate, lưu localStorage và CSS theme-light đồng bộ', () => {
+  const appSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'App.jsx'), 'utf8');
+  assert.match(appSrc, /library_theme/, 'App.jsx phải lưu lựa chọn giao diện vào localStorage (library_theme)');
+  assert.match(appSrc, /data-theme/, 'App.jsx phải gắn thuộc tính data-theme lên documentElement');
+
+  const navbarSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'Navbar.jsx'), 'utf8');
+  assert.match(navbarSrc, /onToggleTheme/, 'Navbar phải có nút chuyển đổi giao diện Sáng/Tối');
+  assert.match(navbarSrc, /theme-toggle-btn/, 'Navbar phải gắn data-testid theme-toggle-btn');
+
+  const loginGateSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'LoginGate.jsx'), 'utf8');
+  assert.match(loginGateSrc, /onToggleTheme/, 'LoginGate phải có nút chuyển đổi giao diện Sáng/Tối');
+
+  const indexCss = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'index.css'), 'utf8');
+  const nextCss = fs.readFileSync(path.join(rootDir, 'frontend-next', 'src', 'app', 'globals.css'), 'utf8');
+  assert.match(indexCss, /html\[data-theme="light"\]/, 'index.css phải định nghĩa bộ quy tắc giao diện Sáng');
+  assert.match(nextCss, /html\[data-theme="light"\]/, 'globals.css phải được đồng bộ bộ quy tắc giao diện Sáng');
+});
+
+test('Tối ưu hóa hệ thống: dọn code chết, lazy-load modal, lọc SQL & bỏ polling dư thừa', () => {
+  assert.equal(
+    fs.existsSync(path.join(rootDir, 'frontend', 'src', 'components', 'AuthModal.jsx')),
+    false,
+    'AuthModal.jsx (code chết) phải được xóa'
+  );
+  assert.equal(
+    fs.existsSync(path.join(rootDir, 'frontend', 'src', 'components', 'MoMoPaymentModal.jsx')),
+    false,
+    'MoMoPaymentModal.jsx (code chết) phải được xóa'
+  );
+  assert.equal(
+    fs.existsSync(path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'admin', 'avatars')),
+    false,
+    'API thừa /api/admin/avatars phải được xóa'
+  );
+
+  const appSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'App.jsx'), 'utf8');
+  assert.match(appSrc, /lazy\(\(\)\s*=>\s*import\('\.\/components\/RealisticFlipbookModal'\)\)/, 'RealisticFlipbookModal phải được lazy-load');
+  assert.match(appSrc, /lazy\(\(\)\s*=>\s*import\('\.\/components\/ChatGroupsModal'\)\)/, 'ChatGroupsModal phải được lazy-load');
+  assert.match(appSrc, /price_range/, 'App.jsx phải gửi bộ lọc price_range xuống API SQL');
+  assert.match(appSrc, /catalogPool/, 'App.jsx phải nạp catalogPool đủ kho sách cho gợi ý tìm kiếm');
+
+  const booksRoute = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'books', 'route.js'),
+    'utf8'
+  );
+  assert.match(booksRoute, /price_range/, 'API /api/books phải hỗ trợ lọc SQL theo price_range');
+  assert.match(booksRoute, /publisher LIKE/, 'API /api/books phải hỗ trợ lọc SQL theo publisher');
+
+  const crbSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'ContinueReadingBar.jsx'), 'utf8');
+  assert.doesNotMatch(crbSrc, /setInterval/, 'ContinueReadingBar không được chạy setInterval polling mỗi 3s');
+  assert.match(crbSrc, /reading-history-updated/, 'ContinueReadingBar phải lắng nghe sự kiện reading-history-updated');
+});
+
+test('Đăng nhập Google (GIS): xác thực chữ ký RS256 JWKS ở backend & tích hợp nút Google ở LoginGate', () => {
+  const verifier = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'lib', 'googleAuth.js'),
+    'utf8'
+  );
+  assert.match(verifier, /googleapis\.com\/oauth2\/v3\/certs/, 'googleAuth phải tải JWKS từ Google');
+  assert.match(verifier, /RSA-SHA256/, 'googleAuth phải xác thực chữ ký RSA-SHA256');
+  assert.match(verifier, /email_verified !== true/, 'googleAuth phải yêu cầu email_verified === true');
+
+  const route = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'auth', 'google', 'route.js'),
+    'utf8'
+  );
+  assert.match(route, /verifyGoogleIdToken/, 'POST /api/auth/google phải verify ID token ở server');
+  assert.match(route, /createAuthToken/, 'POST /api/auth/google phải cấp Bearer token chuẩn');
+
+  const loginGate = fs.readFileSync(
+    path.join(rootDir, 'frontend', 'src', 'components', 'LoginGate.jsx'),
+    'utf8'
+  );
+  assert.match(loginGate, /\/auth\/google\/config/, 'LoginGate phải lấy GOOGLE_CLIENT_ID từ /api/auth/google/config');
+  assert.match(loginGate, /accounts\.google\.com\/gsi\/client/, 'LoginGate phải nạp Google Identity Services SDK');
+});

@@ -245,6 +245,7 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
 
               {/* Rotating Wheel SVG */}
               <div
+                data-keep-dark="true"
                 className="w-full h-full rounded-full p-2.5 bg-gradient-to-br from-amber-300 via-yellow-600 to-amber-900 shadow-[0_0_40px_rgba(251,191,36,0.3)] relative"
               >
                 {/* 16 Pulsing Rim Lights */}

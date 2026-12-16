@@ -73,6 +73,7 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
   const [rooms, setRooms] = useState([]);
   const [canCreateRoom, setCanCreateRoom] = useState(false);
   const [selectedRoomId, setSelectedRoomId] = useState(null);
+  const [mobileShowChat, setMobileShowChat] = useState(false);
   const [roomSearch, setRoomSearch] = useState('');
   const [roomTypeFilter, setRoomTypeFilter] = useState('all');
 
@@ -191,14 +192,28 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
     }
   }, [isOpen, selectedRoomId, fetchMessages]);
 
-  // Smooth polling every 3.5s while modal is open
+  // Smart visibility-aware polling (pauses when tab is hidden; room list refreshed every 3rd tick)
   useEffect(() => {
     if (!isOpen || !selectedRoomId) return;
-    const timer = setInterval(() => {
+    let tick = 0;
+    const poll = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      tick += 1;
       fetchMessages(selectedRoomId, true);
-      fetchRooms(true);
-    }, 3500);
-    return () => clearInterval(timer);
+      if (tick % 3 === 0) fetchRooms(true);
+    };
+    const timer = setInterval(poll, 4000);
+    const onVisChange = () => {
+      if (typeof document !== 'undefined' && !document.hidden) {
+        fetchMessages(selectedRoomId, true);
+        fetchRooms(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisChange);
+    };
   }, [isOpen, selectedRoomId, fetchMessages, fetchRooms]);
 
   // Auto-scroll on new messages
@@ -269,6 +284,7 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
       member_ids: [],
     });
     setSubPanel('create');
+    setMobileShowChat(true);
     try {
       const res = await api.get('/chat/users');
       setAllUsers(res.data.users || []);
@@ -458,37 +474,39 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-6xl h-[88vh] bg-[#0F172A] border border-slate-700/90 rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+      <div
+        className="relative w-full max-w-6xl h-[100dvh] sm:h-[88vh] bg-[#0F172A] border-0 sm:border border-slate-700/90 rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100"
+      >
         {/* TOP BAR */}
-        <div className="px-5 py-3.5 bg-gradient-to-r from-[#0B1120] via-[#131B2E] to-indigo-950/50 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 shrink-0">
-              <MessageSquare className="w-5 h-5" />
+        <div className="px-3.5 sm:px-5 py-3 bg-gradient-to-r from-[#0B1120] via-[#131B2E] to-indigo-950/50 border-b border-slate-800 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 shrink-0">
+              <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2 truncate">
-                Cộng Đồng & Nhóm Chat Thư Viện
+              <h2 className="text-sm sm:text-lg font-extrabold text-white flex items-center gap-2 truncate">
+                <span className="truncate">Nhóm Chat Thư Viện</span>
                 {isStaff && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                  <span className="hidden md:inline text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold shrink-0">
                     Quyền Tạo & Phân Quyền Nhóm
                   </span>
                 )}
               </h2>
-              <p className="text-[11px] text-slate-400 truncate">
-                Giao lưu độc giả, kênh thông báo thư viện & nhóm nghiệp vụ nội bộ phân quyền chặt chẽ
+              <p className="text-[10px] sm:text-[11px] text-slate-400 truncate">
+                Giao lưu độc giả, kênh thông báo & nhóm nghiệp vụ nội bộ
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {canCreateRoom && (
               <button
                 onClick={openCreatePanel}
-                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md cursor-pointer"
+                className="px-2.5 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-extrabold flex items-center gap-1 sm:gap-1.5 shadow-md cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>Tạo Nhóm Mới</span>
+                <span className="hidden xs:inline">Tạo Nhóm</span>
               </button>
             )}
             <button
@@ -520,10 +538,10 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
           </div>
         )}
 
-        {/* MAIN 2-COLUMN BODY */}
+        {/* MAIN 2-COLUMN BODY (Mobile Master-Detail / Desktop 2-Column) */}
         <div className="flex-1 min-h-0 flex overflow-hidden">
           {/* LEFT COLUMN: ROOMS SIDEBAR */}
-          <div className="w-full sm:w-80 lg:w-84 border-r border-slate-800 bg-[#0B1120] flex flex-col shrink-0">
+          <div className={`${mobileShowChat ? 'hidden sm:flex' : 'flex'} w-full sm:w-80 lg:w-84 border-r border-slate-800 bg-[#0B1120] flex-col shrink-0`}>
             <div className="p-3 border-b border-slate-800 space-y-2">
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
@@ -577,6 +595,7 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                       onClick={() => {
                         setSelectedRoomId(r.id);
                         setSubPanel('none');
+                        setMobileShowChat(true);
                       }}
                       className={`w-full p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
                         isSelected
@@ -618,7 +637,7 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
           </div>
 
           {/* RIGHT COLUMN: ACTIVE ROOM OR SUBPANEL */}
-          <div className="flex-1 min-w-0 flex flex-col bg-[#0F172A] relative">
+          <div className={`${mobileShowChat ? 'flex' : 'hidden sm:flex'} flex-1 min-w-0 flex-col bg-[#0F172A] relative`}>
             {subPanel === 'create' || subPanel === 'edit' ? (
               /* CREATE / EDIT ROOM & PERMISSION SETTINGS PANEL */
               <div className="flex-1 overflow-y-auto p-5 sm:p-6">
@@ -1065,9 +1084,16 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
               /* ACTIVE CHAT ROOM VIEW */
               <>
                 {/* Room Header */}
-                <div className="px-5 py-3 bg-[#131B2E] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-xl shrink-0">
+                <div className="px-3 sm:px-5 py-2.5 sm:py-3 bg-[#131B2E] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                  <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                    <button
+                      onClick={() => setMobileShowChat(false)}
+                      className="sm:hidden p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0 cursor-pointer"
+                      title="Quay lại danh sách nhóm"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-lg sm:text-xl shrink-0">
                       {activeRoom.icon || '💬'}
                     </div>
                     <div className="min-w-0">

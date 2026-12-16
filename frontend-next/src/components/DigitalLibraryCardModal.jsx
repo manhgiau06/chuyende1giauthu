@@ -140,6 +140,7 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
 
         {/* 3D INTERACTIVE FLIP CARD STAGE */}
         <div
+          data-keep-dark="true"
           className="w-full mx-auto cursor-pointer select-none"
           style={{ perspective: '1400px' }}
           onMouseMove={handleMouseMove}
