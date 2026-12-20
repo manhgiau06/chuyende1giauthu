@@ -12,14 +12,6 @@ out/
 dist/
 **/dist/
 
-# Thư mục vendor & log của Laravel cũ
-backend/vendor/
-backend/storage/logs/*.log
-backend/storage/framework/cache/data/*
-backend/storage/framework/sessions/*
-backend/storage/framework/views/*
-backend/.env
-
 # Hệ điều hành & IDE
 .DS_Store
 Thumbs.db

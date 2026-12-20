@@ -75,6 +75,13 @@ export default function App() {
   const [isSendNotificationOpen, setIsSendNotificationOpen] = useState(false);
   const [isFindBookOpen, setIsFindBookOpen] = useState(false);
   const [isBroadcastEmailOpen, setIsBroadcastEmailOpen] = useState(false);
+  const [broadcastPreselectedBookId, setBroadcastPreselectedBookId] = useState(null);
+
+  const handleOpenBroadcastEmail = (bookId = null) => {
+    const validBookId = typeof bookId === 'number' || typeof bookId === 'string' ? bookId : null;
+    setBroadcastPreselectedBookId(validBookId);
+    setIsBroadcastEmailOpen(true);
+  };
   const [isAvatarFrameOpen, setIsAvatarFrameOpen] = useState(false);
   const [isDailyCheckinOpen, setIsDailyCheckinOpen] = useState(false);
   const [isReleaseScheduleOpen, setIsReleaseScheduleOpen] = useState(false);
@@ -476,7 +483,7 @@ export default function App() {
           onOpenAddCategory={() => setIsCategoryManageOpen(true)}
           onOpenAddBook={() => setIsAddBookOpen(true)}
           onOpenSendNotification={() => setIsSendNotificationOpen(true)}
-          onOpenBookBroadcastEmail={() => setIsBroadcastEmailOpen(true)}
+          onOpenBookBroadcastEmail={() => handleOpenBroadcastEmail(null)}
           onOpenWishlist={() => setIsWishlistOpen(true)}
           onOpenNotifications={() => {
             setIsNotificationLogOpen(true);
@@ -522,11 +529,11 @@ export default function App() {
         {/* Dynamic Views */}
         {activeTab === 'librarian' && user && (user.role === 'librarian' || user.role === 'admin') ? (
           <Suspense fallback={<div className="text-center py-20 text-slate-400">Đang tải phân hệ Thủ thư...</div>}>
-            <LibrarianView user={user} />
+            <LibrarianView user={user} onOpenBookBroadcastEmail={handleOpenBroadcastEmail} />
           </Suspense>
         ) : activeTab === 'admin' && user && user.role === 'admin' ? (
           <Suspense fallback={<div className="text-center py-20 text-slate-400">Đang tải phân hệ Quản trị...</div>}>
-            <AdminView user={user} />
+            <AdminView user={user} onOpenBookBroadcastEmail={handleOpenBroadcastEmail} />
           </Suspense>
         ) : (
           /* CATALOG VIEW */
@@ -1178,7 +1185,11 @@ export default function App() {
         {isBroadcastEmailOpen && (
           <BookBroadcastEmailModal
             isOpen={isBroadcastEmailOpen}
-            onClose={() => setIsBroadcastEmailOpen(false)}
+            onClose={() => {
+              setIsBroadcastEmailOpen(false);
+              setBroadcastPreselectedBookId(null);
+            }}
+            preselectedBookId={broadcastPreselectedBookId}
             onBroadcastSuccess={(data) => showToast(data.message)}
           />
         )}

@@ -6,15 +6,13 @@ export async function GET(request) {
   try {
     const user = await getAuthUser(request);
 
-    const [frames, avatars, titles, shopVouchers] = await Promise.all([
+    const [frames, titles, shopVouchers] = await Promise.all([
       query('SELECT * FROM avatar_frames WHERE is_active = 1 ORDER BY price_stones ASC'),
-      query('SELECT * FROM avatars WHERE is_active = 1 ORDER BY price_stones ASC, id ASC'),
       query('SELECT * FROM title_badges WHERE is_active = 1 ORDER BY price_stones ASC, id ASC'),
       query('SELECT * FROM shop_vouchers WHERE is_active = 1 ORDER BY price_stones ASC, id ASC'),
     ]);
 
     let unlockedFrames = [];
-    let unlockedAvatars = [];
     let unlockedTitles = [];
     let myVouchers = [];
 
@@ -25,13 +23,9 @@ export async function GET(request) {
       ]);
 
       unlockedFrames = unlocked.filter((u) => u.item_type === 'frame').map((u) => u.item_id);
-      unlockedAvatars = unlocked.filter((u) => u.item_type === 'avatar').map((u) => u.item_id);
       unlockedTitles = unlocked.filter((u) => u.item_type === 'title').map((u) => u.item_id);
       myVouchers = vouchersRows.map((uv) => ({ ...uv, is_used: Boolean(uv.is_used) }));
 
-      avatars.forEach((a) => {
-        if (Number(a.price_stones) === 0 && !unlockedAvatars.includes(a.id)) unlockedAvatars.push(a.id);
-      });
       frames.forEach((f) => {
         if (Number(f.price_stones) === 0 && !unlockedFrames.includes(f.id)) unlockedFrames.push(f.id);
       });
@@ -41,7 +35,6 @@ export async function GET(request) {
 
       if (['admin', 'librarian'].includes(user.role)) {
         unlockedFrames = frames.map((f) => f.id);
-        unlockedAvatars = [];
         unlockedTitles = titles.map((t) => t.id);
       }
     }
@@ -52,7 +45,6 @@ export async function GET(request) {
         is_active: Boolean(f.is_active),
         price_stones: Number(f.price_stones || 0),
       })),
-      avatars: [],
       titles: titles.map((t) => ({
         ...t,
         is_active: Boolean(t.is_active),
@@ -66,7 +58,6 @@ export async function GET(request) {
       })),
       my_vouchers: myVouchers,
       unlocked_frame_ids: unlockedFrames,
-      unlocked_avatar_ids: [],
       unlocked_title_ids: unlockedTitles,
       is_staff_unlocked_all: Boolean(user && ['admin', 'librarian'].includes(user.role)),
       user_spirit_stones: user && user.role === 'reader' ? Number(user.spirit_stones || 0) : 0,

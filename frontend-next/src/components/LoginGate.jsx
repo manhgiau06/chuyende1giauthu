@@ -100,7 +100,7 @@ export default function LoginGate({ onLoginSuccess, theme = 'dark', onToggleThem
           cancel_on_tap_outside: true,
         });
         googleBtnRef.current.innerHTML = '';
-        const boxWidth = Math.min(340, Math.max(240, googleBtnRef.current.parentElement?.offsetWidth || 320));
+        const boxWidth = Math.min(368, Math.max(240, googleBtnRef.current.parentElement?.offsetWidth || 340));
         window.google.accounts.id.renderButton(googleBtnRef.current, {
           type: 'standard',
           theme: theme === 'dark' ? 'filled_black' : 'outline',
@@ -580,21 +580,26 @@ export default function LoginGate({ onLoginSuccess, theme = 'dark', onToggleThem
             {/* Google Identity Services Sign-In Button */}
             {googleClientId && (
               <div className="mt-4 space-y-2.5">
-                <div className="relative flex items-center justify-center">
-                  <div className="w-full border-t border-slate-700/80" />
-                  <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-[#131B2E] whitespace-nowrap absolute">
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 h-px bg-slate-700/80" />
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
                     Hoặc tiếp tục với Google
                   </span>
+                  <div className="flex-1 h-px bg-slate-700/80" />
                 </div>
 
-                <div className="pt-1 flex flex-col items-center justify-center min-h-[44px]" data-testid="google-signin-wrapper">
+                <div className="flex flex-col items-center justify-center min-h-[44px]" data-testid="google-signin-wrapper">
                   {googleLoading ? (
                     <div className="w-full py-2.5 px-4 rounded-full bg-[#161F30] border border-slate-700 text-xs font-bold text-slate-300 flex items-center justify-center gap-2">
                       <span className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
                       <span>Đang xác thực tài khoản Google...</span>
                     </div>
                   ) : (
-                    <div ref={googleBtnRef} className="flex justify-center w-full" />
+                    <div
+                      ref={googleBtnRef}
+                      style={{ colorScheme: 'light' }}
+                      className="flex justify-center overflow-hidden rounded-full shadow-md"
+                    />
                   )}
                 </div>
               </div>

@@ -5,11 +5,10 @@ import {
   Sparkles, CheckCircle2, UserCheck, ShieldAlert, ShieldCheck, Mail, Gem, ShoppingBag
 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
-import BookBroadcastEmailModal from './BookBroadcastEmailModal';
 import AdminShopPanel from './AdminShopPanel';
 import AvatarFrame from './AvatarFrame';
 
-export default function AdminView({ user }) {
+export default function AdminView({ user, onOpenBookBroadcastEmail }) {
   const [activeAdminTab, setActiveAdminTab] = useState('users'); // 'users' or 'reports'
   const [stats, setStats] = useState(null);
   const [configs, setConfigs] = useState([]);
@@ -35,7 +34,6 @@ export default function AdminView({ user }) {
   // Reset password modal
   const [selectedUserForReset, setSelectedUserForReset] = useState(null);
   const [newPassword, setNewPassword] = useState('');
-  const [isBroadcastEmailOpen, setIsBroadcastEmailOpen] = useState(false);
 
   const fetchAdminData = async () => {
     setLoading(true);
@@ -204,7 +202,7 @@ export default function AdminView({ user }) {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => setIsBroadcastEmailOpen(true)}
+            onClick={() => onOpenBookBroadcastEmail?.(null)}
             className="px-3.5 py-2 bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 hover:opacity-95 text-white rounded-2xl text-xs font-bold transition-all shadow-md shadow-rose-500/20 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 cursor-pointer"
             title="Gửi email giới thiệu sách mới tới độc giả qua Gmail"
           >
@@ -991,15 +989,6 @@ export default function AdminView({ user }) {
           </div>
         </div>
       )}
-
-      {/* Book Broadcast Email Modal for Admin */}
-      <BookBroadcastEmailModal
-        isOpen={isBroadcastEmailOpen}
-        onClose={() => setIsBroadcastEmailOpen(false)}
-        onBroadcastSuccess={(data) => {
-          setMsg(data.message);
-        }}
-      />
     </div>
   );
 }

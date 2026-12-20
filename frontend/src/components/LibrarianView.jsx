@@ -13,12 +13,11 @@ import BookCopiesModal from './BookCopiesModal';
 import SendNotificationModal from './SendNotificationModal';
 import LibrarianFindRequestsPanel from './LibrarianFindRequestsPanel';
 
-// Lazy-load heavy modules (html5-qrcode scanner, maintenance panel & broadcast email) on demand
+// Lazy-load heavy modules (html5-qrcode scanner & maintenance panel) on demand
 const CameraScannerModal = lazy(() => import('./CameraScannerModal'));
 const BookMaintenancePanel = lazy(() => import('./BookMaintenancePanel'));
-const BookBroadcastEmailModal = lazy(() => import('./BookBroadcastEmailModal'));
 
-export default function LibrarianView({ user }) {
+export default function LibrarianView({ user, onOpenBookBroadcastEmail }) {
   const [activeTab, setActiveTab] = useState('books'); // 'books', 'borrows', 'orders', 'reservations', 'payments', 'maintenance', 'find_requests'
   const [books, setBooks] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -56,8 +55,6 @@ export default function LibrarianView({ user }) {
   // Notification states
   const [isSendNotificationOpen, setIsSendNotificationOpen] = useState(false);
   const [targetReaderForNotification, setTargetReaderForNotification] = useState(null);
-  const [isBroadcastEmailOpen, setIsBroadcastEmailOpen] = useState(false);
-  const [selectedBookForBroadcast, setSelectedBookForBroadcast] = useState(null);
 
   const fetchBankConfig = async () => {
     try {
@@ -540,10 +537,7 @@ export default function LibrarianView({ user }) {
               <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedBookForBroadcast(null);
-                    setIsBroadcastEmailOpen(true);
-                  }}
+                  onClick={() => onOpenBookBroadcastEmail?.(null)}
                   className="px-3.5 py-2.5 bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/20 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer justify-center"
                   title="Gửi email giới thiệu sách mới tới độc giả qua Gmail"
                 >
@@ -801,10 +795,7 @@ export default function LibrarianView({ user }) {
 
                             {/* Broadcast this book via Gmail */}
                             <button
-                              onClick={() => {
-                                setSelectedBookForBroadcast(b.id);
-                                setIsBroadcastEmailOpen(true);
-                              }}
+                              onClick={() => onOpenBookBroadcastEmail?.(b.id)}
                               className="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-white rounded-lg transition-all cursor-pointer shadow-none hover:shadow-xs"
                               title="Gửi Gmail giới thiệu riêng cuốn sách này tới độc giả"
                             >
@@ -1448,23 +1439,6 @@ export default function LibrarianView({ user }) {
           setMsg(data.message);
         }}
       />
-
-      {/* Book Broadcast Email via Gmail Modal (Lazy-loaded on demand) */}
-      {isBroadcastEmailOpen && (
-        <Suspense fallback={null}>
-          <BookBroadcastEmailModal
-            isOpen={isBroadcastEmailOpen}
-            onClose={() => {
-              setIsBroadcastEmailOpen(false);
-              setSelectedBookForBroadcast(null);
-            }}
-            preselectedBookId={selectedBookForBroadcast}
-            onBroadcastSuccess={(data) => {
-              setMsg(data.message);
-            }}
-          />
-        </Suspense>
-      )}
     </div>
   );
 }

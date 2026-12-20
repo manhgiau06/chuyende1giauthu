@@ -58,13 +58,6 @@ export async function POST(request) {
       }
       itemPrice = Number(titleObj.price_stones) || 0;
       itemName = titleObj.name;
-    } else {
-      const avatar = await queryOne('SELECT id, name, price_stones, is_active FROM avatars WHERE id = ? LIMIT 1', [item_id]);
-      if (!avatar || avatar.is_active === 0) {
-        return NextResponse.json({ message: 'Avatar không tồn tại hoặc đã ngừng mở bán' }, { status: 404 });
-      }
-      itemPrice = Number(avatar.price_stones) || 0;
-      itemName = avatar.name;
     }
 
     // Check balance
