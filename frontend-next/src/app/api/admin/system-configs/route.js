@@ -8,7 +8,7 @@ export async function GET(request) {
     const { errorResponse } = await requireRole(request, ['admin']);
     if (errorResponse) return errorResponse;
 
-    const configs = await query('SELECT * FROM system_configs ORDER BY id ASC');
+    const configs = await query("SELECT * FROM system_configs WHERE `key` != 'hero_banner_slides' ORDER BY id ASC");
     return NextResponse.json({ configs });
   } catch (err) {
     console.error('System configs GET error:', err);
@@ -44,7 +44,7 @@ export async function POST(request) {
       }
     }
 
-    const updated = await query('SELECT * FROM system_configs ORDER BY id ASC');
+    const updated = await query("SELECT * FROM system_configs WHERE `key` != 'hero_banner_slides' ORDER BY id ASC");
 
     return NextResponse.json({
       message: 'Cập nhật tham số hệ thống thành công!',

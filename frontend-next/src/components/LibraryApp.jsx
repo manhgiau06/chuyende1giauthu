@@ -9,6 +9,7 @@ import api from '../api';
 import Navbar from './Navbar';
 import LoginGate from './LoginGate';
 import BookCard from './BookCard';
+import HeroBannerCarousel from './HeroBannerCarousel';
 import HomepageHighlights from './HomepageHighlights';
 import ContinueReadingBar from './ContinueReadingBar';
 
@@ -568,57 +569,18 @@ export default function App() {
           /* CATALOG VIEW */
           <main className="max-w-7xl mx-auto px-4 pb-16 space-y-6">
             
-            {/* 1. Adaptive Editorial Hero Banner (Tông tím pastel dịu mắt cho Sáng & Navy cho Tối) */}
-            <div
-              data-keep-dark={theme === 'dark' ? 'true' : undefined}
-              className={`p-5 sm:p-8 md:p-12 relative overflow-hidden rounded-2xl sm:rounded-3xl transition-all duration-300 ${
-                theme === 'light'
-                  ? 'bg-gradient-to-br from-[#E4D9F7] via-[#EFEAF9] to-[#E6DCF8] text-[#1E1538] border border-[#D4C7EE] shadow-md'
-                  : 'bg-gradient-to-r from-[#1E293B] via-[#24354A] to-[#1E293B] text-white border border-stone-700/60 shadow-xl'
-              }`}
-            >
-              {/* Subtle ambient lighting */}
-              <div className={`absolute -right-20 -bottom-20 w-80 h-80 rounded-full blur-3xl pointer-events-none ${theme === 'light' ? 'bg-purple-400/20' : 'bg-amber-500/15'}`} />
-              <div className={`absolute left-1/3 top-0 w-96 h-96 rounded-full blur-3xl pointer-events-none ${theme === 'light' ? 'bg-indigo-400/15' : 'bg-blue-500/15'}`} />
-
-              <div className="max-w-2xl space-y-3 sm:space-y-4 relative z-10">
-                <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 backdrop-blur-md text-[11px] sm:text-xs font-bold rounded-full border shadow-sm ${
-                    theme === 'light'
-                      ? 'bg-violet-200/80 text-violet-900 border-violet-300/90'
-                      : 'bg-white/10 text-amber-200 border-white/15'
-                  }`}
-                >
-                  <Sparkles className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${theme === 'light' ? 'text-violet-700' : 'text-amber-300'}`} /> 
-                  <span>Không Gian Tri Thức & Xuất Bản Chuẩn Biên Tập</span>
-                </span>
-                
-                <h1 className={`font-serif-book text-2xl sm:text-4xl md:text-5xl font-bold leading-tight tracking-tight ${theme === 'light' ? 'text-[#1E1538]' : 'text-white'}`}>
-                  Đắm Mình Vào Từng Trang Sách, <br className="hidden sm:inline" />
-                  <span className={`italic ${theme === 'light' ? 'text-violet-700' : 'text-amber-400'}`}>Mượn Tiện Lợi & Mua Chu Đáo</span>
-                </h1>
-                
-                <p className={`text-sm md:text-base leading-relaxed font-sans-book ${theme === 'light' ? 'text-[#433763]' : 'text-slate-200'}`}>
-                  Trải nghiệm mượn sách giấy trực tuyến, lật xem thử 20 trang đầu trước khi chọn, hỗ trợ bọc sách plastic chống ẩm và thanh toán chuyển khoản tự động 24/7.
-                </p>
-
-                {/* Editorial Stat Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 text-xs">
-                  <div className={`p-3 backdrop-blur-md rounded-2xl border ${theme === 'light' ? 'bg-[#F6F3FC]/90 border-[#D6CBF0] shadow-xs' : 'bg-white/10 border-white/15'}`}>
-                    <div className={`font-serif-book font-bold text-lg ${theme === 'light' ? 'text-violet-700' : 'text-amber-300'}`}>Tỷ Lệ 2:3</div>
-                    <div className={`text-[11px] mt-0.5 ${theme === 'light' ? 'text-[#4C406B]' : 'text-slate-200'}`}>Khung ảnh bìa chuẩn biên tập</div>
-                  </div>
-                  <div className={`p-3 backdrop-blur-md rounded-2xl border ${theme === 'light' ? 'bg-[#F6F3FC]/90 border-[#D6CBF0] shadow-xs' : 'bg-white/10 border-white/15'}`}>
-                    <div className={`font-serif-book font-bold text-lg ${theme === 'light' ? 'text-emerald-700' : 'text-emerald-300'}`}>Look Inside</div>
-                    <div className={`text-[11px] mt-0.5 ${theme === 'light' ? 'text-[#4C406B]' : 'text-slate-200'}`}>Đọc thử trích đoạn trước khi mua</div>
-                  </div>
-                  <div className={`p-3 backdrop-blur-md rounded-2xl border ${theme === 'light' ? 'bg-[#F6F3FC]/90 border-[#D6CBF0] shadow-xs' : 'bg-white/10 border-white/15'}`}>
-                    <div className={`font-serif-book font-bold text-lg ${theme === 'light' ? 'text-indigo-700' : 'text-sky-300'}`}>Freeship 200k</div>
-                    <div className={`text-[11px] mt-0.5 ${theme === 'light' ? 'text-[#4C406B]' : 'text-slate-200'}`}>Tiến trình nhận quà vận chuyển</div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* 1. Interactive Auto-Sliding Hero Banner (Images, Videos & Moving Cover Filmstrip) */}
+            <HeroBannerCarousel
+              catalogBooks={allCatalogBooks}
+              theme={theme}
+              user={user}
+              onSelectBook={handleSelectBook}
+              onOpenFlipbook={handleOpenFlipbook}
+              onExploreCatalog={() => {
+                const el = document.getElementById('catalog-books-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            />
 
             {/* 1.5. Flash Sale Countdown & Personalized Recommendations */}
             {!debouncedKeyword && !selectedCategory && currentPage === 1 && availabilityFilter === 'all' && priceRange === 'all' && publisherFilter === 'all' && (
@@ -633,7 +595,7 @@ export default function App() {
             )}
 
             {/* 2. Breadcrumbs Navigation (Thanh điều hướng phân cấp) */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-1 text-xs">
+            <div id="catalog-books-section" className="flex flex-wrap items-center justify-between gap-2 px-1 py-1 text-xs scroll-mt-24">
               <nav className="flex items-center gap-1.5 text-slate-400 font-medium">
                 <button 
                   onClick={resetAllFilters}

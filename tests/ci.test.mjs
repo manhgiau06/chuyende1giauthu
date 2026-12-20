@@ -187,6 +187,36 @@ test('Đăng nhập Google (GIS): xác thực chữ ký RS256 JWKS ở backend &
   assert.match(loginGate, /accounts\.google\.com\/gsi\/client/, 'LoginGate phải nạp Google Identity Services SDK');
 });
 
+test('Banner Trình Chiếu Tự Động (Ảnh & Video): Carousel tự chạy, băng chuyền marquee & API RBAC', () => {
+  const carousel = fs.readFileSync(
+    path.join(rootDir, 'frontend', 'src', 'components', 'HeroBannerCarousel.jsx'),
+    'utf8'
+  );
+  assert.match(carousel, /<video/, 'HeroBannerCarousel phải hỗ trợ trình chiếu thẻ <video>');
+  assert.match(carousel, /hero-marquee-track-left/, 'HeroBannerCarousel phải có băng chuyền bìa tự chạy ngang');
+  assert.match(carousel, /onTouchStart=/, 'HeroBannerCarousel phải hỗ trợ vuốt cảm ứng mobile');
+  assert.match(carousel, /BannerManagerModal/, 'HeroBannerCarousel phải tích hợp BannerManagerModal lazy-load');
+
+  const bannerApi = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'banner-slides', 'route.js'),
+    'utf8'
+  );
+  assert.match(bannerApi, /requireRole\(request,\s*\['admin',\s*'librarian'\]\)/, 'POST /api/banner-slides phải giới hạn quyền admin/librarian');
+  assert.match(bannerApi, /saveUploadedBannerMedia/, 'POST /api/banner-slides phải hỗ trợ tải lên ảnh/video');
+  assert.match(bannerApi, /DEFAULT_BANNER_SLIDES/, 'API /api/banner-slides phải có 3 video trailer mặc định');
+
+  for (const file of ['trailer-shonen-legends.mp4', 'trailer-seinen-classics.mp4', 'trailer-fantasy-collection.mp4']) {
+    assert.ok(
+      fs.existsSync(path.join(rootDir, 'frontend', 'public', 'banners', file)),
+      `Thiếu video mẫu frontend/public/banners/${file}`
+    );
+    assert.ok(
+      fs.existsSync(path.join(rootDir, 'frontend-next', 'public', 'banners', file)),
+      `Thiếu video mẫu frontend-next/public/banners/${file}`
+    );
+  }
+});
+
 test('Khách vãng lai xem truyện tự do: không khóa màn hình đăng nhập ban đầu, bật modal đăng nhập khi bấm chức năng cần tài khoản', () => {
   const appSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'App.jsx'), 'utf8');
   assert.doesNotMatch(

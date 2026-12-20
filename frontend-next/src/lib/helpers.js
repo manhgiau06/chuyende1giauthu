@@ -22,8 +22,58 @@ export async function parseRequestData(request) {
 }
 
 const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg']);
-const ALLOWED_FOLDERS = new Set(['covers', 'avatars', 'frames', 'chapters']);
+const ALLOWED_VIDEO_EXTS = new Set(['.mp4', '.webm', '.mov']);
+const ALLOWED_FOLDERS = new Set(['covers', 'avatars', 'frames', 'chapters', 'banners']);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
+const MAX_BANNER_IMAGE_BYTES = 8 * 1024 * 1024; // 8MB
+const MAX_BANNER_VIDEO_BYTES = 30 * 1024 * 1024; // 30MB
+
+export async function saveUploadedBannerMedia(file) {
+  if (!file || typeof file === 'string' || !file.arrayBuffer) return null;
+
+  const rawExt = (path.extname(file.name || '') || '').toLowerCase();
+  const isVideo = ALLOWED_VIDEO_EXTS.has(rawExt) || (file.type && file.type.startsWith('video/'));
+  const isImage = ALLOWED_IMAGE_EXTS.has(rawExt) || (file.type && file.type.startsWith('image/'));
+
+  if (!isVideo && !isImage) {
+    throw new Error('Định dạng không hợp lệ! Chỉ chấp nhận ảnh (JPG, PNG, WEBP, GIF) hoặc video (MP4, WEBM, MOV).');
+  }
+
+  const finalExt = rawExt || (isVideo ? '.mp4' : '.jpg');
+  if (isVideo && !ALLOWED_VIDEO_EXTS.has(finalExt)) {
+    throw new Error('Định dạng video không hợp lệ (chỉ chấp nhận MP4, WEBM, MOV).');
+  }
+  if (!isVideo && !ALLOWED_IMAGE_EXTS.has(finalExt)) {
+    throw new Error('Định dạng ảnh không hợp lệ (chỉ chấp nhận JPG, PNG, WEBP, GIF, SVG).');
+  }
+
+  const bytes = await file.arrayBuffer();
+  if (!bytes || bytes.byteLength === 0) return null;
+
+  const limit = isVideo ? MAX_BANNER_VIDEO_BYTES : MAX_BANNER_IMAGE_BYTES;
+  if (bytes.byteLength > limit) {
+    throw new Error(isVideo ? 'Dung lượng video tối đa là 30MB.' : 'Dung lượng ảnh banner tối đa là 8MB.');
+  }
+
+  const buffer = Buffer.from(bytes);
+  const filename = `banner_${Date.now()}_${Math.random().toString(36).slice(2, 8)}${finalExt}`;
+  const targetDir = path.join(process.cwd(), 'public', 'storage', 'banners');
+  await fs.mkdir(targetDir, { recursive: true });
+  await fs.writeFile(path.join(targetDir, filename), buffer);
+
+  try {
+    const viteTargetDir = path.join(process.cwd(), '..', 'frontend', 'public', 'storage', 'banners');
+    await fs.mkdir(viteTargetDir, { recursive: true });
+    await fs.writeFile(path.join(viteTargetDir, filename), buffer);
+  } catch (e) {
+    // ignore in container where frontend/ is separate
+  }
+
+  return {
+    url: `/storage/banners/${filename}`,
+    media_type: isVideo ? 'video' : 'image',
+  };
+}
 
 export async function saveUploadedFile(file, folder = 'covers') {
   if (!file || typeof file === 'string' || !file.arrayBuffer) return null;

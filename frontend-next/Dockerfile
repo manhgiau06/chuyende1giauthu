@@ -14,8 +14,8 @@ RUN npm install
 # [4] Phần HAY ĐỔI để dưới cùng: code của app (.dockerignore đã loại node_modules, .next, .env)
 COPY . .
 
-# [5] Đảm bảo thư mục lưu ảnh upload tồn tại
-RUN mkdir -p public/storage/covers public/storage/avatars
+# [5] Đảm bảo thư mục lưu ảnh/video upload tồn tại
+RUN mkdir -p public/storage/covers public/storage/avatars public/storage/banners
 
 # [6] Ghi chú: Backend nghe cổng 8000 (trên mọi địa chỉ 0.0.0.0)
 EXPOSE 8000
