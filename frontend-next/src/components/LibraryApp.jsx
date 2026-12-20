@@ -40,7 +40,15 @@ const ChatGroupsModal = lazy(() => import('./ChatGroupsModal'));
 
 export default function App() {
   const [user, setUser] = useState(null);
-  const [authChecking, setAuthChecking] = useState(true);
+  const [authChecking, setAuthChecking] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && Boolean(localStorage.getItem('token'));
+    } catch {
+      return false;
+    }
+  });
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authPromptMessage, setAuthPromptMessage] = useState('');
   const [activeTab, setActiveTab] = useState('catalog'); // 'catalog', 'librarian', 'admin'
   const [books, setBooks] = useState([]);
   const [catalogPool, setCatalogPool] = useState([]);
@@ -205,6 +213,20 @@ export default function App() {
     setTimeout(() => setToast(''), 3000);
   };
 
+  const openLoginModal = (message = '') => {
+    setAuthPromptMessage(typeof message === 'string' ? message : '');
+    setIsAuthModalOpen(true);
+  };
+
+  const requireLogin = (message, action) => {
+    if (!user) {
+      openLoginModal(message);
+      return false;
+    }
+    if (action) action();
+    return true;
+  };
+
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart]);
@@ -264,7 +286,7 @@ export default function App() {
   };
 
   const handleToggleWishlist = async (bookId) => {
-    if (!user) return;
+    if (!requireLogin('Vui lòng đăng nhập để lưu truyện vào danh sách yêu thích!')) return;
     try {
       const res = await api.post(`/wishlist/${bookId}/toggle`);
       if (res.data.is_wishlisted) {
@@ -350,11 +372,28 @@ export default function App() {
     setWishlistBookIds([]);
     setNotificationCount(0);
     setActiveTab('catalog');
+    setIsMyBorrowsOpen(false);
+    setIsCartOpen(false);
+    setIsProfileOpen(false);
+    setIsWishlistOpen(false);
+    setIsNotificationLogOpen(false);
+    setIsDigitalCardOpen(false);
+    setIsFindBookOpen(false);
+    setIsAvatarFrameOpen(false);
+    setIsDailyCheckinOpen(false);
+    setIsShopOpen(false);
+    setIsLuckyWheelOpen(false);
+    setIsChatGroupsOpen(false);
+    setIsCategoryManageOpen(false);
+    setIsAddBookOpen(false);
+    setIsSendNotificationOpen(false);
+    setIsBroadcastEmailOpen(false);
+    setPaymentInfo(null);
     showToast('Đã đăng xuất thành công!');
   };
 
   const handleBorrowBook = async (book) => {
-    if (!user) return;
+    if (!requireLogin('Vui lòng đăng nhập để mượn sách giấy!')) return false;
     try {
       const res = await api.post('/borrow-tickets', {
         book_ids: [book.id],
@@ -362,17 +401,19 @@ export default function App() {
       showToast('Đã gửi yêu cầu mượn sách thành công! Vui lòng đợi thủ thư duyệt.');
       fetchBooks();
       fetchCatalogPool();
+      return true;
     } catch (err) {
       alert(err.response?.data?.message || 'Không thể mượn sách!');
+      return false;
     }
   };
 
   // 5. Slide-out Mini Cart trigger immediately upon Add to Cart (Chỉ dành cho Độc giả)
   const handleAddToCart = (book) => {
-    if (!user) return;
+    if (!requireLogin('Vui lòng đăng nhập để thêm sách vào giỏ hàng và đặt mua!')) return false;
     if (user.role !== 'reader') {
       showToast('Chỉ tài khoản Độc giả mới được mua sách! Thủ thư & Quản trị viên chỉ có quyền quản lý.');
-      return;
+      return false;
     }
     const existing = cart.find(item => item.id === book.id);
     if (existing) {
@@ -382,6 +423,7 @@ export default function App() {
     }
     showToast(`Đã thêm '${book.title}' vào giỏ hàng!`);
     setIsCartOpen(true); // Open Slide-out Mini Cart Drawer
+    return true;
   };
 
   const handleUpdateCartQuantity = (bookId, newQty) => {
@@ -397,6 +439,7 @@ export default function App() {
   };
 
   const handleOpenPayment = async (type, id) => {
+    if (!requireLogin('Vui lòng đăng nhập để thanh toán!')) return;
     try {
       const res = await api.post('/payments/create', {
         type,
@@ -435,25 +478,10 @@ export default function App() {
 
   if (authChecking) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center p-4">
-        <div className="w-10 h-10 border-4 border-amber-600 border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-xs font-bold text-slate-600">Đang khởi tạo thư viện tri thức...</p>
+      <div className="min-h-screen bg-[#0B0F17] flex flex-col items-center justify-center p-4">
+        <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-3" />
+        <p className="text-xs font-bold text-slate-300">Đang khởi tạo thư viện tri thức...</p>
       </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <LoginGate
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onLoginSuccess={(loggedUser) => {
-          setUser(loggedUser);
-          fetchWishlistIds();
-          fetchNotificationCount();
-          showToast(`Đăng nhập thành công với vai trò: ${loggedUser.role}`);
-        }}
-      />
     );
   }
 
@@ -465,52 +493,53 @@ export default function App() {
           user={user}
           theme={theme}
           onToggleTheme={handleToggleTheme}
+          onOpenAuth={() => openLoginModal('')}
           onLogout={handleLogout}
-          cartCount={cart.reduce((sum, item) => sum + (item.quantity || 1), 0)}
+          cartCount={user ? cart.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0}
           notificationCount={notificationCount}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
-          onOpenCart={() => {
+          onOpenCart={() => requireLogin('Vui lòng đăng nhập để xem giỏ hàng và đặt mua sách!', () => {
             if (user && user.role !== 'reader') {
               showToast('Chỉ tài khoản Độc giả mới có giỏ hàng mua sách!');
               return;
             }
             setIsCartOpen(true);
-          }}
-          onOpenMyBorrows={() => setIsMyBorrowsOpen(true)}
+          })}
+          onOpenMyBorrows={() => requireLogin('Vui lòng đăng nhập để xem Tủ Truyện & Đơn Mua của bạn!', () => setIsMyBorrowsOpen(true))}
           onOpenTrackDelivery={() => setIsTrackDeliveryOpen(true)}
-          onOpenProfile={() => setIsProfileOpen(true)}
-          onOpenAddCategory={() => setIsCategoryManageOpen(true)}
-          onOpenAddBook={() => setIsAddBookOpen(true)}
-          onOpenSendNotification={() => setIsSendNotificationOpen(true)}
-          onOpenBookBroadcastEmail={() => handleOpenBroadcastEmail(null)}
-          onOpenWishlist={() => setIsWishlistOpen(true)}
-          onOpenNotifications={() => {
+          onOpenProfile={() => requireLogin('Vui lòng đăng nhập để xem hồ sơ cá nhân!', () => setIsProfileOpen(true))}
+          onOpenAddCategory={() => requireLogin('Vui lòng đăng nhập tài khoản quản trị để quản lý thể loại!', () => setIsCategoryManageOpen(true))}
+          onOpenAddBook={() => requireLogin('Vui lòng đăng nhập tài khoản quản trị để thêm sách mới!', () => setIsAddBookOpen(true))}
+          onOpenSendNotification={() => requireLogin('Vui lòng đăng nhập để gửi thông báo!', () => setIsSendNotificationOpen(true))}
+          onOpenBookBroadcastEmail={() => requireLogin('Vui lòng đăng nhập để gửi email giới thiệu sách!', () => handleOpenBroadcastEmail(null))}
+          onOpenWishlist={() => requireLogin('Vui lòng đăng nhập để xem danh sách truyện yêu thích!', () => setIsWishlistOpen(true))}
+          onOpenNotifications={() => requireLogin('Vui lòng đăng nhập để xem thông báo tài khoản!', () => {
             setIsNotificationLogOpen(true);
             setNotificationCount(0);
-          }}
-          onOpenDigitalCard={() => setIsDigitalCardOpen(true)}
-          onOpenFindBook={() => setIsFindBookOpen(true)}
-          onOpenAvatarFrames={() => setIsAvatarFrameOpen(true)}
-          onOpenDailyCheckin={() => {
+          })}
+          onOpenDigitalCard={() => requireLogin('Vui lòng đăng nhập để xem Thẻ Thư Viện Số QR của bạn!', () => setIsDigitalCardOpen(true))}
+          onOpenFindBook={() => requireLogin('Vui lòng đăng nhập để gửi yêu cầu nhờ Thủ thư tìm sách!', () => setIsFindBookOpen(true))}
+          onOpenAvatarFrames={() => requireLogin('Vui lòng đăng nhập để mở Tủ Đồ Khung Viền & Danh Hiệu!', () => setIsAvatarFrameOpen(true))}
+          onOpenDailyCheckin={() => requireLogin('Vui lòng đăng nhập để điểm danh hàng ngày nhận Linh Thạch!', () => {
             if (user && user.role !== 'reader') return;
             setIsDailyCheckinOpen(true);
-          }}
+          })}
           onOpenReleaseSchedule={() => setIsReleaseScheduleOpen(true)}
-          onOpenShop={() => {
+          onOpenShop={() => requireLogin('Vui lòng đăng nhập để vào Tiệm Linh Thạch đổi bảo vật & voucher!', () => {
             if (user && user.role !== 'reader') {
               setIsAvatarFrameOpen(true);
               showToast('Tài khoản Quản trị/Thủ thư đã mở khóa miễn phí 100% Khung & Danh Hiệu!');
               return;
             }
             setIsShopOpen(true);
-          }}
+          })}
           onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
-          onOpenLuckyWheel={() => {
+          onOpenLuckyWheel={() => requireLogin('Vui lòng đăng nhập để quay Vòng Quay Bảo Khố nhận Linh Thạch!', () => {
             if (user && user.role !== 'reader') return;
             setIsLuckyWheelOpen(true);
-          }}
-          onOpenChatGroups={() => setIsChatGroupsOpen(true)}
+          })}
+          onOpenChatGroups={() => requireLogin('Vui lòng đăng nhập để tham gia Nhóm Chat Cộng Đồng!', () => setIsChatGroupsOpen(true))}
           searchKeyword={searchKeyword}
           setSearchKeyword={setSearchKeyword}
           allBooks={allCatalogBooks}
@@ -719,7 +748,7 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-3 ml-auto">
                     <button
                       type="button"
-                      onClick={() => setIsFindBookOpen(true)}
+                      onClick={() => requireLogin('Vui lòng đăng nhập để gửi yêu cầu nhờ Thủ thư tìm sách!', () => setIsFindBookOpen(true))}
                       className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-extrabold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
                       title="Không tìm thấy sách bạn cần? Nhờ Thủ thư tìm giúp và báo khi có sách!"
                     >
@@ -826,7 +855,7 @@ export default function App() {
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setIsFindBookOpen(true)}
+                    onClick={() => requireLogin('Vui lòng đăng nhập để gửi yêu cầu nhờ Thủ thư tìm sách!', () => setIsFindBookOpen(true))}
                     className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-extrabold rounded-2xl shadow-md inline-flex items-center gap-2 cursor-pointer"
                   >
                     <Search className="w-4 h-4" />
@@ -928,6 +957,7 @@ export default function App() {
             }}
             onBorrow={handleBorrowBook}
             onAddToCart={handleAddToCart}
+            onRequireLogin={openLoginModal}
             user={user}
             onUpdateUser={setUser}
             onFilterByAuthor={(author) => {
@@ -1102,6 +1132,7 @@ export default function App() {
             isOpen={isReleaseScheduleOpen}
             onClose={() => setIsReleaseScheduleOpen(false)}
             onSelectBook={handleSelectBook}
+            onRequireLogin={openLoginModal}
             user={user}
             allBooks={allCatalogBooks}
           />
@@ -1204,6 +1235,28 @@ export default function App() {
       </Suspense>
 
       <ContinueReadingBar onSelectBook={handleOpenFlipbook} />
+
+      {/* On-demand Login Modal when guest clicks a feature requiring authentication */}
+      {isAuthModalOpen && !user && (
+        <LoginGate
+          isModal
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          promptMessage={authPromptMessage}
+          onClose={() => {
+            setIsAuthModalOpen(false);
+            setAuthPromptMessage('');
+          }}
+          onLoginSuccess={(loggedUser) => {
+            setUser(loggedUser);
+            setIsAuthModalOpen(false);
+            setAuthPromptMessage('');
+            fetchWishlistIds();
+            fetchNotificationCount();
+            showToast(`Đăng nhập thành công với vai trò: ${loggedUser.role}`);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -78,7 +78,7 @@ export default function BookCard({
         </div>
 
         {/* Wishlist Heart Button on Top-Right */}
-        {user && user.role === 'reader' && (
+        {(!user || user.role === 'reader') && (
           <button
             type="button"
             onClick={(e) => {

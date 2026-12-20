@@ -186,3 +186,19 @@ test('Đăng nhập Google (GIS): xác thực chữ ký RS256 JWKS ở backend &
   assert.match(loginGate, /\/auth\/google\/config/, 'LoginGate phải lấy GOOGLE_CLIENT_ID từ /api/auth/google/config');
   assert.match(loginGate, /accounts\.google\.com\/gsi\/client/, 'LoginGate phải nạp Google Identity Services SDK');
 });
+
+test('Khách vãng lai xem truyện tự do: không khóa màn hình đăng nhập ban đầu, bật modal đăng nhập khi bấm chức năng cần tài khoản', () => {
+  const appSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'App.jsx'), 'utf8');
+  assert.doesNotMatch(
+    appSrc,
+    /if\s*\(\s*!user\s*\)\s*\{\s*return\s*\(\s*<LoginGate/,
+    'App.jsx không được chặn toàn màn hình bằng LoginGate khi chưa đăng nhập'
+  );
+  assert.match(appSrc, /const\s+requireLogin\s*=/, 'App.jsx phải có hàm requireLogin bảo vệ các chức năng cần đăng nhập');
+  assert.match(appSrc, /<LoginGate[\s\S]*?isModal/, 'App.jsx phải hiển thị LoginGate ở chế độ isModal khi khách bấm chức năng cần đăng nhập');
+
+  const loginGate = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'LoginGate.jsx'), 'utf8');
+  assert.match(loginGate, /isModal/, 'LoginGate phải hỗ trợ chế độ isModal');
+  assert.match(loginGate, /onClose/, 'LoginGate modal phải có nút đóng onClose');
+  assert.match(loginGate, /promptMessage/, 'LoginGate modal phải hiển thị thông báo ngữ cảnh promptMessage');
+});

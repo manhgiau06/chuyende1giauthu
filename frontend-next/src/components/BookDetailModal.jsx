@@ -97,6 +97,7 @@ export default function BookDetailModal({
   onOpenFlipbook,
   onBorrow, 
   onAddToCart, 
+  onRequireLogin,
   user,
   onUpdateUser,
   onFilterByAuthor,
@@ -238,7 +239,11 @@ export default function BookDetailModal({
 
   const handleReserveBook = async () => {
     if (!user) {
-      alert('Vui lòng đăng nhập để sử dụng tính năng đặt trước sách!');
+      if (onRequireLogin) {
+        onRequireLogin('Vui lòng đăng nhập để đặt trước sách (xếp hàng tự động)!');
+      } else {
+        alert('Vui lòng đăng nhập để sử dụng tính năng đặt trước sách!');
+      }
       return;
     }
     if (user.role !== 'reader') {
@@ -480,7 +485,7 @@ export default function BookDetailModal({
             <div className="flex flex-wrap gap-2.5 pt-2">
               {borrowCount > 0 ? (
                 <button
-                  onClick={() => { onBorrow(book); onClose(); }}
+                  onClick={() => { onBorrow(book); if (user) onClose(); }}
                   className="py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-md flex-1 cursor-pointer transition-all"
                 >
                   <Bookmark className="w-4 h-4" /> Mượn Sách Giấy ({borrowCount} bản sẵn sàng)
@@ -500,7 +505,7 @@ export default function BookDetailModal({
                 <button
                   onClick={() => { 
                     onAddToCart({ ...book, sale_price: basePrice }); 
-                    onClose(); 
+                    if (user) onClose(); 
                   }}
                   disabled={stockCount <= 0}
                   className="py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-md flex-1 cursor-pointer transition-all disabled:opacity-50"
@@ -941,8 +946,17 @@ export default function BookDetailModal({
               </div>
             </form>
           ) : (
-            <div className="p-3 bg-[#131B2E] rounded-xl text-center text-xs text-slate-400 border border-slate-700/60">
-              Đăng nhập để bình luận, gắn Sticker Anime và nhận thưởng Tu Vi!
+            <div className="p-3.5 bg-[#131B2E] rounded-xl text-center text-xs text-slate-300 border border-slate-700/60 flex flex-wrap items-center justify-center gap-3">
+              <span>Đăng nhập để bình luận, gắn Sticker Anime và nhận thưởng Tu Vi!</span>
+              {onRequireLogin && (
+                <button
+                  type="button"
+                  onClick={() => onRequireLogin('Vui lòng đăng nhập để viết bình luận và đánh giá truyện!')}
+                  className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-all cursor-pointer shadow-sm"
+                >
+                  Đăng nhập để bình luận
+                </button>
+              )}
             </div>
           )}
 
@@ -1037,7 +1051,7 @@ export default function BookDetailModal({
           <div className="flex gap-2">
             {borrowCount > 0 ? (
               <button
-                onClick={() => { onBorrow(book); onClose(); }}
+                onClick={() => { onBorrow(book); if (user) onClose(); }}
                 className="py-2.5 px-3 bg-blue-600 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm"
               >
                 <Bookmark className="w-3.5 h-3.5" /> Mượn
@@ -1055,7 +1069,7 @@ export default function BookDetailModal({
               <button
                 onClick={() => { 
                   onAddToCart({ ...book, sale_price: basePrice }); 
-                  onClose(); 
+                  if (user) onClose(); 
                 }}
                 disabled={stockCount <= 0}
                 className="py-2.5 px-3 bg-[#0D9488] text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm disabled:opacity-50"

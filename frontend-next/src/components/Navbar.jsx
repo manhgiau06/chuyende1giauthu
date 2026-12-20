@@ -367,14 +367,14 @@ export default function Navbar({
         {/* ========================================================================= */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
 
-          {/* Shop Linh Thạch (Chỉ hiển thị cho Độc giả hoặc Khách) */}
+          {/* Shop Linh Thạch (Hiển thị cho Độc giả và Khách — Khách bấm sẽ mở bảng đăng nhập) */}
           {isReader && (
             <button
               onClick={() => {
-                if (!user && onOpenAuth) {
-                  onOpenAuth();
-                } else if (onOpenShop) {
+                if (onOpenShop) {
                   onOpenShop();
+                } else if (!user && onOpenAuth) {
+                  onOpenAuth();
                 }
               }}
               className="h-8.5 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500/20 via-yellow-500/20 to-cyan-500/15 hover:from-amber-500/30 hover:to-yellow-500/30 text-amber-300 border border-amber-500/40 hover:border-amber-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
@@ -391,8 +391,8 @@ export default function Navbar({
             </button>
           )}
 
-          {/* Báo Danh Button (Chỉ hiển thị cho Độc giả đã đăng nhập) */}
-          {user && user.role === 'reader' && (
+          {/* Báo Danh Button (Hiển thị cho Độc giả và Khách — Khách bấm sẽ mở bảng đăng nhập) */}
+          {isReader && onOpenDailyCheckin && (
             <button
               onClick={onOpenDailyCheckin}
               className="h-9 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-orange-500/20 to-amber-500/20 hover:from-orange-500/30 text-orange-300 border border-orange-500/40 hover:border-orange-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
@@ -416,7 +416,7 @@ export default function Navbar({
           )}
 
           {/* Nút Mở Nhóm Chat Cộng Đồng & Nghiệp Vụ */}
-          {user && onOpenChatGroups && (
+          {onOpenChatGroups && (
             <button
               onClick={onOpenChatGroups}
               className="h-9 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-blue-600/25 to-indigo-600/25 hover:from-blue-600/40 hover:to-indigo-600/40 text-blue-200 border border-blue-500/40 hover:border-blue-400 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
@@ -491,7 +491,7 @@ export default function Navbar({
                   </div>
                 </button>
 
-                {user && user.role === 'reader' && onOpenLuckyWheel && (
+                {isReader && onOpenLuckyWheel && (
                   <button
                     onClick={() => {
                       setIsServicesMenuOpen(false);
@@ -582,8 +582,8 @@ export default function Navbar({
             )}
           </button>
 
-          {/* Wishlist Button */}
-          {user && (
+          {/* Wishlist Button (Hiển thị cho Độc giả và Khách — Khách bấm sẽ mở bảng đăng nhập) */}
+          {isReader && onOpenWishlist && (
             <button
               onClick={onOpenWishlist}
               className="w-9 h-9 flex items-center justify-center bg-[#161F30] hover:bg-slate-800 border border-slate-700/80 rounded-xl transition-all text-slate-300 hover:text-rose-400 cursor-pointer shadow-xs"

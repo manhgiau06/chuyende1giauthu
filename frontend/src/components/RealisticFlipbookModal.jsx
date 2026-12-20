@@ -630,7 +630,7 @@ export default function RealisticFlipbookModal({
                   onClick={(e) => {
                     e.stopPropagation();
                     onBorrow(book);
-                    onClose();
+                    if (user) onClose();
                   }}
                   className="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                 >
@@ -643,7 +643,7 @@ export default function RealisticFlipbookModal({
                   onClick={(e) => {
                     e.stopPropagation();
                     onAddToCart(book);
-                    onClose();
+                    if (user) onClose();
                   }}
                   className="w-full py-2.5 px-4 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-bold text-xs shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                 >

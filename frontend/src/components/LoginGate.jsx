@@ -1,11 +1,18 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
-  Lock, Mail, User, Phone, MapPin, ArrowRight, Sparkles,
+  Lock, Mail, User, Phone, MapPin, ArrowRight, Sparkles, X,
   BookOpen, Shield, CheckCircle2, UserCheck, KeyRound, ArrowLeft, ShieldCheck, Sun, Moon
 } from 'lucide-react';
 import api from '../api';
 
-export default function LoginGate({ onLoginSuccess, theme = 'dark', onToggleTheme }) {
+export default function LoginGate({
+  onLoginSuccess,
+  theme = 'dark',
+  onToggleTheme,
+  isModal = false,
+  onClose,
+  promptMessage = '',
+}) {
   const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
   const [googleClientId, setGoogleClientId] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -31,6 +38,16 @@ export default function LoginGate({ onLoginSuccess, theme = 'dark', onToggleThem
   const [successMsg, setSuccessMsg] = useState('');
 
   const isLogin = mode === 'login';
+
+  // Close login modal on Escape key
+  useEffect(() => {
+    if (!isModal || !onClose) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isModal, onClose]);
 
   // Generate random magical glowing particles
   const particles = useMemo(() => {
@@ -226,9 +243,17 @@ export default function LoginGate({ onLoginSuccess, theme = 'dark', onToggleThem
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden select-none">
-      {/* Floating Light / Dark Theme Switcher on Login Screen */}
-      {onToggleTheme && (
+    <div
+      data-testid={isModal ? 'login-modal-overlay' : 'login-gate-screen'}
+      onClick={isModal && onClose ? (e) => { if (e.target === e.currentTarget) onClose(); } : undefined}
+      className={
+        isModal
+          ? 'fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto select-none animate-in fade-in duration-200'
+          : 'min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden select-none'
+      }
+    >
+      {/* Floating Light / Dark Theme Switcher on Fullscreen Login Screen */}
+      {!isModal && onToggleTheme && (
         <button
           type="button"
           onClick={onToggleTheme}
@@ -250,46 +275,67 @@ export default function LoginGate({ onLoginSuccess, theme = 'dark', onToggleThem
         </button>
       )}
 
-      {/* ANIMATED BACKGROUND IMAGE & PARTICLES */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <img
-          src="/login-bg.jpg"
-          alt="Thư Viện Fantasy Background"
-          className="w-full h-full object-cover animate-pan-zoom scale-105 filter contrast-105 saturate-105"
-        />
-        <div
-          className={`absolute inset-0 transition-colors duration-300 ${
-            theme === 'light'
-              ? 'bg-gradient-to-t from-violet-950/25 via-transparent to-indigo-950/10'
-              : 'bg-gradient-to-t from-slate-950/70 via-slate-900/35 to-sky-950/30 backdrop-blur-[1.5px]'
-          }`}
-        />
-        {theme === 'dark' && (
-          <div className="absolute inset-0 bg-radial from-transparent via-slate-950/20 to-slate-950/60" />
-        )}
-
-        {particles.map((p) => (
-          <span
-            key={p.id}
-            className={`magic-particle-screen ${p.bg}`}
-            style={{
-              left: p.left,
-              width: p.size,
-              height: p.size,
-              animationDuration: p.duration,
-              animationDelay: p.delay,
-            }}
+      {/* ANIMATED BACKGROUND IMAGE & PARTICLES (Fullscreen mode only) */}
+      {!isModal && (
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <img
+            src="/login-bg.jpg"
+            alt="Thư Viện Fantasy Background"
+            className="w-full h-full object-cover animate-pan-zoom scale-105 filter contrast-105 saturate-105"
           />
-        ))}
-      </div>
+          <div
+            className={`absolute inset-0 transition-colors duration-300 ${
+              theme === 'light'
+                ? 'bg-gradient-to-t from-violet-950/25 via-transparent to-indigo-950/10'
+                : 'bg-gradient-to-t from-slate-950/70 via-slate-900/35 to-sky-950/30 backdrop-blur-[1.5px]'
+            }`}
+          />
+          {theme === 'dark' && (
+            <div className="absolute inset-0 bg-radial from-transparent via-slate-950/20 to-slate-950/60" />
+          )}
+
+          {particles.map((p) => (
+            <span
+              key={p.id}
+              className={`magic-particle-screen ${p.bg}`}
+              style={{
+                left: p.left,
+                width: p.size,
+                height: p.size,
+                animationDuration: p.duration,
+                animationDelay: p.delay,
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       {/* FLOATING GLASSMORPHISM LOGIN CARD */}
-      <div className="relative z-10 w-full max-w-md bg-[#131B2E]/95 backdrop-blur-2xl p-7 sm:p-9 rounded-[32px] border border-slate-700/80 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.8)] animate-float-gentle transition-all duration-300">
+      <div
+        className={`relative z-10 w-full max-w-md bg-[#131B2E]/95 backdrop-blur-2xl p-6 sm:p-8 rounded-[32px] border border-slate-700/80 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.8)] transition-all duration-300 ${
+          isModal ? 'my-auto max-h-[92dvh] overflow-y-auto' : 'sm:p-9 animate-float-gentle'
+        }`}
+      >
+        {/* Modal Close Button */}
+        {isModal && onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Đóng bảng đăng nhập"
+            title="Đóng bảng đăng nhập (Esc)"
+            className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+
         {/* Top Floating Glow Pill */}
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-lg shadow-blue-500/30 flex items-center gap-1.5 border border-blue-400/30">
-          <Sparkles className="w-3 h-3 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
-          <span>Hệ Thống Thư Viện Số</span>
-        </div>
+        {!isModal && (
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-lg shadow-blue-500/30 flex items-center gap-1.5 border border-blue-400/30">
+            <Sparkles className="w-3 h-3 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
+            <span>Hệ Thống Thư Viện Số</span>
+          </div>
+        )}
 
         {/* Brand Modern SVG Logo & Header */}
         <div className="text-center space-y-2.5 pt-1">
@@ -322,6 +368,14 @@ export default function LoginGate({ onLoginSuccess, theme = 'dark', onToggleThem
             </p>
           </div>
         </div>
+
+        {/* Context Prompt Banner when triggered by a protected action */}
+        {isModal && promptMessage && (
+          <div className="mt-3 p-2.5 bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs font-bold rounded-2xl text-center flex items-center justify-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>{promptMessage}</span>
+          </div>
+        )}
 
         {/* Alerts */}
         {successMsg && (
@@ -656,7 +710,7 @@ export default function LoginGate({ onLoginSuccess, theme = 'dark', onToggleThem
             )}
 
             {/* Toggle Login / Register */}
-            <div className="text-center pt-3">
+            <div className="text-center pt-3 space-y-2">
               <button
                 type="button"
                 onClick={() => { setMode(isLogin ? 'register' : 'login'); setError(''); setSuccessMsg(''); }}
@@ -668,6 +722,18 @@ export default function LoginGate({ onLoginSuccess, theme = 'dark', onToggleThem
                   <>Đã có tài khoản? <span>Đăng nhập ngay</span></>
                 )}
               </button>
+
+              {isModal && onClose && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                  >
+                    ← Tiếp tục xem truyện không cần đăng nhập
+                  </button>
+                </div>
+              )}
             </div>
           </>
         )}

@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Calendar, Clock, BookOpen, Bell, BellRing, Flame, Plus, Trash2 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 
-export default function ReleaseScheduleModal({ isOpen, onClose, onSelectBook, user, allBooks = [] }) {
+export default function ReleaseScheduleModal({ isOpen, onClose, onSelectBook, onRequireLogin, user, allBooks = [] }) {
   const [scheduleData, setScheduleData] = useState([]);
   const [currentDayId, setCurrentDayId] = useState(2);
   const [selectedDayId, setSelectedDayId] = useState(2);
@@ -43,7 +43,11 @@ export default function ReleaseScheduleModal({ isOpen, onClose, onSelectBook, us
 
   const handleToggleSubscribe = async (scheduleId) => {
     if (!user) {
-      setFeedback('Vui lòng đăng nhập để bật chuông báo tập mới!');
+      if (onRequireLogin) {
+        onRequireLogin('Vui lòng đăng nhập để bật chuông báo tập mới!');
+      } else {
+        setFeedback('Vui lòng đăng nhập để bật chuông báo tập mới!');
+      }
       return;
     }
     try {
