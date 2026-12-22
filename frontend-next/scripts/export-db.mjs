@@ -26,7 +26,12 @@ async function exportDatabase() {
         .join(', ');
       for (const r of rows) {
         const vals = Object.values(r)
-          .map((v) => pool.escape(v))
+          .map((v) => {
+            if (v !== null && typeof v === 'object' && !(v instanceof Date) && !Buffer.isBuffer(v)) {
+              return pool.escape(JSON.stringify(v));
+            }
+            return pool.escape(v);
+          })
           .join(', ');
         sql += `INSERT INTO ${pool.escapeId(table)} (${cols}) VALUES (${vals});\n`;
       }
