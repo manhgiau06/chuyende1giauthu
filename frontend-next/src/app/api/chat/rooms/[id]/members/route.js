@@ -31,11 +31,12 @@ export async function GET(request, { params }) {
       [roomId]
     );
 
+    const isViewerStaff = ['admin', 'librarian'].includes(user.role);
     const members = membersRows.map((r) => ({
       id: Number(r.id),
       user_id: Number(r.user_id),
       name: r.name,
-      email: r.email,
+      email: isViewerStaff || Number(r.user_id) === Number(user.id) ? r.email : null,
       role: r.role,
       member_role: r.member_role,
       can_send: Boolean(r.can_send),

@@ -25,9 +25,12 @@ import {
   AlertCircle,
   RefreshCw,
   ChevronLeft,
+  MessageCircle,
+  User,
 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
+import PublicUserProfileModal from './PublicUserProfileModal';
 
 const ROOM_ICONS = ['💬', '📢', '🛡️', '👑', '📚', '🔥', '⚡', '🎌', '💎', '🤝'];
 
@@ -49,6 +52,12 @@ const ROOM_TYPE_META = {
     badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
     desc: 'Chỉ các thành viên được Admin/Thủ thư thêm mới thấy',
     Icon: KeyRound,
+  },
+  direct: {
+    label: 'Tin nhắn riêng',
+    badge: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40',
+    desc: 'Trò chuyện riêng tư 1-1 giữa 2 người dùng',
+    Icon: MessageCircle,
   },
 };
 
@@ -111,9 +120,12 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
   const [addMemberRole, setAddMemberRole] = useState('member');
   const [addMemberCanSend, setAddMemberCanSend] = useState(true);
   const [memberSearch, setMemberSearch] = useState('');
+  const [profileUserId, setProfileUserId] = useState(null);
+  const [startingDm, setStartingDm] = useState(false);
 
   const messagesEndRef = useRef(null);
   const prevMsgCountRef = useRef(0);
+  const messageInputRef = useRef(null);
 
   const isStaff = Boolean(user && ['admin', 'librarian'].includes(user.role));
 
@@ -421,6 +433,36 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
     }
   };
 
+  const handleStartDirectMessage = async (targetUserId, targetName = '') => {
+    if (!targetUserId || Number(targetUserId) === Number(user?.id) || startingDm) return;
+    setStartingDm(true);
+    try {
+      const res = await api.post('/chat/direct', { target_user_id: Number(targetUserId) });
+      const dmRoom = res.data?.room;
+      if (dmRoom?.id) {
+        setProfileUserId(null);
+        setSubPanel('none');
+        if (roomTypeFilter !== 'all' && roomTypeFilter !== 'direct') {
+          setRoomTypeFilter('all');
+        }
+        setRooms((prev) => {
+          const exists = prev.some((r) => r.id === dmRoom.id);
+          return exists ? prev.map((r) => (r.id === dmRoom.id ? { ...r, ...dmRoom } : r)) : [dmRoom, ...prev];
+        });
+        setSelectedRoomId(dmRoom.id);
+        setMobileShowChat(true);
+        await fetchMessages(dmRoom.id);
+        fetchRooms(true);
+        showNotice(res.data?.message || `Đã mở hộp thư riêng với ${targetName || dmRoom.name}`);
+        setTimeout(() => messageInputRef.current?.focus(), 120);
+      }
+    } catch (err) {
+      showNotice(err.response?.data?.message || 'Không thể mở tin nhắn riêng lúc này.', 'error');
+    } finally {
+      setStartingDm(false);
+    }
+  };
+
   if (!isOpen) return null;
 
   const filteredRooms = rooms.filter((r) => {
@@ -557,6 +599,7 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
               <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
                 {[
                   { id: 'all', label: 'Tất cả' },
+                  { id: 'direct', label: 'Tin nhắn riêng' },
                   { id: 'public', label: 'Công khai' },
                   ...(isStaff ? [{ id: 'staff_only', label: 'Nội bộ' }] : []),
                   { id: 'private', label: 'Riêng tư' },
@@ -604,8 +647,17 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                           : 'bg-[#131B2E]/70 border-slate-800/90 hover:border-slate-700 hover:bg-[#161F30]'
                       }`}
                     >
-                      <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-lg shrink-0">
-                        {r.icon || '💬'}
+                      <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-lg shrink-0 overflow-visible">
+                        {r.room_type === 'direct' && r.peer_user ? (
+                          <AvatarFrame
+                            src={getImageUrl(r.peer_user.avatar_url)}
+                            frameUrl={getImageUrl(r.peer_user.avatar_frame_url)}
+                            alt={r.peer_user.name}
+                            size="sm"
+                          />
+                        ) : (
+                          r.icon || '💬'
+                        )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1">
@@ -712,7 +764,9 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                       <div>
                         <label className="text-xs font-bold text-slate-300 block mb-1.5">Phạm vi truy cập (Ai được thấy nhóm)</label>
                         <div className="space-y-2">
-                          {Object.entries(ROOM_TYPE_META).map(([key, meta]) => {
+                          {Object.entries(ROOM_TYPE_META)
+                            .filter(([key]) => key !== 'direct')
+                            .map(([key, meta]) => {
                             const IconComp = meta.Icon;
                             return (
                               <label
@@ -985,15 +1039,29 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <AvatarFrame
-                              src={getImageUrl(m.avatar_url)}
-                              frameUrl={getImageUrl(m.avatar_frame_url)}
-                              alt={m.name}
-                              size="sm"
-                            />
+                            <button
+                              type="button"
+                              onClick={() => setProfileUserId(m.user_id)}
+                              className="shrink-0 cursor-pointer hover:scale-105 transition-transform"
+                              title={`Xem trang cá nhân của ${m.name}`}
+                            >
+                              <AvatarFrame
+                                src={getImageUrl(m.avatar_url)}
+                                frameUrl={getImageUrl(m.avatar_frame_url)}
+                                alt={m.name}
+                                size="sm"
+                              />
+                            </button>
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="font-bold text-xs text-white">{m.name}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => setProfileUserId(m.user_id)}
+                                  className="font-bold text-xs text-white hover:text-blue-300 hover:underline cursor-pointer text-left"
+                                  title={`Xem trang cá nhân của ${m.name}`}
+                                >
+                                  {m.name}
+                                </button>
                                 {roleBadge(m.role, m.member_role)}
                                 {m.is_muted && (
                                   <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-600/30 text-rose-200 font-bold">
@@ -1006,62 +1074,90 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[10px] text-slate-400 font-mono truncate">{m.email}</div>
+                              {isStaff && (
+                                <div className="text-[10px] text-slate-400 font-mono truncate">{m.email}</div>
+                              )}
                             </div>
                           </div>
 
-                          {canEditThisMember && (
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <select
-                                value={m.member_role}
-                                onChange={(e) => handleUpdateMemberPerm(m.user_id, { member_role: e.target.value })}
-                                className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer"
-                                title="Phân quyền vai trò trong nhóm"
-                              >
-                                <option value="member">Thành viên</option>
-                                <option value="moderator">Phó nhóm</option>
-                                {(user.role === 'admin' || myPerms?.member_role === 'owner') && (
-                                  <option value="owner">Chủ nhóm</option>
-                                )}
-                              </select>
-
-                              <button
-                                onClick={() => handleUpdateMemberPerm(m.user_id, { can_send: !m.can_send })}
-                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1 cursor-pointer ${
-                                  m.can_send
-                                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
-                                    : 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25'
-                                }`}
-                                title="Bật/tắt quyền gửi tin nhắn"
-                              >
-                                {m.can_send ? <MessageSquare className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-                                {m.can_send ? 'Được chat' : 'Chỉ đọc'}
-                              </button>
-
-                              <button
-                                onClick={() => handleUpdateMemberPerm(m.user_id, { is_muted: !m.is_muted })}
-                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1 cursor-pointer ${
-                                  m.is_muted
-                                    ? 'bg-rose-600 text-white border-rose-400'
-                                    : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-rose-300'
-                                }`}
-                                title={m.is_muted ? 'Bỏ tắt tiếng thành viên này' : 'Tắt tiếng (cấm chat) thành viên này'}
-                              >
-                                {m.is_muted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
-                                {m.is_muted ? 'Bỏ cấm' : 'Tắt tiếng'}
-                              </button>
-
-                              {m.user_id !== user.id && (
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {Number(m.user_id) !== Number(user?.id) && (
+                              <>
                                 <button
-                                  onClick={() => handleRemoveMember(m)}
-                                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white transition cursor-pointer"
-                                  title="Mời thành viên ra khỏi nhóm"
+                                  type="button"
+                                  onClick={() => setProfileUserId(m.user_id)}
+                                  className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 flex items-center gap-1 cursor-pointer"
+                                  title={`Xem trang cá nhân của ${m.name}`}
                                 >
-                                  <UserMinus className="w-3.5 h-3.5" />
+                                  <User className="w-3 h-3 text-violet-400" />
+                                  <span className="hidden sm:inline">Hồ sơ</span>
                                 </button>
-                              )}
-                            </div>
-                          )}
+                                <button
+                                  type="button"
+                                  disabled={startingDm}
+                                  onClick={() => handleStartDirectMessage(m.user_id, m.name)}
+                                  className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-[11px] font-extrabold text-white shadow-xs flex items-center gap-1 cursor-pointer transition"
+                                  title={`Nhắn tin riêng với ${m.name}`}
+                                >
+                                  <MessageCircle className="w-3 h-3" />
+                                  <span>Nhắn riêng</span>
+                                </button>
+                              </>
+                            )}
+
+                            {canEditThisMember && (
+                              <>
+                                <select
+                                  value={m.member_role}
+                                  onChange={(e) => handleUpdateMemberPerm(m.user_id, { member_role: e.target.value })}
+                                  className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer"
+                                  title="Phân quyền vai trò trong nhóm"
+                                >
+                                  <option value="member">Thành viên</option>
+                                  <option value="moderator">Phó nhóm</option>
+                                  {(user.role === 'admin' || myPerms?.member_role === 'owner') && (
+                                    <option value="owner">Chủ nhóm</option>
+                                  )}
+                                </select>
+
+                                <button
+                                  onClick={() => handleUpdateMemberPerm(m.user_id, { can_send: !m.can_send })}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1 cursor-pointer ${
+                                    m.can_send
+                                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
+                                      : 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25'
+                                  }`}
+                                  title="Bật/tắt quyền gửi tin nhắn"
+                                >
+                                  {m.can_send ? <MessageSquare className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                                  {m.can_send ? 'Được chat' : 'Chỉ đọc'}
+                                </button>
+
+                                <button
+                                  onClick={() => handleUpdateMemberPerm(m.user_id, { is_muted: !m.is_muted })}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1 cursor-pointer ${
+                                    m.is_muted
+                                      ? 'bg-rose-600 text-white border-rose-400'
+                                      : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-rose-300'
+                                  }`}
+                                  title={m.is_muted ? 'Bỏ tắt tiếng thành viên này' : 'Tắt tiếng (cấm chat) thành viên này'}
+                                >
+                                  {m.is_muted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
+                                  {m.is_muted ? 'Bỏ cấm' : 'Tắt tiếng'}
+                                </button>
+
+                                {m.user_id !== user.id && (
+                                  <button
+                                    onClick={() => handleRemoveMember(m)}
+                                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white transition cursor-pointer"
+                                    title="Mời thành viên ra khỏi nhóm"
+                                  >
+                                    <UserMinus className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </div>
                         </div>
                       );
                     })}
@@ -1094,12 +1190,39 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-lg sm:text-xl shrink-0">
-                      {activeRoom.icon || '💬'}
-                    </div>
+                    {activeRoom.room_type === 'direct' && activeRoom.peer_user ? (
+                      <button
+                        type="button"
+                        onClick={() => setProfileUserId(activeRoom.peer_user.id)}
+                        className="shrink-0 cursor-pointer hover:scale-105 transition-transform"
+                        title={`Xem trang cá nhân của ${activeRoom.peer_user.name}`}
+                      >
+                        <AvatarFrame
+                          src={getImageUrl(activeRoom.peer_user.avatar_url)}
+                          frameUrl={getImageUrl(activeRoom.peer_user.avatar_frame_url)}
+                          alt={activeRoom.peer_user.name}
+                          size="sm"
+                        />
+                      </button>
+                    ) : (
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-lg sm:text-xl shrink-0">
+                        {activeRoom.icon || '💬'}
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-extrabold text-sm text-white truncate">{activeRoom.name}</h3>
+                        {activeRoom.room_type === 'direct' && activeRoom.peer_user ? (
+                          <button
+                            type="button"
+                            onClick={() => setProfileUserId(activeRoom.peer_user.id)}
+                            className="font-extrabold text-sm text-white hover:text-blue-300 hover:underline truncate cursor-pointer text-left"
+                            title="Xem trang cá nhân"
+                          >
+                            {activeRoom.name}
+                          </button>
+                        ) : (
+                          <h3 className="font-extrabold text-sm text-white truncate">{activeRoom.name}</h3>
+                        )}
                         <span
                           className={`text-[10px] px-2 py-0.5 rounded-full border font-bold ${
                             (ROOM_TYPE_META[activeRoom.room_type] || ROOM_TYPE_META.public).badge
@@ -1107,9 +1230,13 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                         >
                           {(ROOM_TYPE_META[activeRoom.room_type] || ROOM_TYPE_META.public).label}
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold">
-                          {WHO_SEND_LABELS[activeRoom.who_can_send] || 'Mọi thành viên'}
-                        </span>
+                        {activeRoom.room_type === 'direct' && activeRoom.peer_user ? (
+                          roleBadge(activeRoom.peer_user.role, null)
+                        ) : (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold">
+                            {WHO_SEND_LABELS[activeRoom.who_can_send] || 'Mọi thành viên'}
+                          </span>
+                        )}
                         {activeRoom.is_locked && (
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold flex items-center gap-1">
                             <Lock className="w-3 h-3" /> Đang khóa
@@ -1124,16 +1251,28 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
 
                   {/* Room Actions */}
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      onClick={openMembersPanel}
-                      className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
-                      title={myPerms?.can_manage_room ? 'Quản lý & phân quyền thành viên' : 'Xem danh sách thành viên'}
-                    >
-                      <Users className="w-3.5 h-3.5 text-blue-400" />
-                      <span className="hidden md:inline">
-                        {myPerms?.can_manage_room ? 'Phân Quyền TV' : 'Thành Viên'}
-                      </span>
-                    </button>
+                    {activeRoom.room_type === 'direct' && activeRoom.peer_user ? (
+                      <button
+                        type="button"
+                        onClick={() => setProfileUserId(activeRoom.peer_user.id)}
+                        className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-xs font-extrabold text-white shadow-sm flex items-center gap-1.5 cursor-pointer transition"
+                        title={`Xem trang cá nhân của ${activeRoom.peer_user.name}`}
+                      >
+                        <User className="w-3.5 h-3.5" />
+                        <span>Trang Cá Nhân</span>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={openMembersPanel}
+                        className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                        title={myPerms?.can_manage_room ? 'Quản lý & phân quyền thành viên' : 'Xem danh sách thành viên'}
+                      >
+                        <Users className="w-3.5 h-3.5 text-blue-400" />
+                        <span className="hidden md:inline">
+                          {myPerms?.can_manage_room ? 'Phân Quyền TV' : 'Thành Viên'}
+                        </span>
+                      </button>
+                    )}
 
                     {myPerms?.can_manage_room && (
                       <>
@@ -1197,18 +1336,31 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                       const s = msg.sender || {};
                       return (
                         <div key={msg.id} className={`flex items-start gap-3 group ${isMe ? 'flex-row-reverse' : ''}`}>
-                          <div className="pt-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => s.id && setProfileUserId(s.id)}
+                            className="pt-1 shrink-0 cursor-pointer hover:scale-105 transition-transform"
+                            title={isMe ? 'Xem trang cá nhân của bạn' : `Xem trang cá nhân & nhắn tin riêng với ${s.name}`}
+                          >
                             <AvatarFrame
                               src={getImageUrl(s.avatar_url)}
                               frameUrl={getImageUrl(s.avatar_frame_url)}
                               alt={s.name}
                               size="sm"
                             />
-                          </div>
+                          </button>
 
                           <div className={`max-w-[78%] flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                             <div className={`flex items-center gap-1.5 flex-wrap mb-1 ${isMe ? 'justify-end' : ''}`}>
-                              <span className="text-xs font-bold text-slate-200">{s.name}</span>
+                              <button
+                                type="button"
+                                data-testid={!isMe ? `chat-sender-name-${s.id}` : undefined}
+                                onClick={() => s.id && setProfileUserId(s.id)}
+                                className="text-xs font-bold text-slate-200 hover:text-blue-300 hover:underline cursor-pointer text-left"
+                                title={isMe ? 'Xem trang cá nhân của bạn' : `Bấm để xem trang cá nhân của ${s.name}`}
+                              >
+                                {s.name}
+                              </button>
                               {roleBadge(s.role, s.member_role)}
                               {s.active_title_name && (
                                 <span
@@ -1257,24 +1409,38 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                                 {msg.content}
                               </div>
 
-                              {!isMe && myPerms?.can_moderate_messages && (
-                                <div className="opacity-0 group-hover:opacity-100 transition flex items-center gap-1">
-                                  <button
-                                    onClick={() => handleTogglePin(msg.id)}
-                                    className={`p-1 rounded-lg hover:bg-slate-800 cursor-pointer ${
-                                      msg.is_pinned ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300'
-                                    }`}
-                                    title={msg.is_pinned ? 'Bỏ ghim' : 'Ghim tin nhắn'}
-                                  >
-                                    <Pin className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteMessage(msg.id)}
-                                    className="p-1 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-rose-400 cursor-pointer"
-                                    title="Xóa tin nhắn này (Quyền kiểm duyệt)"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
+                              {!isMe && (
+                                <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition flex items-center gap-1">
+                                  {activeRoom.room_type !== 'direct' && s.id && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleStartDirectMessage(s.id, s.name)}
+                                      className="p-1 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-fuchsia-300 cursor-pointer"
+                                      title={`Nhắn tin riêng với ${s.name}`}
+                                    >
+                                      <MessageCircle className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                  {myPerms?.can_moderate_messages && (
+                                    <>
+                                      <button
+                                        onClick={() => handleTogglePin(msg.id)}
+                                        className={`p-1 rounded-lg hover:bg-slate-800 cursor-pointer ${
+                                          msg.is_pinned ? 'text-amber-400' : 'text-slate-500 hover:text-amber-300'
+                                        }`}
+                                        title={msg.is_pinned ? 'Bỏ ghim' : 'Ghim tin nhắn'}
+                                      >
+                                        <Pin className="w-3.5 h-3.5" />
+                                      </button>
+                                      <button
+                                        onClick={() => handleDeleteMessage(msg.id)}
+                                        className="p-1 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-rose-400 cursor-pointer"
+                                        title="Xóa tin nhắn này (Quyền kiểm duyệt)"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
                               )}
                             </div>
@@ -1291,10 +1457,15 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                   {myPerms?.can_send ? (
                     <form onSubmit={handleSendMessage} className="flex items-center gap-2">
                       <input
+                        ref={messageInputRef}
                         type="text"
                         value={draft}
                         onChange={(e) => setDraft(e.target.value)}
-                        placeholder={`Nhập tin nhắn vào "${activeRoom.name}"...`}
+                        placeholder={
+                          activeRoom.room_type === 'direct'
+                            ? `Nhắn tin riêng cho ${activeRoom.name}...`
+                            : `Nhập tin nhắn vào "${activeRoom.name}"...`
+                        }
                         maxLength={2000}
                         className="flex-1 px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
                       />
@@ -1319,6 +1490,14 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
           </div>
         </div>
       </div>
+
+      {/* Public User Profile & 1-on-1 Direct Message Modal */}
+      <PublicUserProfileModal
+        userId={profileUserId}
+        onClose={() => setProfileUserId(null)}
+        onStartDirectMessage={handleStartDirectMessage}
+        startingDm={startingDm}
+      />
     </div>
   );
 }

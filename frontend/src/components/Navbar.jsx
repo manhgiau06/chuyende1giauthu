@@ -575,28 +575,6 @@ export default function Navbar({
             )}
           </div>
 
-          {/* Light / Dark Theme Toggle Button */}
-          {onToggleTheme && (
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              data-testid="theme-toggle-btn"
-              className={`relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl border transition-all cursor-pointer shadow-xs active:scale-95 ${
-                theme === 'light'
-                  ? 'bg-violet-100 hover:bg-violet-200/90 border-violet-300 text-violet-700'
-                  : 'bg-[#161F30] hover:bg-slate-800 border-slate-700/80 text-amber-400 hover:text-amber-300'
-              }`}
-              title={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
-              aria-label={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 transition-transform duration-300 hover:rotate-45" />
-              ) : (
-                <Moon className="w-4 h-4 text-indigo-600 transition-transform duration-300 hover:-rotate-12" />
-              )}
-            </button>
-          )}
-
           {/* Notifications Button */}
           <button
             onClick={onOpenNotifications}
@@ -834,15 +812,17 @@ export default function Navbar({
                       <button
                         type="button"
                         onClick={onToggleTheme}
-                        className="w-full px-2.5 py-2 rounded-xl hover:bg-slate-800 flex items-center justify-between text-left text-slate-200 transition-colors cursor-pointer"
+                        data-testid="theme-toggle-btn"
+                        aria-label={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+                        className="w-full px-2.5 py-2 rounded-xl hover:bg-slate-800 flex items-center justify-between gap-2 text-left text-slate-200 transition-colors cursor-pointer"
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
                           {theme === 'dark' ? (
-                            <Sun className="w-4 h-4 text-amber-400" />
+                            <Sun className="w-4 h-4 text-amber-400 shrink-0" />
                           ) : (
-                            <Moon className="w-4 h-4 text-indigo-500" />
+                            <Moon className="w-4 h-4 text-indigo-500 shrink-0" />
                           )}
-                          <div>
+                          <div className="min-w-0">
                             <div className="font-bold">Giao Diện {theme === 'dark' ? 'Tối' : 'Sáng'}</div>
                             <div className="text-[10px] text-slate-400">
                               Bấm để chuyển sang chế độ {theme === 'dark' ? 'Sáng' : 'Tối'}
@@ -850,7 +830,7 @@ export default function Navbar({
                           </div>
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap shrink-0 ${
                             theme === 'light'
                               ? 'bg-amber-100 text-amber-700 border-amber-300'
                               : 'bg-slate-800 text-amber-300 border-slate-600'

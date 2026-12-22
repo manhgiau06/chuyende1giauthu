@@ -778,13 +778,15 @@ CREATE TABLE `chat_rooms` (
   `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
   `description` text COLLATE utf8mb4_unicode_ci,
   `icon` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 0xF09F92AC,
-  `room_type` enum('public','staff_only','private') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'public',
+  `room_type` enum('public','staff_only','private','direct') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'public',
   `who_can_send` enum('all_members','staff_only','moderators_only') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'all_members',
   `is_locked` tinyint(1) NOT NULL DEFAULT '0',
   `created_by` bigint unsigned NOT NULL,
+  `direct_pair_key` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_chat_rooms_direct_pair` (`direct_pair_key`),
   KEY `idx_chat_rooms_type` (`room_type`),
   KEY `idx_chat_rooms_creator` (`created_by`)
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

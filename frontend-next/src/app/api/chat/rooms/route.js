@@ -2,12 +2,14 @@ import { NextResponse } from 'next/server';
 import { query, queryOne } from '@/lib/db';
 import { requireAuth, requireRole } from '@/lib/auth';
 import { parseRequestData } from '@/lib/helpers';
-import { computeRoomPermissions } from '@/lib/chat';
+import { computeRoomPermissions, ensureDirectChatSchema, getDirectPeersMap } from '@/lib/chat';
 
 export async function GET(request) {
   try {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
+
+    await ensureDirectChatSchema();
 
     const roomsRaw = await query(
       `SELECT r.*,
@@ -29,17 +31,25 @@ export async function GET(request) {
     );
     const membershipMap = new Map(myMemberships.map((m) => [Number(m.room_id), m]));
 
+    const directRoomIds = roomsRaw
+      .filter((r) => r.room_type === 'direct' && membershipMap.has(Number(r.id)))
+      .map((r) => Number(r.id));
+    const directPeersMap = await getDirectPeersMap(directRoomIds, user.id);
+
     const visibleRooms = [];
     for (const r of roomsRaw) {
       const mem = membershipMap.get(Number(r.id)) || null;
       const perms = computeRoomPermissions(r, user, mem);
       if (!perms.can_view) continue;
 
+      const isDirect = r.room_type === 'direct';
+      const peerUser = isDirect ? directPeersMap.get(Number(r.id)) || null : null;
+
       visibleRooms.push({
         id: Number(r.id),
-        name: r.name,
-        description: r.description || '',
-        icon: r.icon || '💬',
+        name: isDirect && peerUser ? peerUser.name : r.name,
+        description: isDirect ? 'Tin nhắn riêng tư 1-1' : r.description || '',
+        icon: r.icon || (isDirect ? '💌' : '💬'),
         room_type: r.room_type,
         who_can_send: r.who_can_send,
         is_locked: Boolean(r.is_locked),
@@ -52,6 +62,7 @@ export async function GET(request) {
         last_message_at: r.last_message_at || null,
         last_sender_name: r.last_sender_name || null,
         created_at: r.created_at,
+        peer_user: peerUser,
         my_permissions: perms,
       });
     }

@@ -276,3 +276,35 @@ test('Khách vãng lai xem truyện tự do: không khóa màn hình đăng nh�
   assert.match(loginGate, /onClose/, 'LoginGate modal phải có nút đóng onClose');
   assert.match(loginGate, /promptMessage/, 'LoginGate modal phải hiển thị thông báo ngữ cảnh promptMessage');
 });
+
+test('Chat Cộng Đồng: bấm xem trang cá nhân người khác & nhắn tin riêng 1-1 riêng tư', () => {
+  const chatLib = fs.readFileSync(path.join(rootDir, 'frontend-next', 'src', 'lib', 'chat.js'), 'utf8');
+  assert.match(chatLib, /buildDirectPairKey/, 'chat.js phải sinh khóa cặp direct_pair_key duy nhất cho chat 1-1');
+  assert.match(chatLib, /if\s*\(\s*isDirect\s*\)\s*\{[\s\S]*?canView\s*=\s*Boolean\(membership\)/, 'Tin nhắn riêng 1-1 phải chỉ cho phép 2 thành viên tham gia xem');
+
+  const profileRoute = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'chat', 'users', '[id]', 'profile', 'route.js'),
+    'utf8'
+  );
+  assert.match(profileRoute, /requireAuth/, 'GET /api/chat/users/[id]/profile phải yêu cầu đăng nhập');
+  assert.match(profileRoute, /hydrateCharactersForUsers/, 'Trang cá nhân công khai phải hiển thị nhân vật ảo Chibi');
+  assert.doesNotMatch(profileRoute, /password/, 'Trang cá nhân công khai tuyệt đối không được truy vấn hoặc lộ mật khẩu');
+
+  const directRoute = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'chat', 'direct', 'route.js'),
+    'utf8'
+  );
+  assert.match(directRoute, /requireAuth/, 'POST /api/chat/direct phải cho mọi tài khoản đã đăng nhập nhắn tin riêng');
+  assert.match(directRoute, /direct_pair_key/, 'POST /api/chat/direct phải chống tạo trùng phòng chat 1-1');
+
+  const chatModal = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'ChatGroupsModal.jsx'), 'utf8');
+  assert.match(chatModal, /PublicUserProfileModal/, 'ChatGroupsModal phải tích hợp PublicUserProfileModal');
+  assert.match(chatModal, /\/chat\/direct/, 'ChatGroupsModal phải gọi API /chat/direct khi nhắn tin riêng');
+
+  const publicProfileModal = fs.readFileSync(
+    path.join(rootDir, 'frontend', 'src', 'components', 'PublicUserProfileModal.jsx'),
+    'utf8'
+  );
+  assert.match(publicProfileModal, /VirtualCharacterStage/, 'PublicUserProfileModal phải hiển thị nhân vật ảo của người dùng');
+  assert.match(publicProfileModal, /start-direct-message-btn/, 'PublicUserProfileModal phải có nút Nhắn Tin Riêng');
+});

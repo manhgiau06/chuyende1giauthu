@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { query, queryOne } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
 import { parseRequestData } from '@/lib/helpers';
-import { getRoomAndPermissions, formatAssetUrl } from '@/lib/chat';
+import { getRoomAndPermissions, formatAssetUrl, getDirectPeersMap } from '@/lib/chat';
 
 export async function GET(request, { params }) {
   try {
@@ -60,17 +60,22 @@ export async function GET(request, { params }) {
     }));
 
     const pinnedMessages = messages.filter((m) => m.is_pinned);
+    const isDirect = room.room_type === 'direct';
+    const peerUser = isDirect
+      ? (await getDirectPeersMap([roomId], user.id)).get(roomId) || null
+      : null;
 
     return NextResponse.json({
       room: {
         id: Number(room.id),
-        name: room.name,
-        description: room.description || '',
-        icon: room.icon || '💬',
+        name: isDirect && peerUser ? peerUser.name : room.name,
+        description: isDirect ? 'Tin nhắn riêng tư 1-1' : room.description || '',
+        icon: room.icon || (isDirect ? '💌' : '💬'),
         room_type: room.room_type,
         who_can_send: room.who_can_send,
         is_locked: Boolean(room.is_locked),
         created_by: Number(room.created_by),
+        peer_user: peerUser,
       },
       my_permissions: perms,
       pinned_messages: pinnedMessages,
