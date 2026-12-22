@@ -23,7 +23,7 @@ export async function parseRequestData(request) {
 
 const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg']);
 const ALLOWED_VIDEO_EXTS = new Set(['.mp4', '.webm', '.mov']);
-const ALLOWED_FOLDERS = new Set(['covers', 'avatars', 'frames', 'chapters', 'banners']);
+const ALLOWED_FOLDERS = new Set(['covers', 'avatars', 'frames', 'chapters', 'banners', 'character-items']);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
 const MAX_BANNER_IMAGE_BYTES = 8 * 1024 * 1024; // 8MB
 const MAX_BANNER_VIDEO_BYTES = 30 * 1024 * 1024; // 30MB

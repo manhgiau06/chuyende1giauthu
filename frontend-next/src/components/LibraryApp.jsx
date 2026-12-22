@@ -38,6 +38,8 @@ const LinhThachShopModal = lazy(() => import('./LinhThachShopModal'));
 const LeaderboardModal = lazy(() => import('./LeaderboardModal'));
 const LuckyWheelModal = lazy(() => import('./LuckyWheelModal'));
 const ChatGroupsModal = lazy(() => import('./ChatGroupsModal'));
+const VirtualCharacterModal = lazy(() => import('./VirtualCharacterModal'));
+const VirtualCompanionWalker = lazy(() => import('./VirtualCompanionWalker'));
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -98,6 +100,8 @@ export default function App() {
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [isLuckyWheelOpen, setIsLuckyWheelOpen] = useState(false);
   const [isChatGroupsOpen, setIsChatGroupsOpen] = useState(false);
+  const [isVirtualCharacterOpen, setIsVirtualCharacterOpen] = useState(false);
+  const [characterRefreshKey, setCharacterRefreshKey] = useState(0);
   const [flipbookBook, setFlipbookBook] = useState(null);
 
   const handleOpenFlipbook = async (bookOrPartial) => {
@@ -559,15 +563,23 @@ export default function App() {
         {/* Dynamic Views */}
         {activeTab === 'librarian' && user && (user.role === 'librarian' || user.role === 'admin') ? (
           <Suspense fallback={<div className="text-center py-20 text-slate-400">Đang tải phân hệ Thủ thư...</div>}>
-            <LibrarianView user={user} onOpenBookBroadcastEmail={handleOpenBroadcastEmail} />
+            <LibrarianView
+              user={user}
+              onOpenBookBroadcastEmail={handleOpenBroadcastEmail}
+              onSwitchToCatalog={() => setActiveTab('catalog')}
+            />
           </Suspense>
         ) : activeTab === 'admin' && user && user.role === 'admin' ? (
           <Suspense fallback={<div className="text-center py-20 text-slate-400">Đang tải phân hệ Quản trị...</div>}>
-            <AdminView user={user} onOpenBookBroadcastEmail={handleOpenBroadcastEmail} />
+            <AdminView
+              user={user}
+              onOpenBookBroadcastEmail={handleOpenBroadcastEmail}
+              onSwitchTab={setActiveTab}
+            />
           </Suspense>
         ) : (
           /* CATALOG VIEW */
-          <main className="max-w-7xl mx-auto px-4 pb-16 space-y-6">
+          <main className="max-w-7xl mx-auto px-3 sm:px-4 pb-28 sm:pb-16 space-y-5 sm:space-y-6">
             
             {/* 1. Interactive Auto-Sliding Hero Banner (Images, Videos & Moving Cover Filmstrip) */}
             <HeroBannerCarousel
@@ -678,13 +690,14 @@ export default function App() {
               </div>
 
               {/* 2. Faceted Filters Toolbar & Toggler */}
-              <div className="bg-[#131B2E] p-3.5 rounded-2xl border border-slate-700/80 shadow-md space-y-3 text-xs text-slate-200">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-[#131B2E] p-3 sm:p-3.5 rounded-2xl border border-slate-700/80 shadow-md space-y-2.5 sm:space-y-3 text-xs text-slate-200">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
                   
-                  {/* Quick Availability Filters */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-slate-200 flex items-center gap-1">
-                      <Filter className="w-3.5 h-3.5 text-blue-400" /> Tình trạng:
+                  {/* Quick Availability Filters (Horizontal swipe on mobile) */}
+                  <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+                    <span className="font-bold text-slate-200 flex items-center gap-1 shrink-0">
+                      <Filter className="w-3.5 h-3.5 text-blue-400" />
+                      <span className="hidden sm:inline">Tình trạng:</span>
                     </span>
                     {[
                       { id: 'all', label: 'Tất cả sách' },
@@ -695,7 +708,7 @@ export default function App() {
                         key={f.id}
                         type="button"
                         onClick={() => setAvailabilityFilter(f.id)}
-                        className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                           availabilityFilter === f.id
                             ? 'bg-blue-600 text-white shadow-sm'
                             : 'bg-[#161F30] text-slate-300 hover:bg-[#1E293B] hover:text-white border border-slate-700/60'
@@ -707,48 +720,51 @@ export default function App() {
                   </div>
 
                   {/* Toggle Faceted Button & Sorter & Ask Librarian */}
-                  <div className="flex flex-wrap items-center gap-3 ml-auto">
+                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 sm:ml-auto">
                     <button
                       type="button"
                       onClick={() => requireLogin('Vui lòng đăng nhập để gửi yêu cầu nhờ Thủ thư tìm sách!', () => setIsFindBookOpen(true))}
-                      className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-extrabold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                      className="px-2.5 sm:px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer text-[11px] sm:text-xs"
                       title="Không tìm thấy sách bạn cần? Nhờ Thủ thư tìm giúp và báo khi có sách!"
                     >
-                      <Search className="w-3.5 h-3.5" /> Nhờ Thủ Thư Tìm Sách
+                      <Search className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">Nhờ Tìm Sách</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setShowFacetedFilters(!showFacetedFilters)}
-                      className={`px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 border transition-all cursor-pointer ${
+                      className={`px-2.5 sm:px-3 py-1.5 rounded-xl font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer text-[11px] sm:text-xs ${
                         showFacetedFilters
                           ? 'bg-amber-950/70 text-amber-300 border-amber-700/70'
                           : 'bg-[#161F30] text-slate-300 border-slate-700/60 hover:bg-slate-800 hover:text-white'
                       }`}
                     >
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Bộ Lọc Chuyên Sâu</span>
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span className="truncate">Bộ Lọc Sâu</span>
                     </button>
 
-                    <div className="flex items-center gap-1.5">
-                      <ArrowUpDown className="w-3.5 h-3.5 text-blue-400" />
-                      <span className="font-bold text-slate-200">Sắp xếp:</span>
-                      <select
-                        value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value)}
-                        className="px-2.5 py-1.5 rounded-xl border border-slate-700 bg-[#161F30] font-bold text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer"
-                      >
-                        <option value="newest">Mới cập nhật</option>
-                        <option value="price_asc">Giá bán: Thấp → Cao</option>
-                        <option value="price_desc">Giá bán: Cao → Thấp</option>
-                        <option value="year_desc">Năm xuất bản mới nhất</option>
-                        <option value="title_asc">Tên sách: A → Z</option>
-                      </select>
-                    </div>
+                    <div className="col-span-2 sm:col-span-1 flex items-center justify-between sm:justify-start gap-2">
+                      <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
+                        <ArrowUpDown className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                        <span className="font-bold text-slate-200 hidden sm:inline">Sắp xếp:</span>
+                        <select
+                          value={sortBy}
+                          onChange={(e) => setSortBy(e.target.value)}
+                          className="flex-1 sm:flex-initial px-2.5 py-1.5 rounded-xl border border-slate-700 bg-[#161F30] font-bold text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer text-xs"
+                        >
+                          <option value="newest">Mới cập nhật</option>
+                          <option value="price_asc">Giá bán: Thấp → Cao</option>
+                          <option value="price_desc">Giá bán: Cao → Thấp</option>
+                          <option value="year_desc">Năm xuất bản mới nhất</option>
+                          <option value="title_asc">Tên sách: A → Z</option>
+                        </select>
+                      </div>
 
-                    <span className="px-2.5 py-1 bg-[#161F30] text-slate-300 border border-slate-700 rounded-xl font-bold">
-                      {displayedBooks.length} / {totalBooks} sách
-                    </span>
+                      <span className="px-2.5 py-1.5 bg-[#161F30] text-slate-300 border border-slate-700 rounded-xl font-bold whitespace-nowrap shrink-0 text-[11px] sm:text-xs">
+                        {displayedBooks.length}/{totalBooks} sách
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -1009,7 +1025,9 @@ export default function App() {
             isOpen={isProfileOpen}
             onClose={() => setIsProfileOpen(false)}
             user={user}
+            characterRefreshKey={characterRefreshKey}
             onOpenAvatarFrames={() => setIsAvatarFrameOpen(true)}
+            onOpenVirtualCharacter={() => setIsVirtualCharacterOpen(true)}
             onOpenShop={() => {
               if (user && user.role !== 'reader') {
                 setIsAvatarFrameOpen(true);
@@ -1045,6 +1063,11 @@ export default function App() {
             isOpen={isLeaderboardOpen}
             onClose={() => setIsLeaderboardOpen(false)}
             onSelectBook={handleSelectBook}
+            onOpenVirtualCharacter={() =>
+              requireLogin('Vui lòng đăng nhập để tùy biến Nhân Vật Ảo và khoe đồ trên Bảng Phong Thần!', () =>
+                setIsVirtualCharacterOpen(true)
+              )
+            }
           />
         )}
 
@@ -1063,6 +1086,25 @@ export default function App() {
             onOpenLuckyWheel={() => {
               setIsShopOpen(false);
               setIsLuckyWheelOpen(true);
+            }}
+            onOpenVirtualCharacter={() => {
+              setIsShopOpen(false);
+              setIsVirtualCharacterOpen(true);
+            }}
+          />
+        )}
+
+        {isVirtualCharacterOpen && (
+          <VirtualCharacterModal
+            isOpen={isVirtualCharacterOpen}
+            onClose={() => setIsVirtualCharacterOpen(false)}
+            user={user}
+            onUpdateUser={(updatedUser) => {
+              setUser(updatedUser);
+            }}
+            onCharacterSaved={() => {
+              setCharacterRefreshKey((k) => k + 1);
+              showToast('Đã cập nhật Nhân Vật Ảo thành công!');
             }}
           />
         )}
@@ -1197,6 +1239,20 @@ export default function App() {
       </Suspense>
 
       <ContinueReadingBar onSelectBook={handleOpenFlipbook} />
+
+      {/* Walking Virtual Chibi Companion (bottom-right patrol) */}
+      <Suspense fallback={null}>
+        <VirtualCompanionWalker
+          user={user}
+          characterRefreshKey={characterRefreshKey}
+          isHidden={Boolean(flipbookBook || isVirtualCharacterOpen)}
+          onOpenVirtualCharacter={() =>
+            requireLogin('Vui lòng đăng nhập để tùy biến và mua đồ cho Nhân Vật Ảo của bạn!', () =>
+              setIsVirtualCharacterOpen(true)
+            )
+          }
+        />
+      </Suspense>
 
       {/* On-demand Login Modal when guest clicks a feature requiring authentication */}
       {isAuthModalOpen && !user && (

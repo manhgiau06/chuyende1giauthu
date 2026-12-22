@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { 
   Shield, TrendingUp, BookOpen, AlertTriangle, Download, UserPlus, Settings, 
   CheckCircle, Zap, Users, Lock, Unlock, KeyRound, Trash2, Search, X, 
-  Sparkles, CheckCircle2, UserCheck, ShieldAlert, ShieldCheck, Mail, Gem, ShoppingBag
+  Sparkles, CheckCircle2, UserCheck, ShieldAlert, ShieldCheck, Mail, Gem, ShoppingBag, ArrowLeftRight
 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 import AdminShopPanel from './AdminShopPanel';
 import AvatarFrame from './AvatarFrame';
 
-export default function AdminView({ user, onOpenBookBroadcastEmail }) {
+export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab }) {
   const [activeAdminTab, setActiveAdminTab] = useState('users'); // 'users' or 'reports'
   const [stats, setStats] = useState(null);
   const [configs, setConfigs] = useState([]);
@@ -200,6 +200,17 @@ export default function AdminView({ user, onOpenBookBroadcastEmail }) {
 
         {/* Action Buttons & Tab Switcher */}
         <div className="flex flex-wrap items-center gap-2.5">
+          {onSwitchTab && (
+            <button
+              type="button"
+              onClick={() => onSwitchTab('catalog')}
+              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+              title="Quay về giao diện Kho Truyện"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" />
+              <span>Về Kho Truyện</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onOpenBookBroadcastEmail?.(null)}

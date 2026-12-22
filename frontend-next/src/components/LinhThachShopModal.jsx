@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { X, Sparkles, Gem, Check, ShieldCheck, ShoppingBag, Flame, AlertCircle, RefreshCw, Crown, Ticket } from 'lucide-react';
+import { X, Sparkles, Gem, Check, ShieldCheck, ShoppingBag, Flame, AlertCircle, RefreshCw, Crown, Ticket, Wand2 } from 'lucide-react';
 import AvatarFrame from './AvatarFrame';
 import api, { getImageUrl } from '../api';
 
@@ -11,6 +11,7 @@ export default function LinhThachShopModal({
   onUpdateUser,
   onOpenCheckin,
   onOpenLuckyWheel,
+  onOpenVirtualCharacter,
 }) {
   const [activeTab, setActiveTab] = useState('frames'); // 'frames' | 'titles' | 'vouchers'
   const [rarityFilter, setRarityFilter] = useState('all');
@@ -233,6 +234,17 @@ export default function LinhThachShopModal({
               <span className="text-sm font-extrabold text-amber-300 font-mono">{spiritStones.toLocaleString('vi-VN')}</span>
               <span className="text-xs text-amber-400 font-semibold">💎</span>
             </div>
+
+            {onOpenVirtualCharacter && (
+              <button
+                onClick={onOpenVirtualCharacter}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white shadow-md transition-all cursor-pointer"
+              >
+                <Wand2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Đồ Nhân Vật Ảo</span>
+                <span className="sm:hidden">Nhân Vật</span>
+              </button>
+            )}
 
             {onOpenLuckyWheel && (
               <button

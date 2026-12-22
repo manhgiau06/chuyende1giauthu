@@ -1,11 +1,12 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { X, Trophy, Crown, Gem, Flame, Sparkles, Star, Eye, Heart, BookOpen, RefreshCw } from 'lucide-react';
+import { X, Trophy, Crown, Gem, Flame, Sparkles, Star, Eye, Heart, BookOpen, RefreshCw, Wand2 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
+import VirtualCharacterStage from './VirtualCharacterStage';
 import { getCultivationRealm } from '../utils/gamification';
 
-export default function LeaderboardModal({ isOpen, onClose, onSelectBook }) {
+export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpenVirtualCharacter }) {
   const [tab, setTab] = useState('cultivators'); // 'cultivators' | 'wealthy' | 'mangas'
   const [data, setData] = useState({ top_cultivators: [], top_wealthy: [], top_mangas: [] });
   const [loading, setLoading] = useState(true);
@@ -57,38 +58,55 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="w-full max-w-4xl max-h-[92vh] bg-[#0F172A] border border-amber-500/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-1.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+      <div className="w-full max-w-4xl max-h-[95dvh] sm:max-h-[92vh] bg-[#0F172A] border border-amber-500/40 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100">
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-slate-950 via-amber-950/40 to-indigo-950/60 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500/30 to-yellow-600/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shadow-lg shadow-amber-500/20">
-              <Trophy className="w-6 h-6" />
+        <div
+          data-keep-dark="true"
+          className="px-3.5 sm:px-6 py-3 sm:py-4 bg-gradient-to-r from-slate-950 via-amber-950/40 to-indigo-950/60 border-b border-slate-800 flex items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-500/30 to-yellow-600/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shadow-lg shadow-amber-500/20 shrink-0">
+              <Trophy className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <h2 className="text-xl font-black bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent flex items-center gap-2">
-                Bảng Phong Thần · Thiên Bảng Tri Thức
-                <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-xl font-black bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent flex items-center gap-1.5 sm:gap-2 truncate">
+                <span className="truncate">Bảng Phong Thần</span>
+                <Sparkles className="w-4 h-4 text-amber-400 animate-pulse shrink-0" />
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="hidden sm:block text-xs text-slate-400">
                 Vinh danh Top Cao Thủ Tu Vi, Phú Hộ Linh Thạch & Siêu Phẩm Manga Thịnh Hành
               </p>
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {onOpenVirtualCharacter && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose?.();
+                  onOpenVirtualCharacter();
+                }}
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-[11px] sm:text-xs font-extrabold shadow cursor-pointer whitespace-nowrap"
+              >
+                <Wand2 className="w-3.5 h-3.5" /> Nhân Vật<span className="hidden sm:inline"> Của Tôi</span>
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Tabs */}
-        <div className="px-6 pt-2 bg-[#131B2E] border-b border-slate-800 flex gap-2 overflow-x-auto no-scrollbar">
+        <div className="px-3 sm:px-6 pt-1.5 sm:pt-2 bg-[#131B2E] border-b border-slate-800 flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0">
           <button
             onClick={() => setTab('cultivators')}
-            className={`py-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+            className={`py-2.5 sm:py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors cursor-pointer ${
               tab === 'cultivators'
                 ? 'border-amber-400 text-amber-300 bg-amber-500/10 rounded-t-xl'
                 : 'border-transparent text-slate-400 hover:text-white'
@@ -99,7 +117,7 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook }) {
           </button>
           <button
             onClick={() => setTab('wealthy')}
-            className={`py-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+            className={`py-2.5 sm:py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors cursor-pointer ${
               tab === 'wealthy'
                 ? 'border-cyan-400 text-cyan-300 bg-cyan-500/10 rounded-t-xl'
                 : 'border-transparent text-slate-400 hover:text-white'
@@ -110,7 +128,7 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook }) {
           </button>
           <button
             onClick={() => setTab('mangas')}
-            className={`py-3 px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+            className={`py-2.5 sm:py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap transition-colors cursor-pointer ${
               tab === 'mangas'
                 ? 'border-rose-400 text-rose-300 bg-rose-500/10 rounded-t-xl'
                 : 'border-transparent text-slate-400 hover:text-white'
@@ -122,7 +140,7 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook }) {
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
               <RefreshCw className="w-8 h-8 text-amber-400 animate-spin" />
@@ -130,28 +148,46 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook }) {
             </div>
           ) : tab !== 'mangas' ? (
             <>
-              {/* Top 3 Podium */}
+              {/* Top 3 Podium: Mobile shows Rank #1 full-width on top & #2/#3 side-by-side below; Desktop shows classic [2][1][3] */}
               {top3.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                  {[top3[1], top3[0], top3[2]].filter(Boolean).map((u) => {
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-1 sm:pt-2">
+                  {top3.map((u) => {
                     const st = podiumStyles[u.rank] || podiumStyles[3];
                     const realm = getCultivationRealm(u.level || 1);
+                    const podiumOrderClass =
+                      u.rank === 1
+                        ? 'col-span-2 sm:col-span-1 order-1 sm:order-2'
+                        : u.rank === 2
+                          ? 'order-2 sm:order-1'
+                          : 'order-3 sm:order-3';
                     return (
                       <div
                         key={u.id}
-                        className={`rounded-2xl p-5 border flex flex-col items-center text-center relative transition-transform ${st.card}`}
+                        className={`rounded-2xl p-3 sm:p-5 border flex flex-col items-center text-center relative transition-transform ${podiumOrderClass} ${st.card}`}
                       >
-                        <span className={`text-[11px] px-3 py-0.5 rounded-full mb-3 shadow ${st.medalBadge}`}>
+                        <span className={`text-[10px] sm:text-[11px] px-2.5 sm:px-3 py-0.5 rounded-full mb-2 sm:mb-3 shadow ${st.medalBadge}`}>
                           {st.medal}
                         </span>
 
-                        <div className="my-2">
-                          <AvatarFrame
-                            src={getImageUrl(u.avatar_url)}
-                            frameUrl={getImageUrl(u.avatar_frame_url)}
-                            alt={u.name}
-                            size="xl"
-                          />
+                        <div className="my-1.5 sm:my-2 flex flex-col items-center">
+                          {u.virtual_character ? (
+                            <VirtualCharacterStage
+                              character={u.virtual_character}
+                              size="sm"
+                              interactive={true}
+                              showNameplate={false}
+                              className={`ring-2 ring-amber-400/50 shadow-xl ${
+                                u.rank === 1 ? '!w-28 !h-36' : '!w-24 !h-32 sm:!w-28 sm:!h-36'
+                              }`}
+                            />
+                          ) : (
+                            <AvatarFrame
+                              src={getImageUrl(u.avatar_url)}
+                              frameUrl={getImageUrl(u.avatar_frame_url)}
+                              alt={u.name}
+                              size="xl"
+                            />
+                          )}
                         </div>
 
                         <h3 className="font-extrabold text-sm text-white mt-2 truncate max-w-full">

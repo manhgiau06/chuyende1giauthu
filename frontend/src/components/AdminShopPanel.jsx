@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Sparkles, Crown, Ticket } from 'lucide-react';
+import { ShoppingBag, Sparkles, Crown, Ticket, Wand2 } from 'lucide-react';
 import AdminAvatarFramesPanel from './AdminAvatarFramesPanel';
 import AdminTitlesPanel from './AdminTitlesPanel';
 import AdminVouchersPanel from './AdminVouchersPanel';
+import AdminCharacterItemsPanel from './AdminCharacterItemsPanel';
 
 export default function AdminShopPanel({ defaultTab = 'frames' }) {
-  const [shopSubTab, setShopSubTab] = useState(defaultTab); // 'frames' | 'titles' | 'vouchers'
+  const [shopSubTab, setShopSubTab] = useState(defaultTab); // 'frames' | 'titles' | 'vouchers' | 'character'
 
   return (
     <div className="space-y-6 animate-fadeIn">
@@ -62,6 +63,18 @@ export default function AdminShopPanel({ defaultTab = 'frames' }) {
             <Ticket className="w-3.5 h-3.5" />
             Kho Voucher
           </button>
+
+          <button
+            onClick={() => setShopSubTab('character')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              shopSubTab === 'character'
+                ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+            }`}
+          >
+            <Wand2 className="w-3.5 h-3.5" />
+            Đồ Nhân Vật Ảo
+          </button>
         </div>
       </div>
 
@@ -70,6 +83,7 @@ export default function AdminShopPanel({ defaultTab = 'frames' }) {
         {shopSubTab === 'frames' && <AdminAvatarFramesPanel />}
         {shopSubTab === 'titles' && <AdminTitlesPanel />}
         {shopSubTab === 'vouchers' && <AdminVouchersPanel />}
+        {shopSubTab === 'character' && <AdminCharacterItemsPanel />}
       </div>
     </div>
   );

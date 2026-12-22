@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { formatUser, formatBookCover } from '@/lib/auth';
+import { hydrateCharactersForUsers } from '@/lib/characterDefaults';
 
 export async function GET() {
   try {
@@ -50,11 +51,14 @@ export async function GET() {
       `),
     ]);
 
+    const charMap = await hydrateCharactersForUsers([...cultivatorsRaw, ...wealthyRaw]).catch(() => ({}));
+
     return NextResponse.json({
       top_cultivators: cultivatorsRaw.map((u, idx) => ({
         rank: idx + 1,
         ...formatUser(u),
         treasures_count: Number(u.treasures_count || 0),
+        virtual_character: charMap[Number(u.id)] || null,
       })),
       top_wealthy: wealthyRaw.map((u, idx) => ({
         rank: idx + 1,
@@ -62,6 +66,7 @@ export async function GET() {
         stones_spent: Number(u.stones_spent || 0),
         total_wealth: Number(u.spirit_stones || 0) + Number(u.stones_spent || 0),
         treasures_count: Number(u.treasures_count || 0),
+        virtual_character: charMap[Number(u.id)] || null,
       })),
       top_mangas: mangasRaw.map((b, idx) => ({
         rank: idx + 1,

@@ -15,7 +15,7 @@ RUN npm install
 COPY . .
 
 # [5] Đảm bảo thư mục lưu ảnh/video upload tồn tại
-RUN mkdir -p public/storage/covers public/storage/avatars public/storage/banners
+RUN mkdir -p public/storage/covers public/storage/avatars public/storage/banners public/storage/character-items
 
 # [6] Ghi chú: Backend nghe cổng 8000 (trên mọi địa chỉ 0.0.0.0)
 EXPOSE 8000

@@ -449,14 +449,14 @@ export default function HeroBannerCarousel({
         {/* Main Slide Grid Content */}
         <div
           key={`${activeSlide?.id}-${safeIndex}`}
-          className={`relative z-10 px-5 pt-6 pb-14 sm:px-8 sm:pt-8 sm:pb-16 md:px-12 md:pt-10 md:pb-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center min-h-[340px] sm:min-h-[390px] ${
+          className={`relative z-10 px-4 pt-5 pb-12 sm:px-8 sm:pt-8 sm:pb-16 md:px-12 md:pt-10 md:pb-16 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center min-h-[300px] sm:min-h-[390px] touch-pan-y ${
             slideDirection === 'next' ? 'hero-slide-next' : 'hero-slide-prev'
           }`}
         >
           {/* ================= LEFT COLUMN: COPY & CTAs ================= */}
-          <div className="lg:col-span-7 space-y-3.5 sm:space-y-4">
+          <div className="lg:col-span-7 space-y-3 sm:space-y-4">
             {/* Badge */}
-            <div className="flex flex-wrap items-center gap-2 pr-28 sm:pr-0">
+            <div className={`flex flex-wrap items-center gap-1.5 sm:gap-2 ${isStaff ? 'pr-32 sm:pr-0' : ''}`}>
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 backdrop-blur-md text-[11px] sm:text-xs font-bold rounded-full border shadow-xs ${
                   isLight
@@ -1157,7 +1157,7 @@ export default function HeroBannerCarousel({
                   key={`strip-${book.id}-${idx}`}
                   type="button"
                   onClick={() => onSelectBook?.(book)}
-                  className={`group flex items-center gap-2.5 p-1.5 pr-3 rounded-xl border transition-all duration-200 hover:-translate-y-0.5 shrink-0 w-48 sm:w-52 text-left cursor-pointer ${
+                  className={`group flex items-center gap-2 sm:gap-2.5 p-1.5 pr-2.5 sm:pr-3 rounded-xl border transition-all duration-200 hover:-translate-y-0.5 shrink-0 w-40 sm:w-52 text-left cursor-pointer ${
                     isLight
                       ? 'bg-white/90 hover:bg-white border-[#DDD3F3] hover:border-violet-400 shadow-xs'
                       : 'bg-[#161F30] hover:bg-[#1E293B] border-slate-700/80 hover:border-amber-400/50'

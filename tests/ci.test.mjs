@@ -217,6 +217,50 @@ test('Banner Trình Chiếu Tự Động (Ảnh & Video): Carousel tự chạy, 
   }
 });
 
+test('Nhân Vật Ảo Chibi 7 lớp & Tiệm Đồ Linh Thạch: đủ 70 vật phẩm, nhân vật đi dạo góc phải, RBAC mua đồ & tích hợp Hồ Sơ / BXH', () => {
+  const defaults = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'lib', 'characterDefaults.js'),
+    'utf8'
+  );
+  assert.match(defaults, /virtual_character_items/, 'characterDefaults phải tạo bảng virtual_character_items');
+  assert.match(defaults, /user_virtual_characters/, 'characterDefaults phải tạo bảng user_virtual_characters');
+  for (const slot of ['background', 'aura', 'hair', 'outfit', 'accessory', 'weapon', 'pet']) {
+    assert.match(defaults, new RegExp(`'${slot}'`), `characterDefaults phải hỗ trợ đủ slot ${slot}`);
+  }
+  const assetMatches = defaults.match(/asset_key:\s*'/g) || [];
+  assert.ok(assetMatches.length >= 70, `Kho đồ nhân vật ảo phải có tối thiểu 70 vật phẩm, hiện có ${assetMatches.length}`);
+
+  const buyRoute = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'character', 'buy', 'route.js'),
+    'utf8'
+  );
+  assert.match(buyRoute, /user\.role\s*!==\s*'reader'/, 'POST /api/character/buy phải chỉ dành cho độc giả (reader)');
+  assert.match(buyRoute, /status:\s*403/, 'POST /api/character/buy phải trả 403 với admin/librarian');
+
+  const adminRoute = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'admin', 'character-items', 'route.js'),
+    'utf8'
+  );
+  assert.match(adminRoute, /requireRole\(request,\s*\['admin'\]\)/, 'API /api/admin/character-items phải yêu cầu quyền admin');
+
+  const appSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'App.jsx'), 'utf8');
+  assert.match(appSrc, /lazy\(\(\)\s*=>\s*import\('\.\/components\/VirtualCharacterModal'\)\)/, 'VirtualCharacterModal phải được lazy-load');
+  assert.match(appSrc, /VirtualCompanionWalker/, 'App.jsx phải gắn VirtualCompanionWalker đi qua lại góc dưới phải');
+
+  const profileSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'UserProfileModal.jsx'), 'utf8');
+  assert.match(profileSrc, /VirtualCharacterStage/, 'UserProfileModal phải hiển thị VirtualCharacterStage');
+
+  const lbSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'LeaderboardModal.jsx'), 'utf8');
+  assert.match(lbSrc, /VirtualCharacterStage/, 'LeaderboardModal Top 1-2-3 phải hiển thị VirtualCharacterStage');
+
+  const walkerSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'VirtualCompanionWalker.jsx'), 'utf8');
+  assert.match(walkerSrc, /onPointerDown/, 'VirtualCompanionWalker phải hỗ trợ kéo thả lên trên (onPointerDown)');
+  assert.match(walkerSrc, /setMood\('picked'\)/, 'VirtualCompanionWalker phải chuyển biểu cảm picked khi bị nhấc lên');
+  assert.match(walkerSrc, /setMood\('dizzy'\)/, 'VirtualCompanionWalker phải có phản ứng chóng mặt khi bị lắc');
+  assert.match(defaults, /bg_cosmos_throne/, 'Kho đồ nhân vật ảo phải được mở rộng đủ 70 món (có bộ mở rộng)');
+  assert.match(defaults, /pet_shadow_wolf/, 'Kho thú cưng nhân vật ảo phải có đủ 10 thú cưng');
+});
+
 test('Khách vãng lai xem truyện tự do: không khóa màn hình đăng nhập ban đầu, bật modal đăng nhập khi bấm chức năng cần tài khoản', () => {
   const appSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'App.jsx'), 'utf8');
   assert.doesNotMatch(

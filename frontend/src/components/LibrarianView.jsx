@@ -2,7 +2,7 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { 
   Plus, BookOpen, CheckCircle, RotateCcw, Truck, Upload, AlertCircle, Trash2, 
   Printer, Search, QrCode, Camera, Clock, Bell, CreditCard, CheckCircle2, 
-  XCircle, Building2, Send, Filter, Sparkles, Layers, ArrowUpRight, Eye, Pencil, Barcode, Package, ShieldCheck, Mail
+  XCircle, Building2, Send, Filter, Sparkles, Layers, ArrowUpRight, Eye, Pencil, Barcode, Package, ShieldCheck, Mail, ArrowLeftRight
 } from 'lucide-react';
 import api from '../api';
 import PrintReceiptModal from './PrintReceiptModal';
@@ -17,7 +17,7 @@ import LibrarianFindRequestsPanel from './LibrarianFindRequestsPanel';
 const CameraScannerModal = lazy(() => import('./CameraScannerModal'));
 const BookMaintenancePanel = lazy(() => import('./BookMaintenancePanel'));
 
-export default function LibrarianView({ user, onOpenBookBroadcastEmail }) {
+export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitchToCatalog }) {
   const [activeTab, setActiveTab] = useState('books'); // 'books', 'borrows', 'orders', 'reservations', 'payments', 'maintenance', 'find_requests'
   const [books, setBooks] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -308,9 +308,23 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail }) {
         {/* Banner Content Layout */}
         <div className="relative z-10 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-xs font-bold text-sky-200 shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
-              <span>Không Gian Nghiệp Vụ Thủ Thư 4.0</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-xs font-bold text-sky-200 shadow-xs">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
+                <span>Không Gian Nghiệp Vụ Thủ Thư 4.0</span>
+              </div>
+              {onSwitchToCatalog && (
+                <button
+                  type="button"
+                  data-testid="librarian-to-catalog-btn"
+                  onClick={onSwitchToCatalog}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 hover:text-white border border-emerald-400/50 text-xs font-extrabold transition-all cursor-pointer backdrop-blur-md shadow-xs"
+                  title="Chuyển về giao diện Kho Truyện & Trang Chủ"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <span>Về Kho Truyện</span>
+                </button>
+              )}
             </div>
             
             <div className="flex items-center gap-3">

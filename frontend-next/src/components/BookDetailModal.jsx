@@ -277,23 +277,23 @@ export default function BookDetailModal({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto bg-slate-950/85 backdrop-blur-sm">
-      <div className="bg-[#131B2E] rounded-3xl w-full max-w-4xl p-5 sm:p-7 relative max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-700/80 text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-1.5 sm:p-4 md:p-6 overflow-y-auto bg-slate-950/85 backdrop-blur-sm">
+      <div className="bg-[#131B2E] rounded-2xl sm:rounded-3xl w-full max-w-4xl p-4 sm:p-7 relative max-h-[95dvh] sm:max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-700/80 text-slate-100">
         
         {/* Close Button */}
         <button 
           onClick={onClose} 
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors z-20 cursor-pointer"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 text-slate-400 hover:text-white rounded-full bg-slate-900/70 sm:bg-transparent hover:bg-slate-800 transition-colors z-20 cursor-pointer"
           title="Đóng cửa sổ"
         >
-          <X className="w-6 h-6" />
+          <X className="w-5 h-5 sm:w-6 sm:h-6" />
         </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 md:gap-8">
           
           {/* Left Column: Aspect Ratio Book Cover & Badges (md: 5 cols) */}
           <div className="md:col-span-5 flex flex-col items-center">
-            <div className="w-full max-w-[280px] book-cover-aspect rounded-2xl shadow-sm border border-slate-700 p-3 relative group bg-[#161F30]">
+            <div className="w-full max-w-[200px] sm:max-w-[280px] book-cover-aspect rounded-2xl shadow-sm border border-slate-700 p-2.5 sm:p-3 relative group bg-[#161F30]">
               <img
                 src={book.cover_image}
                 alt={book.title}
@@ -424,7 +424,7 @@ export default function BookDetailModal({
                 <span>Thông số xuất bản chi tiết</span>
                 <span className="text-[10px] text-slate-400 font-normal">Dữ liệu thư viện</span>
               </div>
-              <div className="grid grid-cols-2 divide-x divide-y divide-slate-700/70">
+              <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-700/70">
                 <div className="p-2.5 flex justify-between gap-2">
                   <span className="text-slate-400 shrink-0">Mã ISBN:</span>
                   <span className="font-semibold text-slate-200 truncate">{book.isbn || 'Đang cập nhật'}</span>

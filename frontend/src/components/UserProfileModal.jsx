@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X, User, Phone, MapPin, CheckCircle, Sparkles, Gem, ShoppingBag,
-  Lock, KeyRound, Eye, EyeOff, ShieldCheck, Camera, Link2, Trash2, Crown
+  Lock, KeyRound, Eye, EyeOff, ShieldCheck, Camera, Link2, Trash2, Crown, Wand2
 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
+import VirtualCharacterStage from './VirtualCharacterStage';
 import { calculateLevelProgress } from '../utils/gamification';
 
 export default function UserProfileModal({
@@ -13,7 +14,9 @@ export default function UserProfileModal({
   user,
   onUpdateSuccess,
   onOpenAvatarFrames,
-  onOpenShop
+  onOpenShop,
+  onOpenVirtualCharacter,
+  characterRefreshKey = 0,
 }) {
   const [activeTab, setActiveTab] = useState('profile'); // 'profile' | 'security'
   const [name, setName] = useState(user?.name || '');
@@ -36,6 +39,18 @@ export default function UserProfileModal({
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
+  const [virtualChar, setVirtualChar] = useState(null);
+
+  useEffect(() => {
+    if (user && isOpen) {
+      api
+        .get('/character')
+        .then((res) => {
+          if (res.data?.character) setVirtualChar(res.data.character);
+        })
+        .catch(() => {});
+    }
+  }, [user?.id, isOpen, characterRefreshKey]);
 
   useEffect(() => {
     if (user && isOpen) {
@@ -396,6 +411,41 @@ export default function UserProfileModal({
                   </div>
                 );
               })()}
+
+              {/* Virtual Character Showcase Card inside Profile */}
+              <div className="w-full p-3.5 bg-slate-900/90 rounded-2xl border border-violet-500/35 flex flex-col sm:flex-row items-center gap-4 mt-1">
+                <VirtualCharacterStage
+                  character={virtualChar || { nickname: user?.name || 'Hộ Pháp Tri Thức', base_model: 'male' }}
+                  size="sm"
+                  interactive={true}
+                  showNameplate={true}
+                  className="shrink-0"
+                />
+                <div className="flex-1 text-center sm:text-left space-y-1.5 min-w-0">
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-400/35 text-[10px] font-extrabold">
+                    <Wand2 className="w-3 h-3" /> Nhân Vật Ảo Chibi 7 Lớp
+                  </div>
+                  <div className="text-sm font-extrabold text-white truncate">
+                    {virtualChar?.nickname || user?.name || 'Hộ Pháp Tri Thức'}
+                  </div>
+                  <p className="text-[11px] text-slate-300 leading-relaxed">
+                    Phối đồ tóc, trang phục, mũ, vũ khí, thú cưng, hào quang & nền trưng bày trên Hồ Sơ và Bục Top 1–2–3 Bảng Phong Thần!
+                  </p>
+                  {onOpenVirtualCharacter && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose?.();
+                        onOpenVirtualCharacter();
+                      }}
+                      className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-xs font-extrabold shadow-md shadow-violet-500/25 transition cursor-pointer"
+                    >
+                      <Wand2 className="w-3.5 h-3.5" />
+                      <span>{isReader ? 'Phòng Thử Đồ & Mua Đồ 💎' : 'Thay Đồ Nhân Vật (Mở Khóa 100%)'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             <div>
