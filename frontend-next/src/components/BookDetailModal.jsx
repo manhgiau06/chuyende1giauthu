@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   X, Bookmark, ShoppingCart, Star, ShieldCheck, MessageSquare, Send, 
   Clock, CheckCircle, AlertCircle, BookOpen, ChevronLeft, ChevronRight, 
-  Sun, Moon, Type, Layers, UserCheck, Eye, EyeOff, Sparkles, Plus, Check, Gift
+  Sun, Moon, Type, Layers, UserCheck, Eye, EyeOff, Sparkles, Plus, Check, Gift, Heart
 } from 'lucide-react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
@@ -100,6 +100,8 @@ export default function BookDetailModal({
   onRequireLogin,
   user,
   onUpdateUser,
+  isWishlisted = false,
+  onToggleWishlist,
   onFilterByAuthor,
   allBooks = []
 }) {
@@ -154,6 +156,17 @@ export default function BookDetailModal({
       setChapterRewardToast('');
     }
   }, [book]);
+
+  useEffect(() => {
+    if (!book) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !isChapterManagerOpen) {
+        onClose?.();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [book, isChapterManagerOpen, onClose]);
 
   const fetchChapters = async (bookId) => {
     try {
@@ -277,17 +290,43 @@ export default function BookDetailModal({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-1.5 sm:p-4 md:p-6 overflow-y-auto bg-slate-950/85 backdrop-blur-sm">
+    <div
+      data-testid="book-detail-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-1.5 sm:p-4 md:p-6 overflow-y-auto bg-slate-950/85 backdrop-blur-sm"
+    >
       <div className="bg-[#131B2E] rounded-2xl sm:rounded-3xl w-full max-w-4xl p-4 sm:p-7 relative max-h-[95dvh] sm:max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-700/80 text-slate-100">
         
-        {/* Close Button */}
-        <button 
-          onClick={onClose} 
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 text-slate-400 hover:text-white rounded-full bg-slate-900/70 sm:bg-transparent hover:bg-slate-800 transition-colors z-20 cursor-pointer"
-          title="Đóng cửa sổ"
-        >
-          <X className="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
+        {/* Top-Right Quick Actions: Wishlist Heart + Close */}
+        <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-1.5 z-20">
+          {onToggleWishlist && (
+            <button
+              type="button"
+              data-testid="book-detail-wishlist-btn"
+              onClick={() => onToggleWishlist(book.id)}
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                isWishlisted
+                  ? 'bg-rose-600 text-white border-rose-400 shadow-lg shadow-rose-500/35'
+                  : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:text-rose-400 hover:border-rose-500/60 hover:bg-slate-800'
+              }`}
+              title={isWishlisted ? 'Bỏ khỏi sách yêu thích' : 'Thêm vào sách yêu thích'}
+              aria-label={isWishlisted ? 'Bỏ khỏi sách yêu thích' : 'Thêm vào sách yêu thích'}
+              aria-pressed={isWishlisted}
+            >
+              <Heart className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform ${isWishlisted ? 'fill-current scale-110' : ''}`} />
+            </button>
+          )}
+          <button 
+            type="button"
+            onClick={onClose} 
+            className="p-2 text-slate-400 hover:text-white rounded-full bg-slate-900/70 sm:bg-transparent hover:bg-slate-800 transition-colors cursor-pointer"
+            title="Đóng cửa sổ"
+          >
+            <X className="w-5 h-5 sm:w-6 sm:h-6" />
+          </button>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 md:gap-8">
           
@@ -361,7 +400,7 @@ export default function BookDetailModal({
             
             {/* Category badge & Title */}
             <div>
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2 mb-2 pr-20 flex-wrap">
                 <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-950/80 text-blue-300 border border-blue-700/60">
                   {book.category?.name || 'Văn học & Tri thức'}
                 </span>

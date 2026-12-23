@@ -94,7 +94,7 @@ export default function BankConfigModal({ isOpen, onClose, onSaveSuccess }) {
   const previewQrUrl = `https://img.vietqr.io/image/${formData.bank_id}-${formData.account_number}-compact2.png?amount=100000&addInfo=TEST&accountName=${encodeURIComponent(formData.account_holder)}`;
 
   return (
-    <div className="modal-overlay p-4 sm:p-6 overflow-y-auto">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
       <div className="glass-panel w-full max-w-xl p-6 sm:p-7 relative max-h-[90vh] overflow-y-auto my-auto bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200">
         <button
           onClick={onClose}

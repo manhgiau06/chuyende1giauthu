@@ -517,7 +517,7 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div
         className="relative w-full max-w-6xl h-[100dvh] sm:h-[88vh] bg-[#0F172A] border-0 sm:border border-slate-700/90 rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100"
       >

@@ -120,7 +120,7 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
   };
 
   return (
-    <div className="modal-overlay">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-xl p-6 relative bg-[#0F172A] border border-slate-700/80 shadow-2xl text-slate-100 max-h-[92vh] overflow-y-auto">
         <button
           onClick={onClose}

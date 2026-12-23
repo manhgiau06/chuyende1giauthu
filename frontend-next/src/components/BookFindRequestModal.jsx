@@ -85,7 +85,7 @@ export default function BookFindRequestModal({
   const foundCount = requests.filter((r) => r.status === 'found').length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
       <div className="relative w-full max-w-3xl bg-[#131B2E] rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden my-6 text-slate-100">
         {/* Header */}
         <div data-keep-dark="true" className="relative px-6 py-5 bg-gradient-to-r from-indigo-950 via-blue-900 to-cyan-900 text-white flex items-center justify-between shadow-md">

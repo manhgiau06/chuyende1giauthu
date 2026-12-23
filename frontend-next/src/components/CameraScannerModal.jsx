@@ -122,7 +122,7 @@ export default function CameraScannerModal({ isOpen, onClose, onScanSuccess }) {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay z-50">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay z-50">
       <div className="glass-panel w-full max-w-md p-6 relative border-teal-200/80 shadow-2xl">
         <button
           onClick={handleClose}

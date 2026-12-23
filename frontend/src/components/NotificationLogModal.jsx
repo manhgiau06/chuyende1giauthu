@@ -84,7 +84,7 @@ export default function NotificationLogModal({ isOpen, onClose }) {
   };
 
   return (
-    <div className="modal-overlay p-4 sm:p-6 overflow-y-auto">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
       <div className="glass-panel w-full max-w-3xl p-6 sm:p-8 relative max-h-[92vh] overflow-y-auto my-auto bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200/80 pb-4">

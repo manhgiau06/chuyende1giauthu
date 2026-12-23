@@ -157,7 +157,7 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
   const sliceDeg = 360 / count;
 
   return (
-    <div className="modal-overlay">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-4xl p-6 relative bg-[#0B1221] border border-amber-500/35 shadow-[0_0_60px_rgba(245,158,11,0.18)] max-h-[92vh] overflow-y-auto">
         <div className="absolute top-4 right-4 flex items-center gap-2">
           <button

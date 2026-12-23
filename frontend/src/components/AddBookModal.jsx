@@ -145,7 +145,7 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
   };
 
   return (
-    <div className="modal-overlay p-4 sm:p-6 overflow-y-auto">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
       <div className="glass-panel w-full max-w-2xl p-6 sm:p-8 relative max-h-[92vh] overflow-y-auto my-auto bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200">
         <button
           onClick={onClose}

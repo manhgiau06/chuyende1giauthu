@@ -58,7 +58,7 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-1.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-1.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div className="w-full max-w-4xl max-h-[95dvh] sm:max-h-[92vh] bg-[#0F172A] border border-amber-500/40 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100">
         {/* Header */}
         <div

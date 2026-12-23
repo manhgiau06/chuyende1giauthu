@@ -99,7 +99,7 @@ export default function AvatarFrameModal({ isOpen, onClose, user, onUpdateUser, 
   const filteredTitles = rarityFilter === 'all' ? ownedTitles : ownedTitles.filter((t) => t.rarity === rarityFilter);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
       <div className="w-full max-w-4xl max-h-[90vh] bg-[#0F172A] border border-amber-500/30 rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950/60 border-b border-slate-800 flex items-center justify-between gap-3">

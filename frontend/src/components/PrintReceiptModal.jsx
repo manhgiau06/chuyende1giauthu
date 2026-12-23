@@ -40,7 +40,7 @@ export default function PrintReceiptModal({ isOpen, onClose, data, type }) {
   );
 
   return (
-    <div className="modal-overlay">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-xl p-6 relative max-h-[90vh] overflow-y-auto">
         <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white print:hidden cursor-pointer">
           <X className="w-6 h-6" />

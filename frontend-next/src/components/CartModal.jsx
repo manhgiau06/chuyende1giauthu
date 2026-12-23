@@ -16,9 +16,9 @@ export default function CartModal({
   onOpenShop,
   user 
 }) {
-  const [shippingAddress, setShippingAddress] = useState(user?.address || '123 Đường Lê Lợi, Quận 1, TP. Hồ Chí Minh');
-  const [recipientName, setRecipientName] = useState(user?.name || 'Trần Thị Độc Giả');
-  const [recipientPhone, setRecipientPhone] = useState(user?.phone || '0987654321');
+  const [shippingAddress, setShippingAddress] = useState(user?.address || '');
+  const [recipientName, setRecipientName] = useState(user?.name || '');
+  const [recipientPhone, setRecipientPhone] = useState(user?.phone || '');
   const [paymentMethod, setPaymentMethod] = useState('bank_transfer');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -33,6 +33,12 @@ export default function CartModal({
   const [giftNote, setGiftNote] = useState('Chúc bạn có những giờ phút đọc sách thật an nhiên và nhiều cảm hứng!');
 
   useEffect(() => {
+    if (isOpen) {
+      setRecipientName(user?.name || '');
+      setRecipientPhone(user?.phone || '');
+      setShippingAddress(user?.address || '');
+      setError('');
+    }
     if (isOpen && user) {
       api.get('/user/vouchers')
         .then((res) => {
@@ -43,7 +49,7 @@ export default function CartModal({
         })
         .catch(() => {});
     }
-  }, [isOpen, user]);
+  }, [isOpen, user?.id, user?.name, user?.phone, user?.address]);
 
   if (!isOpen) return null;
 
@@ -81,6 +87,10 @@ export default function CartModal({
     if (cart.length === 0) return;
     if (isStaff) {
       setError('Chỉ tài khoản Độc giả mới được đặt mua sách! Thủ thư và Quản trị viên chỉ có quyền quản lý đơn hàng.');
+      return;
+    }
+    if (!recipientName.trim() || !recipientPhone.trim() || !shippingAddress.trim()) {
+      setError('Vui lòng nhập đầy đủ họ tên người nhận, số điện thoại và địa chỉ giao hàng!');
       return;
     }
     setLoading(true);
@@ -348,6 +358,7 @@ export default function CartModal({
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       type="text"
+                      autoComplete="off"
                       placeholder="Tên người nhận"
                       value={recipientName}
                       onChange={(e) => setRecipientName(e.target.value)}
@@ -356,7 +367,8 @@ export default function CartModal({
                     />
                     <input
                       type="text"
-                      placeholder="Số điện thoại"
+                      autoComplete="off"
+                      placeholder="Nhập số điện thoại..."
                       value={recipientPhone}
                       onChange={(e) => setRecipientPhone(e.target.value)}
                       className="p-2 text-xs border border-slate-700 rounded-lg bg-[#131B2E] text-slate-100 placeholder-slate-400"
@@ -365,7 +377,8 @@ export default function CartModal({
                   </div>
                   <input
                     type="text"
-                    placeholder="Địa chỉ giao hàng"
+                    autoComplete="off"
+                    placeholder="Nhập địa chỉ giao hàng..."
                     value={shippingAddress}
                     onChange={(e) => setShippingAddress(e.target.value)}
                     className="w-full p-2 text-xs border border-slate-700 rounded-lg bg-[#131B2E] text-slate-100 placeholder-slate-400"

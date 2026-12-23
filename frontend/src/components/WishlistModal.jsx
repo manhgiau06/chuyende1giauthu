@@ -45,7 +45,7 @@ export default function WishlistModal({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-3xl p-6 md:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div className="flex items-center gap-3">

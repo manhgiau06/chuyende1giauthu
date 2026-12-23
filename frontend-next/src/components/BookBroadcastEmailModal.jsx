@@ -241,7 +241,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
   });
 
   return (
-    <div className="modal-overlay p-3 sm:p-5 z-50 overflow-y-auto">
+    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-3 sm:p-5 z-50 overflow-y-auto">
       <div className="glass-panel w-full max-w-4xl p-5 sm:p-7 relative max-h-[92vh] flex flex-col my-auto bg-white/98 backdrop-blur-xl rounded-3xl shadow-2xl border border-stone-200">
         
         {/* Close Button */}

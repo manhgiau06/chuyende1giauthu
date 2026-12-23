@@ -294,10 +294,10 @@ export default function App() {
     try {
       const res = await api.post(`/wishlist/${bookId}/toggle`);
       if (res.data.is_wishlisted) {
-        setWishlistBookIds([...wishlistBookIds, bookId]);
+        setWishlistBookIds((prev) => (prev.includes(bookId) ? prev : [...prev, bookId]));
         showToast('Đã thêm vào danh sách yêu thích!');
       } else {
-        setWishlistBookIds(wishlistBookIds.filter(id => id !== bookId));
+        setWishlistBookIds((prev) => prev.filter((id) => id !== bookId));
         showToast('Đã xóa khỏi danh sách yêu thích');
       }
     } catch (err) {
@@ -937,6 +937,8 @@ export default function App() {
             onRequireLogin={openLoginModal}
             user={user}
             onUpdateUser={setUser}
+            isWishlisted={wishlistBookIds.includes(selectedBook.id)}
+            onToggleWishlist={handleToggleWishlist}
             onFilterByAuthor={(author) => {
               setSearchKeyword(author);
               setSelectedCategory(null);
