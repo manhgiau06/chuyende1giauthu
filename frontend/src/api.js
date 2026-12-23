@@ -20,13 +20,22 @@ api.interceptors.request.use((config) => {
 
 export const getImageUrl = (url) => {
   if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:') || url.startsWith('data:')) {
-    return url;
+  const cleaned = String(url).trim();
+  if (!cleaned) return '';
+  // Normalize legacy localhost / IP storage URLs so HTTPS production domains never block mixed content
+  const normalized = cleaned.replace(/^https?:\/\/(localhost|127\.0\.0\.1|[\d.]+)(:\d+)?(\/storage\/)/i, '$3');
+  if (
+    normalized.startsWith('http://') ||
+    normalized.startsWith('https://') ||
+    normalized.startsWith('blob:') ||
+    normalized.startsWith('data:')
+  ) {
+    return normalized;
   }
   if (!BACKEND_URL) {
-    return url.startsWith('/') ? url : `/${url}`;
+    return normalized.startsWith('/') ? normalized : `/${normalized}`;
   }
-  return `${BACKEND_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+  return `${BACKEND_URL}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
 };
 
 export default api;

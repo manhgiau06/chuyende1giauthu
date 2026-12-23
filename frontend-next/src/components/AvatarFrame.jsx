@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { User } from 'lucide-react';
 
 const SIZE_MAP = {
@@ -20,6 +20,17 @@ export default function AvatarFrame({
   onClick = null,
 }) {
   const sizeConfig = SIZE_MAP[size] || SIZE_MAP.md;
+  const [imgFailed, setImgFailed] = useState(false);
+  const [frameFailed, setFrameFailed] = useState(false);
+
+  // Reset error state whenever src / frameUrl changes so a new avatar always renders
+  useEffect(() => {
+    setImgFailed(false);
+  }, [src]);
+
+  useEffect(() => {
+    setFrameFailed(false);
+  }, [frameUrl]);
 
   return (
     <div
@@ -30,15 +41,15 @@ export default function AvatarFrame({
     >
       {/* 1. Inner Circle Avatar */}
       <div className="w-full h-full rounded-full overflow-hidden bg-slate-800 border border-slate-700/80 shadow-inner flex items-center justify-center relative z-0">
-        {src ? (
+        {src && !imgFailed ? (
           <img
+            key={src}
             src={src}
             alt={alt}
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-              e.currentTarget.parentElement.classList.add('avatar-fallback');
-            }}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover block"
+            onLoad={() => setImgFailed(false)}
+            onError={() => setImgFailed(true)}
           />
         ) : (
           <User className="w-1/2 h-1/2 text-slate-400" />
@@ -46,10 +57,12 @@ export default function AvatarFrame({
       </div>
 
       {/* 2. Avatar Frame Overlay */}
-      {frameUrl && (
+      {frameUrl && !frameFailed && (
         <img
+          key={frameUrl}
           src={frameUrl}
           alt="Avatar Frame"
+          onError={() => setFrameFailed(true)}
           className={`absolute inset-0 w-full h-full pointer-events-none object-contain z-10 transform ${sizeConfig.frameScale} filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]`}
         />
       )}

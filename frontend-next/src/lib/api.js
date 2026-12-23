@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || '';
+
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api',
+  baseURL: process.env.NEXT_PUBLIC_API_URL || (BACKEND_URL ? `${BACKEND_URL}/api` : '/api'),
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
@@ -20,11 +22,21 @@ api.interceptors.request.use((config) => {
 
 export const getImageUrl = (url) => {
   if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:') || url.startsWith('data:')) {
-    return url;
+  const cleaned = String(url).trim();
+  if (!cleaned) return '';
+  const normalized = cleaned.replace(/^https?:\/\/(localhost|127\.0\.0\.1|[\d.]+)(:\d+)?(\/storage\/)/i, '$3');
+  if (
+    normalized.startsWith('http://') ||
+    normalized.startsWith('https://') ||
+    normalized.startsWith('blob:') ||
+    normalized.startsWith('data:')
+  ) {
+    return normalized;
   }
-  const baseUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://127.0.0.1:8000';
-  return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+  if (!BACKEND_URL) {
+    return normalized.startsWith('/') ? normalized : `/${normalized}`;
+  }
+  return `${BACKEND_URL}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
 };
 
 export default api;

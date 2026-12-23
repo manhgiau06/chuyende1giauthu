@@ -25,8 +25,13 @@
     }
 
     handle /storage/* {
-        header Cache-Control "public, max-age=604800, immutable"
-        reverse_proxy backend:8000
+        reverse_proxy backend:8000 {
+            @ok status 200
+            handle_response @ok {
+                header Cache-Control "public, max-age=86400"
+                copy_response
+            }
+        }
     }
 
     handle {
