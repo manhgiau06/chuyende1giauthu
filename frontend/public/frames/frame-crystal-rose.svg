@@ -1,0 +1,20 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="crGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F472B6"/><stop offset="50%" stop-color="#A855F7"/><stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <filter id="crGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="6" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="250" cy="250" r="212" stroke="url(#crGrad)" stroke-width="10" filter="url(#crGlow)"/>
+  <circle cx="250" cy="250" r="195" stroke="#F5D0FE" stroke-width="3"/>
+  <g filter="url(#crGlow)">
+    <circle cx="96" cy="108" r="26" fill="#EC4899" stroke="#FBCFE8" stroke-width="3"/>
+    <circle cx="96" cy="108" r="13" fill="#BE185D"/>
+    <circle cx="404" cy="392" r="26" fill="#A855F7" stroke="#F5D0FE" stroke-width="3"/>
+    <circle cx="404" cy="392" r="13" fill="#6B21A8"/>
+    <polygon points="250,18 264,40 250,62 236,40" fill="#E0E7FF"/>
+    <polygon points="250,438 264,460 250,482 236,460" fill="#E0E7FF"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="smGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBCFE8"/><stop offset="50%" stop-color="#F472B6"/><stop offset="100%" stop-color="#FDE047"/>
+    </linearGradient>
+    <filter id="smGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="6" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="250" cy="250" r="210" stroke="url(#smGrad)" stroke-width="9" filter="url(#smGlow)"/>
+  <circle cx="250" cy="250" r="196" stroke="#FDF2F8" stroke-width="2.5"/>
+  <g filter="url(#smGlow)">
+    <path d="M128 56 A185 185 0 0 0 54 276 A148 148 0 0 1 128 56 Z" fill="#FEF08A"/>
+    <circle cx="392" cy="112" r="16" fill="#F472B6"/><circle cx="412" cy="136" r="12" fill="#FBCFE8"/>
+    <circle cx="368" cy="96" r="11" fill="#FDF2F8"/>
+    <circle cx="108" cy="392" r="14" fill="#F472B6"/><circle cx="136" cy="410" r="10" fill="#FBCFE8"/>
+  </g>
+</svg>

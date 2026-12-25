@@ -1,0 +1,20 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ciGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/><stop offset="33%" stop-color="#EC4899"/>
+      <stop offset="66%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <filter id="ciGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="250" cy="250" r="224" stroke="url(#ciGrad)" stroke-width="11" filter="url(#ciGlow)"/>
+  <circle cx="250" cy="250" r="204" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="20 10" filter="url(#ciGlow)"/>
+  <circle cx="250" cy="250" r="192" stroke="url(#ciGrad)" stroke-width="5"/>
+  <g filter="url(#ciGlow)">
+    <polygon points="250,4 264,36 296,42 264,54 250,84 236,54 204,42 236,36" fill="#FEF08A"/>
+    <polygon points="250,416 262,446 292,456 262,466 250,496 238,466 208,456 238,446" fill="#22D3EE"/>
+    <polygon points="10,250 40,238 50,208 60,238 90,250 60,262 50,292 40,262" fill="#EC4899"/>
+    <polygon points="410,250 440,238 450,208 460,238 490,250 460,262 450,292 440,262" fill="#A855F7"/>
+  </g>
+</svg>

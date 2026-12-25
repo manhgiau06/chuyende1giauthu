@@ -1,0 +1,22 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="kfGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#DC2626"/>
+      <stop offset="50%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#FEF08A"/>
+    </linearGradient>
+    <filter id="kfGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="7" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="250" cy="250" r="214" stroke="url(#kfGrad)" stroke-width="11" filter="url(#kfGlow)"/>
+  <circle cx="250" cy="250" r="196" stroke="#FEF08A" stroke-width="3" stroke-dasharray="14 8" opacity="0.9"/>
+  <g filter="url(#kfGlow)">
+    <polygon points="105,120 120,24 192,88" fill="url(#kfGrad)" stroke="#FEF08A" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="122,102 130,52 174,88" fill="#FFF7ED" opacity="0.85"/>
+    <polygon points="395,120 380,24 308,88" fill="url(#kfGrad)" stroke="#FEF08A" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="378,102 370,52 326,88" fill="#FFF7ED" opacity="0.85"/>
+    <path d="M180 448 Q250 492 320 448 Q250 426 180 448Z" fill="url(#kfGrad)"/>
+    <circle cx="70" cy="250" r="10" fill="#FEF08A"/><circle cx="430" cy="250" r="10" fill="#FEF08A"/>
+  </g>
+</svg>

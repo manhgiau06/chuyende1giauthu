@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   X, Sparkles, Gem, Check, ShoppingBag, ShieldCheck, Save, RotateCcw,
-  Loader2, AlertCircle, CheckCircle2, User, Cat, Wand2, Eye, Search
+  Loader2, AlertCircle, CheckCircle2, User, Wand2, Eye, Search, Shirt
 } from 'lucide-react';
 import api from '../api';
 import VirtualCharacterStage, { CharacterItemThumb } from './VirtualCharacterStage';
@@ -37,7 +37,6 @@ const SKIN_TONES = [
 const BASE_MODELS = [
   { key: 'male', label: 'Nam Chibi', icon: User },
   { key: 'female', label: 'Nữ Chibi', icon: Sparkles },
-  { key: 'cat', label: 'Mèo Chibi', icon: Cat },
 ];
 
 export default function VirtualCharacterModal({
@@ -84,7 +83,7 @@ export default function VirtualCharacterModal({
       if (data.character) {
         setSavedChar(data.character);
         setDraftNickname(data.character.nickname || user?.name || 'Hộ Pháp Tri Thức');
-        setDraftModel(data.character.base_model || 'male');
+        setDraftModel(data.character.base_model === 'female' ? 'female' : 'male');
         setDraftSkin(data.character.skin_tone || '#FDE2C8');
         setDraftEquipped(data.character.equipped || {});
       }
@@ -146,10 +145,28 @@ export default function VirtualCharacterModal({
     });
   };
 
+  const hasAnyEquipped = Object.values(draftEquipped || {}).some(Boolean);
+
+  const handleUnequipAll = () => {
+    setDraftEquipped({
+      background: null,
+      aura: null,
+      hair: null,
+      outfit: null,
+      accessory: null,
+      weapon: null,
+      pet: null,
+    });
+    setFeedback({
+      type: 'success',
+      text: 'Đã tháo hết trang bị — nhân vật đang mặc Bộ Đồ Mặc Định Tân Thủ! Bấm "Lưu Ngoại Hình" để lưu.',
+    });
+  };
+
   const handleResetToSaved = () => {
     if (!savedChar) return;
     setDraftNickname(savedChar.nickname || user.name || 'Hộ Pháp Tri Thức');
-    setDraftModel(savedChar.base_model || 'male');
+    setDraftModel(savedChar.base_model === 'female' ? 'female' : 'male');
     setDraftSkin(savedChar.skin_tone || '#FDE2C8');
     setDraftEquipped(savedChar.equipped || {});
     setFeedback({ type: 'success', text: 'Đã hoàn tác về trang bị đang lưu!' });
@@ -300,7 +317,7 @@ export default function VirtualCharacterModal({
                   </button>
                 </div>
 
-                {/* Quick Save & Reset Row on Mobile */}
+                {/* Quick Save, Unequip All & Reset Row on Mobile */}
                 <div className="flex gap-1.5">
                   <button
                     type="button"
@@ -309,6 +326,15 @@ export default function VirtualCharacterModal({
                     title="Hoàn tác về trang bị đang lưu"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleUnequipAll}
+                    disabled={!hasAnyEquipped}
+                    className="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-300 text-xs font-bold border border-slate-700 flex items-center justify-center cursor-pointer"
+                    title="Tháo hết đồ (mặc Bộ Đồ Mặc Định Tân Thủ)"
+                  >
+                    <Shirt className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
@@ -373,7 +399,7 @@ export default function VirtualCharacterModal({
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {BASE_MODELS.map((m) => {
                   const Icon = m.icon;
                   const active = draftModel === m.key;
@@ -414,15 +440,34 @@ export default function VirtualCharacterModal({
               </div>
             </div>
 
-            {/* Desktop Save & Reset Buttons */}
+            {/* Default Starter Status Pill when all slots are unequipped */}
+            {!hasAnyEquipped && (
+              <div className="w-full px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 text-[11px] font-bold flex items-center justify-center gap-1.5">
+                <Shirt className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+                <span>Đang mặc Bộ Đồ Mặc Định Tân Thủ</span>
+              </div>
+            )}
+
+            {/* Desktop Save, Unequip All & Reset Buttons */}
             <div className="hidden lg:flex w-full gap-2 pt-1">
               <button
                 type="button"
                 onClick={handleResetToSaved}
-                className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer"
+                className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer"
                 title="Hoàn tác về trang bị đang lưu"
               >
                 <RotateCcw className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                data-testid="unequip-all-btn"
+                onClick={handleUnequipAll}
+                disabled={!hasAnyEquipped}
+                className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-300 text-xs font-bold border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                title="Tháo hết trang bị để về Bộ Đồ Mặc Định Tân Thủ"
+              >
+                <Shirt className="w-4 h-4" />
+                <span>Tháo hết</span>
               </button>
               <button
                 type="button"

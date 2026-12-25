@@ -19,7 +19,7 @@ const GUEST_MASCOT = {
 
 const TAP_BUBBLES = [
   'Hehe nhột quá! Kéo mình lên trời chơi đi~ 💖',
-  'Tiệm có tới 70 món đồ mới nè! ✨',
+  'Tiệm vừa cập nhật tới 105 món đồ mới nè! ✨',
   'Đọc thử 20 trang miễn phí chưa bạn ơi? 📖',
   'Điểm danh mỗi ngày nhận Linh Thạch 💎',
   'Thích được bạn vuốt ve lắm luôn! 🥰',
@@ -533,7 +533,7 @@ export default function VirtualCompanionWalker({
                 onOpenVirtualCharacter?.();
               }}
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-[10px] font-extrabold cursor-pointer whitespace-nowrap"
-              title="Mở Phòng Thử Đồ & Mua Đồ Nhân Vật (70 món)"
+              title="Mở Phòng Thử Đồ & Mua Đồ Nhân Vật (105 món)"
             >
               <Wand2 className="w-2.5 h-2.5" />
               <span>Thay đồ</span>

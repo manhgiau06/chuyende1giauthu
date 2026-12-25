@@ -1,0 +1,19 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="edGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/><stop offset="50%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <filter id="edGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="250" cy="250" r="218" stroke="url(#edGrad)" stroke-width="11" filter="url(#edGlow)"/>
+  <circle cx="250" cy="250" r="198" stroke="#A7F3D0" stroke-width="4" stroke-dasharray="18 10"/>
+  <g filter="url(#edGlow)">
+    <circle cx="250" cy="32" r="20" fill="#34D399" stroke="#ECFDF5" stroke-width="4"/>
+    <path d="M168 44 Q250 86 332 44" stroke="#6EE7B7" stroke-width="7" stroke-linecap="round"/>
+    <path d="M164 452 Q250 492 336 452 Q250 434 164 452 Z" fill="url(#edGrad)"/>
+    <polygon points="34,250 68,226 58,250 68,274" fill="#6EE7B7"/>
+    <polygon points="466,250 432,226 442,250 432,274" fill="#6EE7B7"/>
+  </g>
+</svg>

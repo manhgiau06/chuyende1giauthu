@@ -1,0 +1,18 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE"/><stop offset="45%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <filter id="wbGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="7" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="250" cy="250" r="214" stroke="url(#wbGrad)" stroke-width="12" filter="url(#wbGlow)"/>
+  <circle cx="250" cy="250" r="196" stroke="#BAE6FD" stroke-width="4" stroke-dasharray="22 10"/>
+  <g filter="url(#wbGlow)">
+    <path d="M52 240 C30 160 95 72 180 56 C135 88 106 135 104 196 C80 184 62 204 52 240 Z" fill="url(#wbGrad)"/>
+    <path d="M448 260 C470 340 405 428 320 444 C365 412 394 365 396 304 C420 316 438 296 448 260 Z" fill="url(#wbGrad)"/>
+    <circle cx="150" cy="60" r="9" fill="#FFFFFF"/><circle cx="350" cy="440" r="9" fill="#FFFFFF"/>
+    <circle cx="432" cy="146" r="7" fill="#BAE6FD"/><circle cx="68" cy="354" r="7" fill="#BAE6FD"/>
+  </g>
+</svg>

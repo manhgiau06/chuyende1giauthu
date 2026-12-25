@@ -1,0 +1,18 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="rvGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/><stop offset="50%" stop-color="#FEF08A"/><stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <filter id="rvGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="7" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="250" cy="250" r="210" stroke="url(#rvGrad)" stroke-width="10" filter="url(#rvGlow)"/>
+  <circle cx="250" cy="250" r="194" stroke="#FFFFFF" stroke-width="3"/>
+  <g filter="url(#rvGlow)">
+    <path d="M46 210 C8 140 24 88 76 116 C64 148 82 182 114 200 C74 202 58 232 82 266 C48 258 34 236 46 210 Z" fill="url(#rvGrad)"/>
+    <path d="M454 210 C492 140 476 88 424 116 C436 148 418 182 386 200 C426 202 442 232 418 266 C452 258 466 236 454 210 Z" fill="url(#rvGrad)"/>
+    <polygon points="210,54 224,18 250,38 276,18 290,54" fill="#FACC15" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="250" cy="462" r="12" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3"/>
+  </g>
+</svg>

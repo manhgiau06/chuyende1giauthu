@@ -228,7 +228,7 @@ test('Nhân Vật Ảo Chibi 7 lớp & Tiệm Đồ Linh Thạch: đủ 70 vật
     assert.match(defaults, new RegExp(`'${slot}'`), `characterDefaults phải hỗ trợ đủ slot ${slot}`);
   }
   const assetMatches = defaults.match(/asset_key:\s*'/g) || [];
-  assert.ok(assetMatches.length >= 70, `Kho đồ nhân vật ảo phải có tối thiểu 70 vật phẩm, hiện có ${assetMatches.length}`);
+  assert.ok(assetMatches.length >= 105, `Kho đồ nhân vật ảo phải có tối thiểu 105 vật phẩm, hiện có ${assetMatches.length}`);
 
   const buyRoute = fs.readFileSync(
     path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'character', 'buy', 'route.js'),
@@ -257,8 +257,21 @@ test('Nhân Vật Ảo Chibi 7 lớp & Tiệm Đồ Linh Thạch: đủ 70 vật
   assert.match(walkerSrc, /onPointerDown/, 'VirtualCompanionWalker phải hỗ trợ kéo thả lên trên (onPointerDown)');
   assert.match(walkerSrc, /setMood\('picked'\)/, 'VirtualCompanionWalker phải chuyển biểu cảm picked khi bị nhấc lên');
   assert.match(walkerSrc, /setMood\('dizzy'\)/, 'VirtualCompanionWalker phải có phản ứng chóng mặt khi bị lắc');
-  assert.match(defaults, /bg_cosmos_throne/, 'Kho đồ nhân vật ảo phải được mở rộng đủ 70 món (có bộ mở rộng)');
-  assert.match(defaults, /pet_shadow_wolf/, 'Kho thú cưng nhân vật ảo phải có đủ 10 thú cưng');
+  assert.match(defaults, /bg_cosmos_throne/, 'Kho đồ nhân vật ảo phải được mở rộng đủ 105 món (có bộ mở rộng)');
+  assert.match(defaults, /pet_shadow_wolf/, 'Kho thú cưng nhân vật ảo phải có đủ thú cưng');
+  assert.match(defaults, /pet_nine_tail_fox/, 'Kho đồ nhân vật ảo đợt 3 phải có Tiểu Cửu Vĩ Hồ Ly');
+  assert.ok(
+    fs.existsSync(path.join(rootDir, 'frontend', 'public', 'frames', 'frame-celestial-infinity.svg')),
+    'Thiếu khung viền phát sáng mới frame-celestial-infinity.svg'
+  );
+  assert.match(defaults, /NULL,\s*NULL,\s*NULL,\s*NULL,\s*NULL,\s*NULL,\s*NULL/, 'Người dùng mới phải khởi tạo mặc Bộ Đồ Mặc Định Tân Thủ');
+
+  const stageSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'VirtualCharacterStage.jsx'), 'utf8');
+  assert.match(stageSrc, /data-default-layer="outfit"/, 'VirtualCharacterStage phải có trang phục mặc định khi tháo hết đồ');
+  assert.match(stageSrc, /data-default-layer="front-hair"/, 'VirtualCharacterStage phải có tóc mặc định khi tháo hết tóc');
+
+  const charModalSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'VirtualCharacterModal.jsx'), 'utf8');
+  assert.match(charModalSrc, /unequip-all-btn/, 'VirtualCharacterModal phải có nút Tháo hết để về đồ mặc định');
 });
 
 test('Khách vãng lai xem truyện tự do: không khóa màn hình đăng nhập ban đầu, bật modal đăng nhập khi bấm chức năng cần tài khoản', () => {

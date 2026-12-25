@@ -20,7 +20,7 @@ export const SLOT_TO_COLUMN = {
   pet: 'equipped_pet_id',
 };
 
-export const VALID_BASE_MODELS = new Set(['male', 'female', 'cat']);
+export const VALID_BASE_MODELS = new Set(['male', 'female']);
 export const VALID_RARITIES = new Set(['common', 'rare', 'epic', 'legendary', 'mythic']);
 
 export const DEFAULT_CHARACTER_ITEMS = [
@@ -755,6 +755,374 @@ export const DEFAULT_CHARACTER_ITEMS = [
     color_secondary: '#22D3EE',
     description: 'Chiến lang bóng đêm mắt xanh cyan tỏa luồng ma khí tím huyền bí.',
   },
+
+  // =========================================================================
+  // WAVE 3 EXPANSION (+35 NEW PREMIUM ITEMS -> TOTAL 105 ITEMS, 15 PER SLOT!)
+  // =========================================================================
+
+  // +5 BACKGROUNDS
+  {
+    name: 'Cổng Torii Lá Đỏ Thu',
+    slot: 'background',
+    rarity: 'rare',
+    price_stones: 110,
+    asset_key: 'bg_autumn_torii',
+    color_primary: '#EA580C',
+    color_secondary: '#F59E0B',
+    description: 'Con đường dẫn vào cổng Torii đỏ rực ngập tràn lá phong mùa thu.',
+  },
+  {
+    name: 'Phố Đêm Shibuya Neon',
+    slot: 'background',
+    rarity: 'epic',
+    price_stones: 195,
+    asset_key: 'bg_shibuya_neon',
+    color_primary: '#EC4899',
+    color_secondary: '#22D3EE',
+    description: 'Ngã tư Shibuya sầm uất rực sáng bảng hiệu neon hồng và xanh điện.',
+  },
+  {
+    name: 'Đài Thiên Văn Ngàn Sao',
+    slot: 'background',
+    rarity: 'epic',
+    price_stones: 215,
+    asset_key: 'bg_starlight_observatory',
+    color_primary: '#1E3A8A',
+    color_secondary: '#FDE047',
+    description: 'Mái vòm kính đài thiên văn cổ điển ngắm dải ngân hà lấp lánh.',
+  },
+  {
+    name: 'Hang Động Pha Lê Bích Ngọc',
+    slot: 'background',
+    rarity: 'legendary',
+    price_stones: 300,
+    asset_key: 'bg_crystal_cavern',
+    color_primary: '#0D9488',
+    color_secondary: '#5EEAD4',
+    description: 'Hang động ngập tràn tinh thể pha lê xanh ngọc phát quang kỳ ảo.',
+  },
+  {
+    name: 'Thánh Điện Vàng Valhalla',
+    slot: 'background',
+    rarity: 'mythic',
+    price_stones: 480,
+    asset_key: 'bg_valhalla_throne',
+    color_primary: '#D97706',
+    color_secondary: '#FEF08A',
+    description: 'Cung điện thần thoại trên tầng mây với cột trụ vàng ròng chói lọi.',
+  },
+
+  // +5 AURAS
+  {
+    name: 'Đàn Bướm Ánh Trăng',
+    slot: 'aura',
+    rarity: 'rare',
+    price_stones: 105,
+    asset_key: 'aura_butterfly_dream',
+    color_primary: '#60A5FA',
+    color_secondary: '#E0F2FE',
+    description: 'Đàn bướm xanh lam phát sáng bay lượn dịu dàng quanh nhân vật.',
+  },
+  {
+    name: 'Bão Cánh Hoa Anh Đào',
+    slot: 'aura',
+    rarity: 'epic',
+    price_stones: 190,
+    asset_key: 'aura_sakura_storm',
+    color_primary: '#F472B6',
+    color_secondary: '#FBCFE8',
+    description: 'Cơn lốc cánh hoa anh đào hồng rực xoáy tròn đầy khí chất kiếm đạo.',
+  },
+  {
+    name: 'Thiên Cổ Ma Pháp Trận',
+    slot: 'aura',
+    rarity: 'epic',
+    price_stones: 225,
+    asset_key: 'aura_arcane_runes',
+    color_primary: '#8B5CF6',
+    color_secondary: '#38BDF8',
+    description: 'Vòng ma pháp trận lục giác cổ đại xoay chuyển tia năng lượng tím xanh.',
+  },
+  {
+    name: 'Vòng Hào Quang Thái Dương',
+    slot: 'aura',
+    rarity: 'legendary',
+    price_stones: 340,
+    asset_key: 'aura_solar_flare',
+    color_primary: '#F59E0B',
+    color_secondary: '#EF4444',
+    description: 'Vầng mặt trời rực cháy phía sau lưng tỏa ra tia nắng vàng uy quyền.',
+  },
+  {
+    name: 'Hào Quang Tinh Vân Thất Sắc',
+    slot: 'aura',
+    rarity: 'mythic',
+    price_stones: 510,
+    asset_key: 'aura_rainbow_nebula',
+    color_primary: '#EC4899',
+    color_secondary: '#22D3EE',
+    description: 'Vòng hào quang cầu vồng đa sắc kết hợp tinh tú lấp lánh bậc Chí Tôn.',
+  },
+
+  // +5 HAIRS
+  {
+    name: 'Tóc Ngắn Xanh Ngọc Bích',
+    slot: 'hair',
+    rarity: 'rare',
+    price_stones: 95,
+    asset_key: 'hair_emerald_bob',
+    color_primary: '#10B981',
+    color_secondary: '#6EE7B7',
+    description: 'Kiểu tóc bob xanh ngọc cá tính, mát mắt chuẩn nhân vật chính hiện đại.',
+  },
+  {
+    name: 'Tóc Đuôi Ngựa Đỏ Ruby',
+    slot: 'hair',
+    rarity: 'epic',
+    price_stones: 165,
+    asset_key: 'hair_ruby_ponytail',
+    color_primary: '#E11D48',
+    color_secondary: '#FDA4AF',
+    description: 'Mái tóc đỏ ruby buộc đuôi ngựa cao năng động thắt ruy băng vàng.',
+  },
+  {
+    name: 'Tóc Bạc Hà Ngôi Sao Idol',
+    slot: 'hair',
+    rarity: 'epic',
+    price_stones: 185,
+    asset_key: 'hair_mint_idol',
+    color_primary: '#2DD4BF',
+    color_secondary: '#99F6E4',
+    description: 'Tóc dài xanh bạc hà mềm mại gắn kẹp sao lấp lánh chuẩn Idol sân khấu.',
+  },
+  {
+    name: 'Tóc Trắng Bạch Hồ Cửu Vĩ',
+    slot: 'hair',
+    rarity: 'legendary',
+    price_stones: 285,
+    asset_key: 'hair_kitsune_white',
+    color_primary: '#F8FAFC',
+    color_secondary: '#FCA5A5',
+    description: 'Mái tóc bạch kim dài phẩy đuôi đỏ yêu kiều của tộc Cửu Vĩ Hồ.',
+  },
+  {
+    name: 'Tóc Đế Vương Hư Không',
+    slot: 'hair',
+    rarity: 'mythic',
+    price_stones: 430,
+    asset_key: 'hair_void_emperor',
+    color_primary: '#312E81',
+    color_secondary: '#C084FC',
+    description: 'Mái tóc tím đêm huyền bí xen kẽ lọn năng lượng tinh hà phát sáng.',
+  },
+
+  // +5 OUTFITS
+  {
+    name: 'Áo Hoodie Streetwear Tokyo',
+    slot: 'outfit',
+    rarity: 'rare',
+    price_stones: 95,
+    asset_key: 'outfit_streetwear_hoodie',
+    color_primary: '#0F172A',
+    color_secondary: '#38BDF8',
+    description: 'Hoodie oversize phối sọc xanh neon cực ngầu phong cách phố Shibuya.',
+  },
+  {
+    name: 'Áo Măng Tô Thám Tử Lừng Danh',
+    slot: 'outfit',
+    rarity: 'rare',
+    price_stones: 125,
+    asset_key: 'outfit_detective_trench',
+    color_primary: '#B45309',
+    color_secondary: '#FEF3C7',
+    description: 'Áo khoác măng tô nâu vàng thắt đai chuẩn thám tử phá án cổ điển.',
+  },
+  {
+    name: 'Trang Phục Vu Nữ Đền Thần',
+    slot: 'outfit',
+    rarity: 'epic',
+    price_stones: 190,
+    asset_key: 'outfit_shrine_miko',
+    color_primary: '#FFFFFF',
+    color_secondary: '#DC2626',
+    description: 'Áo trắng tay rộng phối Hakama đỏ rực thanh thuần của Vu Nữ đền thờ.',
+  },
+  {
+    name: 'Váy Phép Thuật Ngôi Sao Idol',
+    slot: 'outfit',
+    rarity: 'legendary',
+    price_stones: 315,
+    asset_key: 'outfit_magical_idol',
+    color_primary: '#EC4899',
+    color_secondary: '#FDE047',
+    description: 'Trang phục biểu diễn hồng lấp lánh đính nơ vàng và viền sao mộng mơ.',
+  },
+  {
+    name: 'Long Bào Cổ Trang Tiên Hiệp',
+    slot: 'outfit',
+    rarity: 'mythic',
+    price_stones: 495,
+    asset_key: 'outfit_dragon_hanfu',
+    color_primary: '#F59E0B',
+    color_secondary: '#991B1B',
+    description: 'Chiến bào tiên hiệp đỏ thẫm thêu hoa văn rồng vàng uy nghiêm bậc Đế.',
+  },
+
+  // +5 ACCESSORIES
+  {
+    name: 'Vòng Hoa Anh Đào Mùa Xuân',
+    slot: 'accessory',
+    rarity: 'rare',
+    price_stones: 85,
+    asset_key: 'acc_flower_crown',
+    color_primary: '#F472B6',
+    color_secondary: '#4ADE80',
+    description: 'Vòng hoa anh đào kết lá xanh tươi tắn đội trên mái tóc cực dịu dàng.',
+  },
+  {
+    name: 'Tai Nghe Gaming Neon RGB',
+    slot: 'accessory',
+    rarity: 'rare',
+    price_stones: 100,
+    asset_key: 'acc_gaming_headset',
+    color_primary: '#0F172A',
+    color_secondary: '#22D3EE',
+    description: 'Tai nghe chụp tai có viền đèn LED xanh cyan & hồng cực chất game thủ.',
+  },
+  {
+    name: 'Trâm Cài Hồ Điệp Ngọc Lam',
+    slot: 'accessory',
+    rarity: 'epic',
+    price_stones: 160,
+    asset_key: 'acc_butterfly_hairpin',
+    color_primary: '#38BDF8',
+    color_secondary: '#A855F7',
+    description: 'Kẹp tóc cánh bướm phát sáng chuyển sắc xanh tím thanh lịch.',
+  },
+  {
+    name: 'Tai Cáo Hồ Ly Rực Lửa',
+    slot: 'accessory',
+    rarity: 'epic',
+    price_stones: 175,
+    asset_key: 'acc_kitsune_ears',
+    color_primary: '#F97316',
+    color_secondary: '#FEF3C7',
+    description: 'Đôi tai cáo bông xù cam trắng thắt chuông vàng siêu đáng yêu.',
+  },
+  {
+    name: 'Vương Miện Thần Hỏa Chí Tôn',
+    slot: 'accessory',
+    rarity: 'mythic',
+    price_stones: 450,
+    asset_key: 'acc_emperor_crown_flame',
+    color_primary: '#F59E0B',
+    color_secondary: '#EF4444',
+    description: 'Vương miện vàng ròng rực cháy ngọn lửa phượng hoàng khảm hồng ngọc.',
+  },
+
+  // +5 WEAPONS
+  {
+    name: 'Đàn Guitar Điện Rock Star',
+    slot: 'weapon',
+    rarity: 'rare',
+    price_stones: 120,
+    asset_key: 'weapon_electric_guitar',
+    color_primary: '#EF4444',
+    color_secondary: '#F8FAFC',
+    description: 'Cây guitar điện đỏ rực cháy sân khấu dành cho tín đồ âm nhạc anime.',
+  },
+  {
+    name: 'Quyền Trượng Ngôi Sao Phép Thuật',
+    slot: 'weapon',
+    rarity: 'epic',
+    price_stones: 195,
+    asset_key: 'weapon_star_wand',
+    color_primary: '#EC4899',
+    color_secondary: '#FDE047',
+    description: 'Gậy phép thuật hồng cánh tiên gắn ngôi sao vàng 5 cánh tỏa phép màu.',
+  },
+  {
+    name: 'Thương Long Xanh Bạch Ngọc',
+    slot: 'weapon',
+    rarity: 'legendary',
+    price_stones: 320,
+    asset_key: 'weapon_dragon_spear',
+    color_primary: '#0EA5E9',
+    color_secondary: '#E0F2FE',
+    description: 'Trường thương mũi ngọc xanh phát sáng buộc tua rua đỏ khí phách.',
+  },
+  {
+    name: 'Song Đao Ám Ảnh Hư Vô',
+    slot: 'weapon',
+    rarity: 'legendary',
+    price_stones: 345,
+    asset_key: 'weapon_twin_daggers',
+    color_primary: '#7C3AED',
+    color_secondary: '#22D3EE',
+    description: 'Cặp song đoản kiếm sát thủ lóe sáng ánh tím điện của Thợ Săn S-Rank.',
+  },
+  {
+    name: 'Lưỡi Hái Pha Lê Ngân Hà',
+    slot: 'weapon',
+    rarity: 'mythic',
+    price_stones: 470,
+    asset_key: 'weapon_crystal_scythe',
+    color_primary: '#A855F7',
+    color_secondary: '#38BDF8',
+    description: 'Đại lưỡi hái rèn từ tinh thể ngân hà chém rách không gian đầy uy lực.',
+  },
+
+  // +5 PETS
+  {
+    name: 'Cún Corgi Hoàng Gia',
+    slot: 'pet',
+    rarity: 'rare',
+    price_stones: 110,
+    asset_key: 'pet_corgi_royal',
+    color_primary: '#F59E0B',
+    color_secondary: '#FFFFFF',
+    description: 'Bé Corgi mập ú đeo nơ xanh cực lém lỉnh luôn lẽo đẽo bên cạnh.',
+  },
+  {
+    name: 'Chim Cánh Cụt Hoàng Đế Băng',
+    slot: 'pet',
+    rarity: 'epic',
+    price_stones: 175,
+    asset_key: 'pet_frost_penguin',
+    color_primary: '#1E293B',
+    color_secondary: '#38BDF8',
+    description: 'Bé cánh cụt quàng khăn xanh dương vỗ cánh lạch bạch siêu dễ thương.',
+  },
+  {
+    name: 'Robot Mini Đọc Sách AI',
+    slot: 'pet',
+    rarity: 'epic',
+    price_stones: 190,
+    asset_key: 'pet_mini_mecha_bot',
+    color_primary: '#38BDF8',
+    color_secondary: '#F8FAFC',
+    description: 'Tiểu robot bay lơ lửng màn hình mặt cười LED cực hiện đại.',
+  },
+  {
+    name: 'Cá Voi Ngân Hà Tí Hon',
+    slot: 'pet',
+    rarity: 'legendary',
+    price_stones: 350,
+    asset_key: 'pet_star_whale',
+    color_primary: '#6366F1',
+    color_secondary: '#FDE047',
+    description: 'Chú cá voi tinh vân bơi giữa không trung phun bong bóng ánh sao.',
+  },
+  {
+    name: 'Tiểu Cửu Vĩ Hồ Ly Thần Thoại',
+    slot: 'pet',
+    rarity: 'mythic',
+    price_stones: 480,
+    asset_key: 'pet_nine_tail_fox',
+    color_primary: '#F8FAFC',
+    color_secondary: '#F43F5E',
+    description: 'Linh thú bạch hồ 9 đuôi viền hồng rực cháy ngọc linh khí huyền thoại.',
+  },
 ];
 
 let schemaReadyPromise = null;
@@ -911,29 +1279,17 @@ export async function getOrCreateUserCharacter(user) {
   await ensureVirtualCharacterSchema();
   let row = await queryOne('SELECT * FROM user_virtual_characters WHERE user_id = ? LIMIT 1', [user.id]);
   if (!row) {
-    const starters = await getStarterDefaultsMap();
     const now = new Date();
     const defaultNick = (user.name || 'Hộ Pháp Tri Thức').slice(0, 60);
+    // New users start cleanly with built-in Default Starter Outfit & Hair (all 7 shop slots = NULL)
     await query(
       `INSERT INTO user_virtual_characters
         (user_id, nickname, base_model, skin_tone,
          equipped_background_id, equipped_aura_id, equipped_hair_id,
          equipped_outfit_id, equipped_accessory_id, equipped_weapon_id, equipped_pet_id,
          created_at, updated_at)
-       VALUES (?, ?, 'male', '#FDE2C8', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        user.id,
-        defaultNick,
-        starters.background?.id || null,
-        starters.aura?.id || null,
-        starters.hair?.id || null,
-        starters.outfit?.id || null,
-        starters.accessory?.id || null,
-        starters.weapon?.id || null,
-        starters.pet?.id || null,
-        now,
-        now,
-      ]
+       VALUES (?, ?, 'male', '#FDE2C8', NULL, NULL, NULL, NULL, NULL, NULL, NULL, ?, ?)`,
+      [user.id, defaultNick, now, now]
     );
     row = await queryOne('SELECT * FROM user_virtual_characters WHERE user_id = ? LIMIT 1', [user.id]);
   }
@@ -989,21 +1345,21 @@ export async function hydrateCharactersForUsers(userRows) {
         },
       };
     } else {
-      // Friendly deterministic starter showcase for users who haven't customized yet
-      const models = ['male', 'female', 'cat'];
+      // Newly registered / uncustomized users wear the built-in Default Starter Outfit & Hair
+      const models = ['male', 'female'];
       result[uid] = {
         user_id: uid,
         nickname: u.name || 'Hộ Pháp Tri Thức',
         base_model: models[uid % models.length],
         skin_tone: '#FDE2C8',
         equipped: {
-          background: starterBySlot.background || null,
-          aura: starterBySlot.aura || null,
-          hair: starterBySlot.hair || null,
-          outfit: starterBySlot.outfit || null,
-          accessory: starterBySlot.accessory || null,
-          weapon: starterBySlot.weapon || null,
-          pet: starterBySlot.pet || null,
+          background: null,
+          aura: null,
+          hair: null,
+          outfit: null,
+          accessory: null,
+          weapon: null,
+          pet: null,
         },
       };
     }

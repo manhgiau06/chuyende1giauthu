@@ -268,6 +268,133 @@ function renderBackgroundLayer(item, uid) {
         </g>
       );
 
+    case 'bg_autumn_torii':
+      return (
+        <g>
+          <defs>
+            <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#7C2D12" />
+              <stop offset="52%" stopColor="#EA580C" />
+              <stop offset="100%" stopColor="#431407" />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="400" fill={`url(#${uid}-bg)`} />
+          <circle cx="160" cy="126" r="54" fill="#FDE047" opacity="0.82" />
+          {/* Grand Autumn Torii Gate */}
+          <path d="M52 152 Q160 132 268 152 L262 168 Q160 152 58 168 Z" fill="#DC2626" stroke="#7F1D1D" strokeWidth="2" />
+          <rect x="74" y="182" width="172" height="12" rx="3" fill="#B91C1C" />
+          <rect x="92" y="160" width="16" height="186" fill="#DC2626" />
+          <rect x="212" y="160" width="16" height="186" fill="#DC2626" />
+          {/* Falling maple leaves */}
+          <circle cx="52" cy="86" r="6" fill="#F97316" />
+          <circle cx="268" cy="108" r="5" fill="#FBBF24" />
+          <circle cx="64" cy="240" r="5" fill="#EF4444" />
+          <circle cx="256" cy="252" r="6" fill="#FB923C" />
+          <rect x="0" y="336" width="320" height="64" fill="#451A03" opacity="0.9" />
+        </g>
+      );
+
+    case 'bg_shibuya_neon':
+      return (
+        <g>
+          <defs>
+            <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#09071A" />
+              <stop offset="50%" stopColor="#1E1038" />
+              <stop offset="100%" stopColor="#081229" />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="400" fill={`url(#${uid}-bg)`} />
+          {/* Shibuya billboards */}
+          <rect x="14" y="62" width="66" height="150" rx="6" fill="#172554" stroke="#EC4899" strokeWidth="2.5" />
+          <rect x="24" y="80" width="46" height="22" rx="4" fill="#EC4899" opacity="0.85" />
+          <rect x="24" y="114" width="46" height="14" rx="3" fill="#22D3EE" opacity="0.85" />
+          <rect x="240" y="54" width="66" height="162" rx="6" fill="#1E1B4B" stroke="#22D3EE" strokeWidth="2.5" />
+          <rect x="250" y="72" width="46" height="26" rx="4" fill="#FACC15" opacity="0.85" />
+          <rect x="250" y="108" width="46" height="16" rx="3" fill="#A855F7" opacity="0.85" />
+          {/* Crosswalk perspective stripes */}
+          <rect x="0" y="328" width="320" height="72" fill="#0F172A" />
+          <polygon points="36,396 82,340 106,340 72,396" fill="#E2E8F0" opacity="0.5" />
+          <polygon points="134,396 146,340 174,340 186,396" fill="#E2E8F0" opacity="0.5" />
+          <polygon points="248,396 214,340 238,340 284,396" fill="#E2E8F0" opacity="0.5" />
+        </g>
+      );
+
+    case 'bg_starlight_observatory':
+      return (
+        <g>
+          <defs>
+            <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#020617" />
+              <stop offset="55%" stopColor="#172554" />
+              <stop offset="100%" stopColor="#0F172A" />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="400" fill={`url(#${uid}-bg)`} />
+          {/* Glass Observatory Dome Arches */}
+          <path d="M24 334 L24 140 A136 136 0 0 1 296 140 L296 334 Z" fill="#1E3A8A" opacity="0.28" stroke="#60A5FA" strokeWidth="2.5" />
+          <path d="M88 334 L88 140 A72 136 0 0 1 232 140 L232 334" fill="none" stroke="#93C5FD" strokeWidth="1.5" opacity="0.45" />
+          <circle cx="160" cy="112" r="24" fill="#FEF08A" opacity="0.9" />
+          <circle cx="169" cy="106" r="21" fill="#172554" />
+          {/* Sparkling stars */}
+          <g fill="#FEF9C3">
+            <circle cx="62" cy="82" r="2.6" />
+            <circle cx="246" cy="78" r="3" />
+            <circle cx="96" cy="152" r="2" />
+            <circle cx="228" cy="166" r="2.2" />
+            <circle cx="160" cy="54" r="2.8" />
+          </g>
+          <rect x="0" y="334" width="320" height="66" fill="#0B1120" />
+        </g>
+      );
+
+    case 'bg_crystal_cavern':
+      return (
+        <g>
+          <defs>
+            <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#042F2E" />
+              <stop offset="55%" stopColor="#0F766E" />
+              <stop offset="100%" stopColor="#022C22" />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="400" fill={`url(#${uid}-bg)`} />
+          <circle cx="160" cy="190" r="110" fill="#2DD4BF" opacity="0.16" />
+          {/* Glowing crystal clusters */}
+          <polygon points="10,340 42,160 72,340" fill="#14B8A6" stroke="#99F6E4" strokeWidth="2" />
+          <polygon points="48,348 76,220 100,348" fill="#0D9488" stroke="#5EEAD4" strokeWidth="2" />
+          <polygon points="248,340 278,154 312,340" fill="#14B8A6" stroke="#99F6E4" strokeWidth="2" />
+          <polygon points="218,348 244,218 272,348" fill="#0D9488" stroke="#5EEAD4" strokeWidth="2" />
+          <polygon points="130,360 160,295 190,360" fill="#2DD4BF" opacity="0.35" />
+          <ellipse cx="160" cy="356" rx="126" ry="22" fill="#022C22" opacity="0.72" />
+        </g>
+      );
+
+    case 'bg_valhalla_throne':
+      return (
+        <g>
+          <defs>
+            <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#451A03" />
+              <stop offset="50%" stopColor="#B45309" />
+              <stop offset="100%" stopColor="#1C1917" />
+            </linearGradient>
+          </defs>
+          <rect width="320" height="400" fill={`url(#${uid}-bg)`} />
+          {/* Radiant Golden Sun Rays */}
+          <circle cx="160" cy="148" r="92" fill="#FEF08A" opacity="0.24" />
+          <circle cx="160" cy="148" r="56" fill="#FDE047" opacity="0.4" />
+          {/* Golden marble pillars */}
+          <rect x="26" y="72" width="28" height="270" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2.5" />
+          <rect x="18" y="64" width="44" height="14" rx="4" fill="#F59E0B" />
+          <rect x="266" y="72" width="28" height="270" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2.5" />
+          <rect x="258" y="64" width="44" height="14" rx="4" fill="#F59E0B" />
+          {/* Cloud & Marble Floor */}
+          <rect x="0" y="336" width="320" height="64" fill="#78350F" />
+          <rect x="0" y="336" width="320" height="8" fill="#FACC15" />
+        </g>
+      );
+
     case 'bg_library_warm':
     default:
       return (
@@ -460,6 +587,92 @@ function renderAuraLayer(item) {
         </g>
       );
 
+    case 'aura_butterfly_dream':
+      return (
+        <g>
+          <circle cx="160" cy="208" r="102" fill="#60A5FA" opacity="0.14" />
+          {[
+            { x: 64, y: 144, r: -18, c: '#60A5FA' },
+            { x: 254, y: 152, r: 20, c: '#C084FC' },
+            { x: 76, y: 266, r: 14, c: '#38BDF8' },
+            { x: 244, y: 258, r: -16, c: '#F472B6' },
+          ].map((b, i) => (
+            <g key={i} transform={`translate(${b.x}, ${b.y}) rotate(${b.r})`}>
+              <ellipse cx="-8" cy="-4" rx="9" ry="6" fill={b.c} opacity="0.9" />
+              <ellipse cx="8" cy="-4" rx="9" ry="6" fill={b.c} opacity="0.9" />
+              <ellipse cx="-6" cy="5" rx="6" ry="4" fill="#E0F2FE" opacity="0.8" />
+              <ellipse cx="6" cy="5" rx="6" ry="4" fill="#E0F2FE" opacity="0.8" />
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'aura_sakura_storm':
+      return (
+        <g className="char-aura-spin">
+          <circle cx="160" cy="208" r="110" fill="none" stroke="#F472B6" strokeWidth="3.5" strokeDasharray="24 14" opacity="0.8" />
+          <circle cx="160" cy="208" r="92" fill="none" stroke="#FBCFE8" strokeWidth="2.5" strokeDasharray="16 12" opacity="0.7" />
+          {[0, 40, 80, 120, 160, 200, 240, 280, 320].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="160"
+              cy="94"
+              rx="10"
+              ry="5"
+              fill={deg % 80 === 0 ? '#F472B6' : '#FBCFE8'}
+              transform={`rotate(${deg} 160 208)`}
+            />
+          ))}
+        </g>
+      );
+
+    case 'aura_arcane_runes':
+      return (
+        <g className="char-aura-spin">
+          <circle cx="160" cy="208" r="112" fill="none" stroke="#8B5CF6" strokeWidth="3.5" />
+          <circle cx="160" cy="208" r="96" fill="none" stroke="#38BDF8" strokeWidth="2" strokeDasharray="8 6" />
+          <polygon points="160,96 257,264 63,264" fill="none" stroke="#C084FC" strokeWidth="2.5" opacity="0.8" />
+          <polygon points="160,320 257,152 63,152" fill="none" stroke="#38BDF8" strokeWidth="2.5" opacity="0.8" />
+        </g>
+      );
+
+    case 'aura_solar_flare':
+      return (
+        <g>
+          <circle cx="160" cy="204" r="114" fill="#F59E0B" opacity="0.2" />
+          <g className="char-aura-spin">
+            <circle cx="160" cy="204" r="98" fill="none" stroke="#FDE047" strokeWidth="4" />
+            {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+              <polygon
+                key={deg}
+                points="160,74 168,104 152,104"
+                fill={deg % 60 === 0 ? '#F97316' : '#FDE047'}
+                transform={`rotate(${deg} 160 204)`}
+              />
+            ))}
+          </g>
+        </g>
+      );
+
+    case 'aura_rainbow_nebula':
+      return (
+        <g className="char-aura-spin">
+          <circle cx="160" cy="208" r="116" fill="none" stroke="#EC4899" strokeWidth="4" strokeDasharray="32 16" opacity="0.85" />
+          <circle cx="160" cy="208" r="102" fill="none" stroke="#22D3EE" strokeWidth="3.5" strokeDasharray="24 14" opacity="0.85" />
+          <circle cx="160" cy="208" r="88" fill="none" stroke="#FACC15" strokeWidth="3" strokeDasharray="18 12" opacity="0.85" />
+          {[0, 60, 120, 180, 240, 300].map((deg, idx) => (
+            <circle
+              key={deg}
+              cx="160"
+              cy="88"
+              r="6"
+              fill={['#F43F5E', '#F59E0B', '#10B981', '#06B6D4', '#8B5CF6', '#EC4899'][idx]}
+              transform={`rotate(${deg} 160 208)`}
+            />
+          ))}
+        </g>
+      );
+
     case 'aura_soft_spark':
     default:
       return (
@@ -477,8 +690,36 @@ function renderAuraLayer(item) {
 /* ============================================================================
    LAYER 3A: BACK HAIR (Drawn Behind Head/Neck)
    ============================================================================ */
-function renderBackHair(item) {
-  if (!item || item.image_url) return null;
+function renderBackHair(item, baseModel = 'male') {
+  if (item?.image_url) return null;
+  if (!item) {
+    // Built-in default starter hair (never leaves the character bald when unequipped!)
+    if (baseModel === 'female') {
+      return (
+        <g data-default-layer="back-hair">
+          {/* Flowing layered shoulder-length anime hair for Female Chibi */}
+          <path
+            d="M94 148 C80 194 78 248 96 290 Q114 278 124 294 Q142 282 160 296 Q178 282 196 294 Q206 278 224 290 C242 248 240 194 226 148 C221 96 196 80 160 80 C124 80 99 96 94 148 Z"
+            fill="#3B2838"
+            stroke="#241622"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          {/* Subtle inner hair depth */}
+          <path
+            d="M110 210 Q160 226 210 210 L216 274 Q160 286 104 274 Z"
+            fill="#281926"
+            opacity="0.55"
+          />
+        </g>
+      );
+    }
+    return (
+      <g data-default-layer="back-hair">
+        <ellipse cx="160" cy="148" rx="62" ry="56" fill="#2E2B44" stroke="#1E1B2E" strokeWidth="2" />
+      </g>
+    );
+  }
   const p = item.color_primary || '#6B4226';
   const s = item.color_secondary || '#9C6644';
 
@@ -559,6 +800,45 @@ function renderBackHair(item) {
         </g>
       );
 
+    case 'hair_emerald_bob':
+      return (
+        <g>
+          <path d="M96 148 C88 186 92 222 114 238 L206 238 C228 222 232 186 224 148 Z" fill="#10B981" stroke="#047857" strokeWidth="2" />
+        </g>
+      );
+
+    case 'hair_ruby_ponytail':
+      return (
+        <g>
+          <path d="M188 104 C244 102 268 176 244 268 C224 240 218 190 198 148 Z" fill="#E11D48" stroke="#9F1239" strokeWidth="2" />
+          <circle cx="204" cy="112" r="9" fill="#FACC15" stroke="#B45309" strokeWidth="2" />
+          <ellipse cx="160" cy="148" rx="62" ry="56" fill="#E11D48" />
+        </g>
+      );
+
+    case 'hair_mint_idol':
+      return (
+        <g>
+          <path d="M90 148 C80 212 86 276 112 310 L208 310 C234 276 240 212 230 148 Z" fill="#2DD4BF" stroke="#0D9488" strokeWidth="2" />
+        </g>
+      );
+
+    case 'hair_kitsune_white':
+      return (
+        <g>
+          <path d="M88 146 C76 218 82 290 112 326 L208 326 C238 290 244 218 232 146 Z" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2" />
+          <path d="M104 294 L112 326 L208 326 L216 294 Z" fill="#FB7185" opacity="0.72" />
+        </g>
+      );
+
+    case 'hair_void_emperor':
+      return (
+        <g>
+          <path d="M86 144 C72 204 82 276 106 318 L214 318 C238 276 248 204 234 144 Z" fill="#1E1B4B" stroke="#A855F7" strokeWidth="2.5" />
+          <path d="M106 270 L122 316 L198 316 L214 270 Z" fill="#7C3AED" opacity="0.55" />
+        </g>
+      );
+
     case 'hair_academy_brown':
     default:
       return <ellipse cx="160" cy="148" rx="62" ry="56" fill={p} />;
@@ -568,8 +848,63 @@ function renderBackHair(item) {
 /* ============================================================================
    LAYER 4: OUTFITS (5 Detailed Chibi Outfits)
    ============================================================================ */
-function renderOutfitLayer(item) {
-  const key = item?.asset_key || 'outfit_library_uniform';
+function renderOutfitLayer(item, baseModel = 'male') {
+  if (!item) {
+    // Built-in Default Starter Outfit (when new user logs in or unequips all clothes)
+    return (
+      <g data-default-layer="outfit">
+        {/* Soft white/cream casual T-shirt sleeves & torso */}
+        <path
+          d="M116 226 L102 254 L120 262 L124 246 L120 296 L200 296 L196 246 L200 262 L218 254 L204 226 Z"
+          fill="#F8FAFC"
+          stroke="#CBD5E1"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        {/* Pastel indigo ringer collar & sleeve trims */}
+        <path d="M138 225 Q160 242 182 225" fill="none" stroke="#6366F1" strokeWidth="5" strokeLinecap="round" />
+        <line x1="104" y1="252" x2="119" y2="259" stroke="#6366F1" strokeWidth="3.5" strokeLinecap="round" />
+        <line x1="216" y1="252" x2="201" y2="259" stroke="#6366F1" strokeWidth="3.5" strokeLinecap="round" />
+        {/* Cute mini open-book emblem on chest */}
+        <path d="M150 256 L160 259 L170 256 L170 270 L160 273 L150 270 Z" fill="#6366F1" opacity="0.9" />
+        <line x1="160" y1="259" x2="160" y2="273" stroke="#F8FAFC" strokeWidth="1.6" />
+        <circle cx="160" cy="252" r="2.2" fill="#F59E0B" />
+        {/* Waistband */}
+        <rect x="118" y="292" width="84" height="8" rx="3" fill="#1E293B" />
+        <rect x="155" y="293" width="10" height="6" rx="1.5" fill="#FBBF24" />
+        {/* Lower garment tailored to baseModel: Pleated skirt (female) vs Denim shorts (male/cat) */}
+        {baseModel === 'female' ? (
+          <g>
+            <path
+              d="M118 299 L202 299 L214 326 L106 326 Z"
+              fill="#334155"
+              stroke="#1E293B"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <line x1="136" y1="300" x2="130" y2="325" stroke="#475569" strokeWidth="2" />
+            <line x1="160" y1="300" x2="160" y2="325" stroke="#475569" strokeWidth="2" />
+            <line x1="184" y1="300" x2="190" y2="325" stroke="#475569" strokeWidth="2" />
+            <line x1="109" y1="322" x2="211" y2="322" stroke="#93C5FD" strokeWidth="2.5" opacity="0.85" />
+          </g>
+        ) : (
+          <g>
+            <path
+              d="M118 299 L202 299 L206 325 L164 325 L160 314 L156 325 L114 325 Z"
+              fill="#334155"
+              stroke="#1E293B"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <line x1="116" y1="320" x2="155" y2="320" stroke="#64748B" strokeWidth="2" />
+            <line x1="165" y1="320" x2="204" y2="320" stroke="#64748B" strokeWidth="2" />
+          </g>
+        )}
+      </g>
+    );
+  }
+
+  const key = item.asset_key || 'outfit_library_uniform';
   if (item?.image_url) {
     return (
       <image
@@ -725,6 +1060,68 @@ function renderOutfitLayer(item) {
         </g>
       );
 
+    case 'outfit_streetwear_hoodie':
+      return (
+        <g>
+          <path d="M106 224 L214 224 L216 322 L104 322 Z" fill="#0F172A" stroke="#38BDF8" strokeWidth="2.2" />
+          <path d="M132 224 Q160 248 188 224" fill="#1E293B" stroke="#38BDF8" strokeWidth="2" />
+          <line x1="150" y1="238" x2="148" y2="264" stroke="#E2E8F0" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="170" y1="238" x2="172" y2="264" stroke="#E2E8F0" strokeWidth="2.5" strokeLinecap="round" />
+          <rect x="128" y="274" width="64" height="24" rx="6" fill="#1E293B" stroke="#38BDF8" strokeWidth="1.5" />
+          <rect x="114" y="302" width="92" height="20" rx="4" fill="#1E3A8A" />
+        </g>
+      );
+
+    case 'outfit_detective_trench':
+      return (
+        <g>
+          <path d="M110 224 L210 224 L222 326 L98 326 Z" fill="#D97706" stroke="#92400E" strokeWidth="2" />
+          <polygon points="140,224 160,264 180,224" fill="#FEF3C7" />
+          <polygon points="157,232 163,232 165,256 160,264 155,256" fill="#991B1B" />
+          <rect x="108" y="282" width="104" height="10" rx="3" fill="#78350F" />
+          <rect x="154" y="281" width="12" height="12" rx="2" fill="#FDE047" />
+          <circle cx="140" cy="264" r="3" fill="#78350F" />
+          <circle cx="180" cy="264" r="3" fill="#78350F" />
+        </g>
+      );
+
+    case 'outfit_shrine_miko':
+      return (
+        <g>
+          {/* Crisp white kimono top + wide sleeves */}
+          <path d="M98 224 L222 224 L226 286 L94 286 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+          <path d="M138 224 L160 256 L182 224" fill="none" stroke="#DC2626" strokeWidth="4" />
+          {/* Crimson Hakama pleated skirt */}
+          <path d="M114 278 L206 278 L218 328 L102 328 Z" fill="#DC2626" stroke="#991B1B" strokeWidth="2" />
+          <rect x="112" y="274" width="96" height="10" rx="3" fill="#B91C1C" />
+          <circle cx="160" cy="279" r="6" fill="#FDE047" />
+        </g>
+      );
+
+    case 'outfit_magical_idol':
+      return (
+        <g>
+          <path d="M118 224 L202 224 L196 280 L124 280 Z" fill="#EC4899" stroke="#FBCFE8" strokeWidth="2" />
+          {/* Frilly star skirt */}
+          <path d="M122 278 L198 278 L218 326 L102 326 Z" fill="#F472B6" stroke="#FDF2F8" strokeWidth="2" />
+          <path d="M104 316 Q132 328 160 316 Q188 328 216 316" fill="none" stroke="#FEF08A" strokeWidth="3.5" />
+          {/* Golden star bow */}
+          <polygon points="160,236 164,246 175,246 166,252 169,262 160,256 151,262 154,252 145,246 156,246" fill="#FDE047" stroke="#D97706" strokeWidth="1.2" />
+        </g>
+      );
+
+    case 'outfit_dragon_hanfu':
+      return (
+        <g>
+          <path d="M102 224 L218 224 L228 328 L92 328 Z" fill="#991B1B" stroke="#FACC15" strokeWidth="2.5" />
+          <path d="M134 224 L172 282 L192 224" fill="none" stroke="#FDE047" strokeWidth="4.5" />
+          {/* Imperial golden sash & jade pendant */}
+          <rect x="108" y="276" width="104" height="12" rx="4" fill="#F59E0B" stroke="#FEF08A" strokeWidth="1.5" />
+          <circle cx="160" cy="282" r="7" fill="#10B981" stroke="#FEF08A" strokeWidth="2" />
+          <path d="M122 308 Q160 296 198 308" fill="none" stroke="#FDE047" strokeWidth="3" />
+        </g>
+      );
+
     case 'outfit_library_uniform':
     default:
       return (
@@ -747,8 +1144,63 @@ function renderOutfitLayer(item) {
 /* ============================================================================
    LAYER 5: FRONT HAIR (Bangs & Crown Drawn Over Forehead)
    ============================================================================ */
-function renderFrontHair(item) {
-  if (!item) return null;
+function renderFrontHair(item, baseModel = 'male') {
+  if (!item) {
+    // Built-in default starter bangs + soft anime sheen (never bald when hair is unequipped!)
+    if (baseModel === 'female') {
+      return (
+        <g data-default-layer="front-hair">
+          {/* Cute curved ahoge strand on crown */}
+          <path
+            d="M158 84 Q166 64 182 72 Q170 76 164 85 Z"
+            fill="#3B2838"
+            stroke="#241622"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          {/* Soft voluminous crown & airy feathered anime bangs */}
+          <path
+            d="M94 156 C94 98 122 81 160 81 C198 81 226 98 226 156 C216 136 208 128 198 144 C190 126 182 122 174 146 C167 128 163 124 160 148 C156 124 152 128 146 146 C138 122 130 126 122 144 C112 128 104 136 94 156 Z"
+            fill="#3B2838"
+            stroke="#241622"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          {/* Graceful cheek-framing Hime side locks gently covering ears */}
+          <path
+            d="M95 142 C87 174 91 212 108 236 C116 214 114 178 112 146 Z"
+            fill="#3B2838"
+            stroke="#241622"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M225 142 C233 174 229 212 212 236 C204 214 206 178 208 146 Z"
+            fill="#3B2838"
+            stroke="#241622"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          {/* Twin soft anime hair-shine arcs */}
+          <path d="M120 112 Q138 101 154 107" fill="none" stroke="#F472B6" strokeWidth="3.2" strokeLinecap="round" opacity="0.55" />
+          <path d="M168 107 Q184 101 200 112" fill="none" stroke="#C084FC" strokeWidth="3.2" strokeLinecap="round" opacity="0.55" />
+        </g>
+      );
+    }
+
+    return (
+      <g data-default-layer="front-hair">
+        <path
+          d="M99 156 C99 100 124 85 160 85 C196 85 221 100 221 156 C210 132 198 124 186 144 C178 126 168 122 160 146 C152 122 142 126 134 144 C122 124 110 132 99 156 Z"
+          fill="#2E2B44"
+          stroke="#1E1B2E"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        <path d="M132 108 Q160 96 188 108" fill="none" stroke="#6366F1" strokeWidth="3" strokeLinecap="round" opacity="0.45" />
+      </g>
+    );
+  }
   if (item.image_url) {
     return (
       <image
@@ -872,6 +1324,47 @@ function renderFrontHair(item) {
             strokeWidth="2"
           />
           <path d="M124 98 Q160 86 196 98" fill="none" stroke="#FEF9C3" strokeWidth="5" strokeLinecap="round" />
+        </g>
+      );
+
+    case 'hair_emerald_bob':
+      return (
+        <g>
+          <path d="M98 152 C98 98 126 84 160 84 C194 84 222 98 222 152 L208 134 L190 148 L174 128 L160 146 L146 128 L130 148 L112 134 Z" fill="#10B981" />
+          <path d="M126 106 Q160 96 194 106" fill="none" stroke="#6EE7B7" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
+        </g>
+      );
+
+    case 'hair_ruby_ponytail':
+      return (
+        <g>
+          <path d="M98 150 C98 98 126 84 160 84 C194 84 222 98 222 150 L210 132 L192 146 L176 124 L160 148 L142 124 L126 146 L110 132 Z" fill="#E11D48" />
+          <path d="M126 105 Q160 95 194 105" fill="none" stroke="#FDA4AF" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
+        </g>
+      );
+
+    case 'hair_mint_idol':
+      return (
+        <g>
+          <path d="M98 154 C98 98 124 84 160 84 C196 84 222 98 222 154 L208 134 L192 148 L174 126 L160 146 L144 126 L128 148 L110 134 Z" fill="#2DD4BF" />
+          <polygon points="118,118 121,126 129,126 123,130 125,138 118,133 111,138 113,130 107,126 115,126" fill="#FDE047" />
+        </g>
+      );
+
+    case 'hair_kitsune_white':
+      return (
+        <g>
+          <path d="M96 156 C96 98 124 82 160 82 C196 82 224 98 224 156 L210 132 L192 150 L174 124 L160 148 L146 124 L128 150 L110 132 Z" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
+          <path d="M100 150 Q94 188 108 210 Q116 186 112 154 Z" fill="#FCA5A5" opacity="0.85" />
+          <path d="M220 150 Q226 188 212 210 Q204 186 208 154 Z" fill="#FCA5A5" opacity="0.85" />
+        </g>
+      );
+
+    case 'hair_void_emperor':
+      return (
+        <g>
+          <path d="M96 154 C96 96 124 80 160 80 C196 80 224 96 224 154 L212 128 L194 152 L176 122 L160 152 L144 122 L126 152 L108 128 Z" fill="#1E1B4B" stroke="#A855F7" strokeWidth="1.8" />
+          <path d="M124 104 Q160 92 196 104" fill="none" stroke="#C084FC" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
         </g>
       );
 
@@ -1010,6 +1503,69 @@ function renderAccessoryLayer(item) {
         </g>
       );
 
+    case 'acc_flower_crown':
+      return (
+        <g>
+          <path d="M106 114 Q160 94 214 114" fill="none" stroke="#22C55E" strokeWidth="6" strokeLinecap="round" />
+          {[
+            { cx: 116, cy: 112, c: '#F472B6' },
+            { cx: 138, cy: 104, c: '#FBCFE8' },
+            { cx: 160, cy: 100, c: '#F472B6' },
+            { cx: 182, cy: 104, c: '#FBCFE8' },
+            { cx: 204, cy: 112, c: '#F472B6' },
+          ].map((fl, i) => (
+            <g key={i}>
+              <circle cx={fl.cx} cy={fl.cy} r="9" fill={fl.c} stroke="#BE185D" strokeWidth="1.2" />
+              <circle cx={fl.cx} cy={fl.cy} r="3" fill="#FDE047" />
+            </g>
+          ))}
+        </g>
+      );
+
+    case 'acc_gaming_headset':
+      return (
+        <g>
+          <path d="M96 156 C96 86 224 86 224 156" fill="none" stroke="#1E293B" strokeWidth="9" strokeLinecap="round" />
+          <path d="M100 154 C100 92 220 92 220 154" fill="none" stroke="#22D3EE" strokeWidth="2.5" strokeLinecap="round" />
+          <rect x="82" y="144" width="18" height="36" rx="8" fill="#0F172A" stroke="#22D3EE" strokeWidth="2.5" />
+          <rect x="220" y="144" width="18" height="36" rx="8" fill="#0F172A" stroke="#EC4899" strokeWidth="2.5" />
+        </g>
+      );
+
+    case 'acc_butterfly_hairpin':
+      return (
+        <g transform="translate(198, 100) rotate(18)">
+          <ellipse cx="-10" cy="-6" rx="12" ry="8" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="1.5" />
+          <ellipse cx="10" cy="-6" rx="12" ry="8" fill="#A855F7" stroke="#F5D0FE" strokeWidth="1.5" />
+          <ellipse cx="-8" cy="6" rx="8" ry="6" fill="#0EA5E9" />
+          <ellipse cx="8" cy="6" rx="8" ry="6" fill="#7C3AED" />
+          <circle cx="0" cy="0" r="3" fill="#FEF08A" />
+        </g>
+      );
+
+    case 'acc_kitsune_ears':
+      return (
+        <g>
+          <polygon points="104,118 112,62 146,98" fill="#F97316" stroke="#EA580C" strokeWidth="2.5" strokeLinejoin="round" />
+          <polygon points="114,108 118,78 138,100" fill="#FEF3C7" />
+          <polygon points="216,118 208,62 174,98" fill="#F97316" stroke="#EA580C" strokeWidth="2.5" strokeLinejoin="round" />
+          <polygon points="206,108 202,78 182,100" fill="#FEF3C7" />
+          <circle cx="114" cy="112" r="5" fill="#FACC15" stroke="#B45309" strokeWidth="1.5" />
+          <circle cx="206" cy="112" r="5" fill="#FACC15" stroke="#B45309" strokeWidth="1.5" />
+        </g>
+      );
+
+    case 'acc_emperor_crown_flame':
+      return (
+        <g>
+          <path d="M114 98 L120 56 L142 78 L160 40 L178 78 L200 56 L206 98 Z" fill="#F59E0B" stroke="#FEF08A" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M148 56 Q160 22 172 56 Q160 46 148 56 Z" fill="#EF4444" />
+          <circle cx="160" cy="80" r="7" fill="#DC2626" stroke="#FEF08A" strokeWidth="2" />
+          <circle cx="132" cy="84" r="4.5" fill="#FDE047" />
+          <circle cx="188" cy="84" r="4.5" fill="#FDE047" />
+        </g>
+      );
+
     default:
       return null;
   }
@@ -1128,6 +1684,55 @@ function renderWeaponLayer(item) {
           <path d="M4 138 L40 138 L34 150 L10 150 Z" fill="#F59E0B" stroke="#FEF08A" strokeWidth="2" />
           <circle cx="22" cy="144" r="4" fill="#38BDF8" />
           <rect x="18" y="150" width="8" height="34" rx="3" fill="#1D4ED8" />
+        </g>
+      );
+
+    case 'weapon_electric_guitar':
+      return (
+        <g transform="translate(226, 152) rotate(18)">
+          <rect x="18" y="0" width="8" height="84" rx="3" fill="#1E293B" stroke="#94A3B8" strokeWidth="1.5" />
+          <path d="M8 82 L36 82 L44 124 L24 148 L4 128 Z" fill="#EF4444" stroke="#F8FAFC" strokeWidth="2.5" strokeLinejoin="round" />
+          <rect x="14" y="96" width="16" height="8" rx="2" fill="#F8FAFC" />
+          <rect x="14" y="110" width="16" height="8" rx="2" fill="#0F172A" />
+        </g>
+      );
+
+    case 'weapon_star_wand':
+      return (
+        <g transform="translate(230, 148) rotate(14)">
+          <rect x="18" y="42" width="7" height="126" rx="3.5" fill="#EC4899" stroke="#FBCFE8" strokeWidth="1.8" />
+          <polygon points="21,4 27,20 44,20 30,30 35,46 21,36 7,46 12,30 -2,20 15,20" fill="#FDE047" stroke="#F59E0B" strokeWidth="2" />
+          <circle cx="21" cy="26" r="5" fill="#EC4899" />
+        </g>
+      );
+
+    case 'weapon_dragon_spear':
+      return (
+        <g transform="translate(234, 126) rotate(14)">
+          <rect x="17" y="46" width="7" height="146" rx="3" fill="#0F172A" stroke="#38BDF8" strokeWidth="1.5" />
+          <polygon points="20,0 32,38 20,52 8,38" fill="#E0F2FE" stroke="#0EA5E9" strokeWidth="2.5" />
+          <path d="M12 48 Q20 66 28 48" fill="#EF4444" />
+        </g>
+      );
+
+    case 'weapon_twin_daggers':
+      return (
+        <g transform="translate(222, 186) rotate(16)">
+          <polygon points="10,0 22,14 16,96 6,96" fill="#22D3EE" stroke="#7C3AED" strokeWidth="2" />
+          <rect x="4" y="96" width="16" height="24" rx="3" fill="#1E1B4B" />
+          <g transform="translate(26, 12) rotate(14)">
+            <polygon points="10,0 22,14 16,92 6,92" fill="#C084FC" stroke="#22D3EE" strokeWidth="2" />
+            <rect x="4" y="92" width="16" height="24" rx="3" fill="#1E1B4B" />
+          </g>
+        </g>
+      );
+
+    case 'weapon_crystal_scythe':
+      return (
+        <g transform="translate(226, 130) rotate(12)">
+          <rect x="24" y="22" width="8" height="164" rx="3.5" fill="#312E81" stroke="#C084FC" strokeWidth="1.8" />
+          <path d="M28 24 C-22 18 -34 62 -10 88 C-8 62 12 46 34 44 Z" fill="#A855F7" stroke="#38BDF8" strokeWidth="2.5" />
+          <circle cx="28" cy="30" r="8" fill="#38BDF8" stroke="#E0F2FE" strokeWidth="2" />
         </g>
       );
 
@@ -1320,6 +1925,85 @@ function renderPetLayer(item) {
         </g>
       );
 
+    case 'pet_corgi_royal':
+      return (
+        <g transform="translate(18, 234)">
+          <g className="char-pet-bob">
+            <ellipse cx="32" cy="40" rx="22" ry="17" fill="#F59E0B" stroke="#D97706" strokeWidth="2" />
+            <ellipse cx="18" cy="20" rx="8" ry="13" transform="rotate(-18 18 20)" fill="#F59E0B" />
+            <ellipse cx="46" cy="20" rx="8" ry="13" transform="rotate(18 46 20)" fill="#F59E0B" />
+            <ellipse cx="32" cy="44" rx="14" ry="11" fill="#FFFFFF" />
+            <circle cx="24" cy="35" r="3" fill="#0F172A" />
+            <circle cx="40" cy="35" r="3" fill="#0F172A" />
+            <circle cx="32" cy="41" r="2.5" fill="#0F172A" />
+            <polygon points="24,52 32,56 40,52 32,60" fill="#2563EB" />
+          </g>
+        </g>
+      );
+
+    case 'pet_frost_penguin':
+      return (
+        <g transform="translate(18, 230)">
+          <g className="char-pet-bob">
+            <ellipse cx="32" cy="42" rx="19" ry="22" fill="#1E293B" stroke="#0F172A" strokeWidth="2" />
+            <ellipse cx="32" cy="46" rx="13" ry="15" fill="#F8FAFC" />
+            <circle cx="25" cy="34" r="3" fill="#FFFFFF" />
+            <circle cx="39" cy="34" r="3" fill="#FFFFFF" />
+            <circle cx="25" cy="34" r="1.6" fill="#0F172A" />
+            <circle cx="39" cy="34" r="1.6" fill="#0F172A" />
+            <polygon points="28,39 36,39 32,44" fill="#F59E0B" />
+            <path d="M16 49 Q32 55 48 49" fill="none" stroke="#38BDF8" strokeWidth="6" strokeLinecap="round" />
+          </g>
+        </g>
+      );
+
+    case 'pet_mini_mecha_bot':
+      return (
+        <g transform="translate(18, 232)">
+          <g className="char-pet-bob">
+            <line x1="32" y1="12" x2="32" y2="22" stroke="#38BDF8" strokeWidth="3" />
+            <circle cx="32" cy="10" r="4" fill="#22D3EE" />
+            <rect x="12" y="22" width="40" height="32" rx="10" fill="#F8FAFC" stroke="#38BDF8" strokeWidth="2.5" />
+            <rect x="18" y="29" width="28" height="16" rx="5" fill="#0F172A" />
+            <circle cx="26" cy="37" r="3" fill="#22D3EE" />
+            <circle cx="38" cy="37" r="3" fill="#22D3EE" />
+            <path d="M29 41 Q32 43 35 41" fill="none" stroke="#22D3EE" strokeWidth="1.8" strokeLinecap="round" />
+          </g>
+        </g>
+      );
+
+    case 'pet_star_whale':
+      return (
+        <g transform="translate(14, 232)">
+          <g className="char-pet-bob">
+            <path d="M10 42 C10 20 52 18 58 38 C64 32 70 28 72 34 C66 40 66 46 72 52 C64 52 58 46 54 44 C46 56 10 56 10 42 Z" fill="#6366F1" stroke="#A5B4FC" strokeWidth="2" />
+            <ellipse cx="32" cy="47" rx="16" ry="6" fill="#E0E7FF" opacity="0.85" />
+            <circle cx="22" cy="37" r="2.8" fill="#FFFFFF" />
+            <circle cx="36" cy="31" r="2.2" fill="#FDE047" />
+            <circle cx="46" cy="35" r="1.8" fill="#FDE047" />
+            <circle cx="26" cy="14" r="3.5" fill="#38BDF8" opacity="0.8" />
+          </g>
+        </g>
+      );
+
+    case 'pet_nine_tail_fox':
+      return (
+        <g transform="translate(12, 228)">
+          <g className="char-pet-bob">
+            {/* Multiple glowing fan tails */}
+            <ellipse cx="14" cy="32" rx="14" ry="7" transform="rotate(-40 14 32)" fill="#F8FAFC" stroke="#FB7185" strokeWidth="1.5" />
+            <ellipse cx="10" cy="44" rx="15" ry="7" transform="rotate(-10 10 44)" fill="#F8FAFC" stroke="#FB7185" strokeWidth="1.5" />
+            <ellipse cx="16" cy="54" rx="14" ry="7" transform="rotate(24 16 54)" fill="#F8FAFC" stroke="#FB7185" strokeWidth="1.5" />
+            <circle cx="42" cy="38" r="19" fill="#F8FAFC" stroke="#F43F5E" strokeWidth="2" />
+            <polygon points="26,26 28,8 39,22" fill="#F8FAFC" stroke="#F43F5E" strokeWidth="1.5" />
+            <polygon points="58,26 56,8 45,22" fill="#F8FAFC" stroke="#F43F5E" strokeWidth="1.5" />
+            <circle cx="35" cy="36" r="3" fill="#E11D48" />
+            <circle cx="49" cy="36" r="3" fill="#E11D48" />
+            <circle cx="42" cy="43" r="2.5" fill="#F43F5E" />
+          </g>
+        </g>
+      );
+
     default:
       return null;
   }
@@ -1345,7 +2029,7 @@ export default function VirtualCharacterStage({
   const [speech, setSpeech] = useState('');
 
   const equipped = character?.equipped || {};
-  const baseModel = character?.base_model || 'male';
+  const baseModel = character?.base_model === 'female' ? 'female' : 'male';
   const skinTone = character?.skin_tone || '#FDE2C8';
   const skinShade = darkenHex(skinTone, 24);
   const nickname = character?.nickname || 'Hộ Pháp Tri Thức';
@@ -1416,19 +2100,8 @@ export default function VirtualCharacterStage({
 
         {/* Animated Chibi Character Group */}
         <g className={bodyMotionClass}>
-          {/* Cat tail behind body for 'cat' base model */}
-          {baseModel === 'cat' && (
-            <path
-              d="M198 308 Q246 296 238 258 Q232 246 222 256"
-              fill="none"
-              stroke="#F59E0B"
-              strokeWidth="12"
-              strokeLinecap="round"
-            />
-          )}
-
           {/* 3A. Back Hair */}
-          {renderBackHair(equipped.hair)}
+          {renderBackHair(equipped.hair, baseModel)}
 
           {/* 3B. Chibi Legs & Shoes (swing when walking, kick rapidly when picked up!) */}
           <g className={legLClass}>
@@ -1449,20 +2122,10 @@ export default function VirtualCharacterStage({
           </g>
 
           {/* 4. Outfit Torso */}
-          {renderOutfitLayer(equipped.outfit)}
+          {renderOutfitLayer(equipped.outfit, baseModel)}
 
           {/* Neck */}
           <rect x="150" y="206" width="20" height="22" rx="8" fill={skinShade} />
-
-          {/* Cat ears built into 'cat' model */}
-          {baseModel === 'cat' && (
-            <g>
-              <polygon points="106,124 114,76 146,104" fill="#F59E0B" stroke="#B45309" strokeWidth="2.5" strokeLinejoin="round" />
-              <polygon points="116,114 120,90 138,106" fill="#FBCFE8" />
-              <polygon points="214,124 206,76 174,104" fill="#F59E0B" stroke="#B45309" strokeWidth="2.5" strokeLinejoin="round" />
-              <polygon points="204,114 200,90 182,106" fill="#FBCFE8" />
-            </g>
-          )}
 
           {/* Chibi Head & Ears */}
           <circle cx="100" cy="168" r="11" fill={skinTone} />
@@ -1497,13 +2160,13 @@ export default function VirtualCharacterStage({
             <g className="char-blink-eyes">
               {/* Left Eye */}
               <ellipse cx="137" cy="165" rx="10.5" ry="13" fill="#0F172A" />
-              <ellipse cx="137" cy="169" rx="7.5" ry="7" fill={baseModel === 'female' ? '#8B5CF6' : baseModel === 'cat' ? '#F59E0B' : '#3B82F6'} />
+              <ellipse cx="137" cy="169" rx="7.5" ry="7" fill={baseModel === 'female' ? '#8B5CF6' : '#3B82F6'} />
               <circle cx="133.5" cy="160" r="4" fill="#FFFFFF" />
               <circle cx="141" cy="171" r="2" fill="#FFFFFF" />
 
               {/* Right Eye */}
               <ellipse cx="183" cy="165" rx="10.5" ry="13" fill="#0F172A" />
-              <ellipse cx="183" cy="169" rx="7.5" ry="7" fill={baseModel === 'female' ? '#8B5CF6' : baseModel === 'cat' ? '#F59E0B' : '#3B82F6'} />
+              <ellipse cx="183" cy="169" rx="7.5" ry="7" fill={baseModel === 'female' ? '#8B5CF6' : '#3B82F6'} />
               <circle cx="179.5" cy="160" r="4" fill="#FFFFFF" />
               <circle cx="187" cy="171" r="2" fill="#FFFFFF" />
 
@@ -1521,16 +2184,6 @@ export default function VirtualCharacterStage({
           <ellipse cx="119" cy="180" rx="9" ry="4.5" fill="#FB7185" opacity={mood === 'happy' || mood === 'picked' ? '0.65' : '0.42'} />
           <ellipse cx="201" cy="180" rx="9" ry="4.5" fill="#FB7185" opacity={mood === 'happy' || mood === 'picked' ? '0.65' : '0.42'} />
 
-          {/* Cat whiskers for cat model */}
-          {baseModel === 'cat' && (
-            <g stroke="#92400E" strokeWidth="1.8" strokeLinecap="round" opacity="0.65">
-              <line x1="106" y1="176" x2="122" y2="178" />
-              <line x1="104" y1="184" x2="121" y2="184" />
-              <line x1="214" y1="176" x2="198" y2="178" />
-              <line x1="216" y1="184" x2="199" y2="184" />
-            </g>
-          )}
-
           {/* Expressive Mouth */}
           {mood === 'picked' ? (
             <ellipse cx="160" cy="191" rx="6" ry="7.5" fill="#F43F5E" stroke="#9F1239" strokeWidth="2" />
@@ -1538,14 +2191,12 @@ export default function VirtualCharacterStage({
             <path d="M148 191 Q154 186 160 191 T172 191" fill="none" stroke="#9F1239" strokeWidth="2.8" strokeLinecap="round" />
           ) : mood === 'happy' ? (
             <path d="M149 187 Q160 202 171 187 Z" fill="#FB7185" stroke="#9F1239" strokeWidth="2.2" />
-          ) : baseModel === 'cat' ? (
-            <path d="M150 188 Q155 194 160 188 Q165 194 170 188" fill="none" stroke="#9F1239" strokeWidth="2.6" strokeLinecap="round" />
           ) : (
             <path d="M151 188 Q160 197 169 188" fill="none" stroke="#9F1239" strokeWidth="2.8" strokeLinecap="round" />
           )}
 
           {/* 5. Front Hair */}
-          {renderFrontHair(equipped.hair)}
+          {renderFrontHair(equipped.hair, baseModel)}
 
           {/* 6. Head / Face Accessory */}
           {renderAccessoryLayer(equipped.accessory)}

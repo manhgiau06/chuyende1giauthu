@@ -1,0 +1,17 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="nsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE"/><stop offset="50%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <filter id="nsGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="7" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="250" cy="250" r="214" stroke="url(#nsGrad)" stroke-width="10" filter="url(#nsGlow)"/>
+  <circle cx="250" cy="250" r="196" stroke="#22D3EE" stroke-width="3" stroke-dasharray="36 14" filter="url(#nsGlow)"/>
+  <g filter="url(#nsGlow)" stroke-width="5" stroke-linecap="round">
+    <path d="M60 156 L92 100 L148 66" stroke="#22D3EE"/><path d="M440 156 L408 100 L352 66" stroke="#EC4899"/>
+    <path d="M60 344 L92 400 L148 434" stroke="#EC4899"/><path d="M440 344 L408 400 L352 434" stroke="#22D3EE"/>
+    <rect x="210" y="454" width="80" height="12" rx="6" fill="url(#nsGrad)"/>
+  </g>
+</svg>

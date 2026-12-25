@@ -1,0 +1,19 @@
+<svg viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="acGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/><stop offset="50%" stop-color="#D97706"/><stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <filter id="acGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="250" cy="250" r="222" stroke="url(#acGrad)" stroke-width="6" stroke-dasharray="10 10" filter="url(#acGlow)"/>
+  <circle cx="250" cy="250" r="204" stroke="#F59E0B" stroke-width="9" filter="url(#acGlow)"/>
+  <circle cx="250" cy="250" r="190" stroke="#38BDF8" stroke-width="3"/>
+  <g fill="#FDE047" filter="url(#acGlow)">
+    <rect x="245" y="16" width="10" height="28" rx="3"/><rect x="245" y="456" width="10" height="28" rx="3"/>
+    <rect x="16" y="245" width="28" height="10" rx="3"/><rect x="456" y="245" width="28" height="10" rx="3"/>
+    <circle cx="102" cy="102" r="14" fill="none" stroke="#F59E0B" stroke-width="5"/>
+    <circle cx="398" cy="398" r="14" fill="none" stroke="#38BDF8" stroke-width="5"/>
+  </g>
+</svg>
