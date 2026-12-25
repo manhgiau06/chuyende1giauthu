@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Thư Viện Tri Thức Số - Next.js & Node.js Backend",
-  description: "Hệ thống Quản lý Thư viện Số sử dụng React + Node.js Next.js App Router",
+  title: "Tri Thức Số — Thư Viện & Nhà Sách Manga",
+  description: "Hệ thống thư viện trực tuyến và cửa hàng sách Manga Tri Thức Số.",
 };
 
 export default function RootLayout({ children }) {

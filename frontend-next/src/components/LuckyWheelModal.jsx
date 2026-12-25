@@ -1,19 +1,17 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  X, Sparkles, Gem, Volume2, VolumeX, History, Gift, Trophy, RefreshCw
-} from 'lucide-react';
+import { X, Diamond, SpeakerHigh, SpeakerSlash, ClockCounterClockwise, Gift, Trophy, ArrowsClockwise } from '@phosphor-icons/react';
 import api from '../api';
 
 const DEFAULT_SEGMENTS = [
-  { key: 'stones_15', label: '+15 💎 Linh Thạch', shortLabel: '+15 💎', icon: '💎', weight: 25, color: '#0284c7', accent: '#38bdf8' },
-  { key: 'exp_80', label: '+80 Tu Vi EXP', shortLabel: '+80 EXP', icon: '⚡', weight: 20, color: '#4f46e5', accent: '#818cf8' },
-  { key: 'stones_50', label: '+50 💎 Linh Thạch', shortLabel: '+50 💎', icon: '💠', weight: 14, color: '#0d9488', accent: '#2dd4bf' },
-  { key: 'extend_7d', label: 'Lệnh Bài Gia Hạn +7 Ngày', shortLabel: 'Gia Hạn +7N', icon: '📜', weight: 11, color: '#d97706', accent: '#fbbf24' },
-  { key: 'stones_25', label: '+25 💎 Linh Thạch', shortLabel: '+25 💎', icon: '✨', weight: 12, color: '#7c3aed', accent: '#a78bfa' },
-  { key: 'voucher_15k', label: 'Voucher Giảm 15.000đ', shortLabel: 'Voucher 15K', icon: '🎫', weight: 9, color: '#db2777', accent: '#f472b6' },
-  { key: 'exp_150', label: '+150 Tu Vi EXP', shortLabel: '+150 EXP', icon: '🔥', weight: 6, color: '#059669', accent: '#34d399' },
-  { key: 'jackpot_200', label: 'GIẢI ĐẶC BIỆT +200 💎', shortLabel: '👑 +200 💎', icon: '👑', weight: 3, color: '#b45309', accent: '#fde047' },
+  { key: 'stones_15', label: '+15 Linh Thạch', shortLabel: '+15 LT', icon: 'LT', weight: 25, color: '#0284c7', accent: '#38bdf8' },
+  { key: 'exp_80', label: '+80 Tu Vi EXP', shortLabel: '+80 EXP', icon: 'XP', weight: 20, color: '#4f46e5', accent: '#818cf8' },
+  { key: 'stones_50', label: '+50 Linh Thạch', shortLabel: '+50 LT', icon: 'LT', weight: 14, color: '#0d9488', accent: '#2dd4bf' },
+  { key: 'extend_7d', label: 'Lệnh Bài Gia Hạn +7 Ngày', shortLabel: 'Gia Hạn +7N', icon: '+7N', weight: 11, color: '#d97706', accent: '#fbbf24' },
+  { key: 'stones_25', label: '+25 Linh Thạch', shortLabel: '+25 LT', icon: 'LT', weight: 12, color: '#7c3aed', accent: '#a78bfa' },
+  { key: 'voucher_15k', label: 'Voucher Giảm 15.000đ', shortLabel: 'Voucher 15K', icon: 'VC', weight: 9, color: '#db2777', accent: '#f472b6' },
+  { key: 'exp_150', label: '+150 Tu Vi EXP', shortLabel: '+150 EXP', icon: 'XP', weight: 6, color: '#059669', accent: '#34d399' },
+  { key: 'jackpot_200', label: 'GIẢI ĐẶC BIỆT +200 Linh Thạch', shortLabel: 'MAX +200', icon: 'VIP', weight: 3, color: '#b45309', accent: '#fde047' },
 ];
 
 function polarToCartesian(cx, cy, r, deg) {
@@ -109,7 +107,7 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
     setWinResult(null);
 
     if (freeSpinsLeft <= 0 && stones < paidCost) {
-      setError(`Bạn cần tối thiểu ${paidCost} 💎 Linh Thạch cho lượt quay thêm (hiện có ${stones} 💎).`);
+      setError(`Bạn cần tối thiểu ${paidCost} Linh Thạch cho lượt quay thêm (hiện có ${stones} LT).`);
       return;
     }
 
@@ -157,7 +155,7 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
   const sliceDeg = 360 / count;
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-4xl p-6 relative bg-[#0B1221] border border-amber-500/35 shadow-[0_0_60px_rgba(245,158,11,0.18)] max-h-[92vh] overflow-y-auto">
         <div className="absolute top-4 right-4 flex items-center gap-2">
           <button
@@ -166,13 +164,13 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
             title={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
             className="p-2 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-300 cursor-pointer"
           >
-            {soundEnabled ? <Volume2 className="w-4 h-4 text-amber-400" /> : <VolumeX className="w-4 h-4 text-slate-500" />}
+            {soundEnabled ? <SpeakerHigh className="w-4 h-4 text-amber-400" /> : <SpeakerSlash className="w-4 h-4 text-slate-500" />}
           </button>
           <button
             type="button"
             onClick={onClose}
             className="p-2 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer"
-          >
+           aria-label="Đóng">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -187,12 +185,12 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
               Vòng Quay Bảo Khố Linh Thạch
             </h2>
             <p className="text-xs text-slate-400">
-              Mỗi ngày tặng 1 lượt quay MIỄN PHÍ · Cơ hội nổ hũ +200 💎, Voucher 15K & Lệnh Bài Gia Hạn!
+              Mỗi ngày tặng 1 lượt quay MIỄN PHÍ · Cơ hội trúng +200 Linh Thạch, Voucher 15K & Lệnh Bài Gia Hạn!
             </p>
           </div>
           <div className="ml-auto px-3.5 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/30 flex items-center gap-1.5 text-sm font-black text-cyan-300">
-            <Gem className="w-4 h-4 text-cyan-400" />
-            {stones.toLocaleString('vi-VN')} 💎
+            <Diamond weight="fill" className="w-4 h-4 text-amber-400" />
+            {stones.toLocaleString('vi-VN')} LT
           </div>
         </div>
 
@@ -205,8 +203,8 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
         {winResult && (
           <div className="mb-5 p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-emerald-500/20 border border-amber-400/50 flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in zoom-in-95 duration-300">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-2xl">
-                {winResult.prize?.icon || '🎉'}
+              <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-sm font-black text-amber-300">
+                {winResult.prize?.icon || 'OK'}
               </div>
               <div>
                 <div className="text-sm font-black text-amber-200">{winResult.message}</div>
@@ -227,9 +225,6 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
           {/* LEFT: 8-SEGMENT ANIMATED SVG WHEEL */}
           <div className="lg:col-span-7 flex flex-col items-center">
             <div className="relative w-[310px] h-[310px] sm:w-[360px] sm:h-[360px] flex items-center justify-center">
-              {/* Ambient Glow */}
-              <div className="absolute inset-4 rounded-full bg-amber-500/15 blur-2xl pointer-events-none" />
-
               {/* Top Pointer Arrow (12 o'clock) */}
               <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-30 drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]">
                 <svg width="36" height="42" viewBox="0 0 36 42">
@@ -259,7 +254,7 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
                       key={i}
                       className={`absolute w-2 h-2 rounded-full -translate-x-1/2 -translate-y-1/2 z-20 ${
                         i % 2 === 0
-                          ? 'bg-amber-100 shadow-[0_0_8px_#fef08a] animate-pulse'
+                          ? 'bg-amber-100 shadow-[0_0_8px_#fef08a]'
                           : 'bg-pink-300 shadow-[0_0_8px_#f9a8d4]'
                       }`}
                       style={{ left: `${left}%`, top: `${top}%` }}
@@ -337,7 +332,7 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
                 >
                   <span className="text-sm leading-none">{spinning ? '...' : 'QUAY'}</span>
                   <span className="text-[10px] font-extrabold mt-0.5">
-                    {freeSpinsLeft > 0 ? 'MIỄN PHÍ' : `${paidCost} 💎`}
+                    {freeSpinsLeft > 0 ? 'MIỄN PHÍ' : `${paidCost} LT`}
                   </span>
                 </button>
               </div>
@@ -355,12 +350,12 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
                     : 'bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-amber-500/25'
                 }`}
               >
-                <Sparkles className={`w-4 h-4 ${spinning ? 'animate-spin' : ''}`} />
+                
                 {spinning
                   ? 'Đang quay bảo khố...'
                   : freeSpinsLeft > 0
-                  ? '🎁 Quay Miễn Phí Hôm Nay (Còn 1 lượt)'
-                  : `Quay Tiếp (${paidCost} 💎 Linh Thạch)`}
+                  ? 'Quay Miễn Phí Hôm Nay (Còn 1 lượt)'
+                  : `Quay Tiếp (${paidCost} Linh Thạch)`}
               </button>
             </div>
           </div>
@@ -396,15 +391,15 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
             <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-700/80 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <History className="w-4 h-4" /> Lịch Sử Quay Gần Đây
+                  <ClockCounterClockwise className="w-4 h-4" /> Lịch Sử Quay Gần Đây
                 </span>
                 <button
                   type="button"
                   onClick={fetchWheelStatus}
                   className="text-slate-400 hover:text-white cursor-pointer"
                   title="Tải lại"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                 aria-label="Tải lại">
+                  <ArrowsClockwise className="w-3.5 h-3.5" />
                 </button>
               </div>
               {recentSpins.length === 0 ? (
@@ -420,7 +415,7 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
                     >
                       <span className="font-semibold text-slate-200 truncate pr-2">{sp.prize_label}</span>
                       <span className="text-slate-500 shrink-0 font-mono">
-                        {sp.is_free ? 'Miễn phí' : `-${sp.cost_stones}💎`}
+                        {sp.is_free ? 'Miễn phí' : `-${sp.cost_stones} LT`}
                       </span>
                     </div>
                   ))}

@@ -1,9 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import {
-  X, Plus, Trash2, Upload, Film, Image as ImageIcon, Save,
-  ArrowUp, ArrowDown, Loader2, CheckCircle2, AlertCircle, Link as LinkIcon, RotateCcw
-} from 'lucide-react';
+import { X, Plus, Trash, UploadSimple, FilmStrip, Image, FloppyDisk, ArrowUp, ArrowDown, SpinnerGap, CheckCircle, WarningCircle, Link, ArrowCounterClockwise } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 
 const EMPTY_SLIDE = {
@@ -161,13 +158,13 @@ export default function BannerManagerModal({
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-[120] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-[120] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
       <div className="bg-[#131B2E] border border-slate-700/80 rounded-3xl w-full max-w-4xl max-h-[92vh] overflow-hidden shadow-2xl flex flex-col">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white shadow-lg">
-              <Film className="w-5 h-5" />
+              <FilmStrip className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-extrabold text-white">
@@ -182,7 +179,7 @@ export default function BannerManagerModal({
             type="button"
             onClick={onClose}
             className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
-          >
+           aria-label="Đóng">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -198,9 +195,9 @@ export default function BannerManagerModal({
               }`}
             >
               {feedback.type === 'error' ? (
-                <AlertCircle className="w-4 h-4 shrink-0" />
+                <WarningCircle className="w-4 h-4 shrink-0" />
               ) : (
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <CheckCircle className="w-4 h-4 shrink-0" />
               )}
               <span>{feedback.text}</span>
             </div>
@@ -253,7 +250,7 @@ export default function BannerManagerModal({
                       : 'bg-slate-800 text-slate-300'
                   }`}
                 >
-                  <ImageIcon className="w-3.5 h-3.5" /> Ảnh
+                  <Image className="w-3.5 h-3.5" /> Ảnh
                 </button>
                 <button
                   type="button"
@@ -264,7 +261,7 @@ export default function BannerManagerModal({
                       : 'bg-slate-800 text-slate-300'
                   }`}
                 >
-                  <Film className="w-3.5 h-3.5" /> Video
+                  <FilmStrip className="w-3.5 h-3.5" /> Video
                 </button>
               </div>
             </div>
@@ -273,7 +270,7 @@ export default function BannerManagerModal({
               {/* Upload or Paste Media URL */}
               <div className="md:col-span-2 flex flex-col sm:flex-row gap-2.5">
                 <div className="flex-1 relative">
-                  <LinkIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Link className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={draft.media_url}
@@ -291,7 +288,7 @@ export default function BannerManagerModal({
                   />
                 </div>
                 <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-bold cursor-pointer shrink-0 shadow">
-                  {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                  {uploading ? <SpinnerGap className="w-4 h-4 animate-spin" /> : <UploadSimple className="w-4 h-4" />}
                   <span>{uploading ? 'Đang tải...' : 'Tải Ảnh / Video'}</span>
                   <input
                     type="file"
@@ -409,7 +406,7 @@ export default function BannerManagerModal({
                 disabled={saving}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-bold border border-slate-700 cursor-pointer disabled:opacity-50"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Khôi Phục 3 Video Mẫu
+                <ArrowCounterClockwise className="w-3.5 h-3.5" /> Khôi Phục 3 Video Mẫu
               </button>
             </div>
 
@@ -477,7 +474,7 @@ export default function BannerManagerModal({
                         className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 cursor-pointer"
                         title="Xóa slide"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -502,7 +499,7 @@ export default function BannerManagerModal({
             disabled={saving}
             className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-extrabold shadow-lg disabled:opacity-50 cursor-pointer"
           >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {saving ? <SpinnerGap className="w-4 h-4 animate-spin" /> : <FloppyDisk className="w-4 h-4" />}
             <span>{saving ? 'Đang lưu...' : 'Lưu Cấu Hình Banner'}</span>
           </button>
         </div>

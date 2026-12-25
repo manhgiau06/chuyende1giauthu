@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Building2, CheckCircle, Save, QrCode, AlertCircle, RefreshCw } from 'lucide-react';
+import { X, Bank, CheckCircle, FloppyDisk, QrCode, WarningCircle, ArrowsClockwise } from '@phosphor-icons/react';
 import api from '../api';
 
 const VIETNAM_BANKS = [
@@ -93,19 +93,19 @@ export default function BankConfigModal({ isOpen, onClose, onSaveSuccess }) {
   const previewQrUrl = `https://img.vietqr.io/image/${formData.bank_id}-${formData.account_number}-compact2.png?amount=100000&addInfo=TEST&accountName=${encodeURIComponent(formData.account_holder)}`;
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
       <div className="glass-panel w-full max-w-xl p-6 sm:p-7 relative max-h-[90vh] overflow-y-auto my-auto bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 transition-colors z-10"
-        >
+         aria-label="Đóng">
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
         <div className="text-center space-y-1.5 mb-5">
           <div className="inline-flex p-3 bg-gradient-to-tr from-emerald-600 to-teal-500 text-white rounded-2xl shadow-md shadow-emerald-500/20 mb-1">
-            <Building2 className="w-7 h-7" />
+            <Bank className="w-7 h-7" />
           </div>
           <h2 className="text-2xl font-black text-slate-800 tracking-tight">
             Cấu Hình Tài Khoản Ngân Hàng Nhận Tiền
@@ -130,7 +130,7 @@ export default function BankConfigModal({ isOpen, onClose, onSaveSuccess }) {
 
         {fetchLoading ? (
           <div className="py-12 text-center text-slate-400 flex items-center justify-center gap-2">
-            <RefreshCw className="w-5 h-5 animate-spin text-emerald-600" />
+            <ArrowsClockwise className="w-5 h-5 animate-spin text-emerald-600" />
             <span>Đang tải cấu hình ngân hàng...</span>
           </div>
         ) : (
@@ -210,7 +210,7 @@ export default function BankConfigModal({ isOpen, onClose, onSaveSuccess }) {
               disabled={loading}
               className="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 mt-3"
             >
-              <Save className="w-4 h-4" />
+              <FloppyDisk className="w-4 h-4" />
               {loading ? 'Đang lưu cấu hình...' : 'Lưu Cấu Hình Ngân Hàng Mới'}
             </button>
           </form>

@@ -1,9 +1,5 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
-import { 
-  Plus, BookOpen, CheckCircle, RotateCcw, Truck, Upload, AlertCircle, Trash2, 
-  Printer, Search, QrCode, Camera, Clock, Bell, CreditCard, CheckCircle2, 
-  XCircle, Building2, Send, Filter, Sparkles, Layers, ArrowUpRight, Eye, Pencil, Barcode, Package, ShieldCheck, Mail, ArrowLeftRight
-} from 'lucide-react';
+import { Plus, BookOpenText, CheckCircle, ArrowCounterClockwise, Truck, UploadSimple, WarningCircle, Trash, Printer, MagnifyingGlass, QrCode, Camera, Clock, Bell, CreditCard, XCircle, Bank, PaperPlaneTilt, Funnel, Stack, ArrowUpRight, Eye, PencilSimple, Barcode, Package, ShieldCheck, EnvelopeSimple, ArrowsLeftRight } from '@phosphor-icons/react';
 import api from '../api';
 import PrintReceiptModal from './PrintReceiptModal';
 import BankConfigModal from './BankConfigModal';
@@ -267,71 +263,31 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
       {/* ========================================================================= */}
       {/* FANTASY HERO HEADER BANNER WITH PARTICLES & PAN-ZOOM */}
       {/* ========================================================================= */}
-      <div data-keep-dark="true" className="relative overflow-hidden rounded-[32px] border border-white/60 shadow-2xl p-6 sm:p-8 bg-slate-900 text-white">
-        
-        {/* Moving Fantasy Image with Camera Pan-Zoom */}
-        <img
-          src="/login-bg.jpg"
-          alt="Fantasy Library Header"
-          className="absolute inset-0 w-full h-full object-cover animate-pan-zoom scale-105 filter contrast-105 pointer-events-none select-none"
-        />
-
-        {/* Ambient Dark & Gradient Overlays for contrast and text legibility */}
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-sky-950/50 backdrop-blur-[1px] pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none" />
-
-        {/* Floating Magic Dust Particles inside Banner */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-          {[...Array(20)].map((_, i) => (
-            <span
-              key={i}
-              className={`magic-particle ${
-                i % 3 === 0 
-                  ? 'bg-amber-300 shadow-[0_0_12px_#fcd34d]' 
-                  : i % 3 === 1 
-                    ? 'bg-cyan-300 shadow-[0_0_12px_#67e8f9]' 
-                    : 'bg-emerald-300 shadow-[0_0_12px_#6ee7b7]'
-              }`}
-              style={{
-                left: `${(i * 5.2 + 2) % 96}%`,
-                width: `${(i % 3) * 2 + 3}px`,
-                height: `${(i % 3) * 2 + 3}px`,
-                animationDuration: `${5 + (i % 4) * 1.5}s`,
-                animationDelay: `-${((i * 1.1) % 6).toFixed(1)}s`,
-              }}
-            />
-          ))}
-          {/* Subtle Shimmer Sweep */}
-          <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer-sweep pointer-events-none" />
-        </div>
-
+      <div data-keep-dark="true" className="relative overflow-hidden rounded-2xl border border-[#252A36] p-6 sm:p-8 bg-[#151821] text-white">
         {/* Banner Content Layout */}
         <div className="relative z-10 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-xl">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-xs font-bold text-sky-200 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
-                <span>Không Gian Nghiệp Vụ Thủ Thư 4.0</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#1B1F2B] rounded-lg border border-[#252A36] text-xs font-semibold text-amber-300">
+                <span>Không Gian Nghiệp Vụ Thủ Thư</span>
               </div>
               {onSwitchToCatalog && (
                 <button
                   type="button"
                   data-testid="librarian-to-catalog-btn"
                   onClick={onSwitchToCatalog}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 hover:text-white border border-emerald-400/50 text-xs font-extrabold transition-all cursor-pointer backdrop-blur-md shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors cursor-pointer"
                   title="Chuyển về giao diện Kho Truyện & Trang Chủ"
                 >
-                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <ArrowsLeftRight className="w-3.5 h-3.5" />
                   <span>Về Kho Truyện</span>
                 </button>
               )}
             </div>
             
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 p-0.5 shadow-xl shadow-blue-500/30 animate-neon-glow shrink-0">
-                <div className="w-full h-full bg-slate-900/20 rounded-[14px] flex items-center justify-center backdrop-blur-xs">
-                  <BookOpen className="w-6 h-6 text-white" />
-                </div>
+              <div className="w-11 h-11 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 shrink-0">
+                <BookOpenText weight="fill" className="w-6 h-6" />
               </div>
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white drop-shadow-md">
                 Bảng Quản Lý Thủ Thư
@@ -353,7 +309,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                   : 'text-white/80 hover:text-white hover:bg-white/15'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
+              <BookOpenText className="w-3.5 h-3.5" />
               <span>Kho Sách</span>
               <span className={`px-1.5 py-0.2 rounded-md text-[10px] ${activeTab === 'books' ? 'bg-white/25 text-white' : 'bg-white/20 text-white/90'}`}>
                 {books.length}
@@ -368,7 +324,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                   : 'text-white/80 hover:text-white hover:bg-white/15'
               }`}
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <ArrowCounterClockwise className="w-3.5 h-3.5" />
               <span>Duyệt & Trả Sách</span>
               <span className={`px-1.5 py-0.2 rounded-md text-[10px] ${activeTab === 'borrows' ? 'bg-white/25 text-white' : 'bg-white/20 text-white/90'}`}>
                 {tickets.length}
@@ -410,7 +366,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
               <CreditCard className="w-3.5 h-3.5 text-emerald-300" />
               <span>Duyệt Tiền</span>
               {pendingPaymentsCount > 0 && (
-                <span className="px-1.5 py-0.2 bg-rose-500 text-white text-[10px] font-black rounded-full animate-pulse">
+                <span className="px-1.5 py-0.2 bg-rose-500 text-white text-[10px] font-black rounded-full">
                   {pendingPaymentsCount}
                 </span>
               )}
@@ -436,10 +392,10 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                   : 'text-white/80 hover:text-white hover:bg-white/15'
               }`}
             >
-              <Search className="w-3.5 h-3.5 text-amber-300" />
+              <MagnifyingGlass className="w-3.5 h-3.5 text-amber-300" />
               <span>Tìm Sách Giúp Khách</span>
               {pendingFindRequestsCount > 0 && (
-                <span className="px-1.5 py-0.2 bg-rose-500 text-white text-[10px] font-black rounded-full animate-pulse">
+                <span className="px-1.5 py-0.2 bg-rose-500 text-white text-[10px] font-black rounded-full">
                   {pendingFindRequestsCount}
                 </span>
               )}
@@ -453,7 +409,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
               className="px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-purple-500/30 hover:bg-purple-600 text-purple-100 hover:text-white border border-purple-400/40 cursor-pointer ml-auto"
               title="Gửi thông báo tới độc giả"
             >
-              <Send className="w-3.5 h-3.5 text-purple-300" />
+              <PaperPlaneTilt className="w-3.5 h-3.5 text-purple-300" />
               <span>Gửi Tin</span>
             </button>
           </div>
@@ -517,14 +473,14 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
       {/* Global Alerts */}
       {msg && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold rounded-2xl flex items-center gap-2.5 shadow-xs animate-in fade-in duration-200">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
           <span>{msg}</span>
         </div>
       )}
 
       {error && (
         <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold rounded-2xl flex items-center gap-2.5 shadow-xs animate-in fade-in duration-200">
-          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+          <WarningCircle className="w-5 h-5 text-rose-600 shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -539,7 +495,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
               <div>
                 <h3 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-blue-600" />
+                  <BookOpenText className="w-5 h-5 text-blue-600" />
                   <span>Kho Sách Hỗn Hợp (Mượn & Bán)</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -555,7 +511,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                   className="px-3.5 py-2.5 bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/20 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer justify-center"
                   title="Gửi email giới thiệu sách mới tới độc giả qua Gmail"
                 >
-                  <Mail className="w-4 h-4" />
+                  <EnvelopeSimple className="w-4 h-4" />
                   <span>Giới Thiệu Sách Qua Gmail</span>
                 </button>
 
@@ -576,7 +532,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
               {/* Search input */}
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <MagnifyingGlass className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Tìm theo tên, tác giả, ISBN..."
@@ -693,7 +649,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                   {filteredBooks.length === 0 ? (
                     <tr>
                       <td colSpan="6" className="p-10 text-center text-slate-400">
-                        <BookOpen className="w-10 h-10 mx-auto stroke-1 mb-2 text-slate-300" />
+                        <BookOpenText className="w-10 h-10 mx-auto stroke-1 mb-2 text-slate-300" />
                         <div className="font-semibold text-slate-600">Không tìm thấy đầu sách nào phù hợp.</div>
                         <div className="text-[11px] text-slate-400 mt-1">Hãy thử tìm với từ khoá khác hoặc đặt lại bộ lọc.</div>
                       </td>
@@ -813,7 +769,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                               className="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-white rounded-lg transition-all cursor-pointer shadow-none hover:shadow-xs"
                               title="Gửi Gmail giới thiệu riêng cuốn sách này tới độc giả"
                             >
-                              <Mail className="w-4 h-4" />
+                              <EnvelopeSimple className="w-4 h-4" />
                             </button>
 
                             {/* Update / Edit */}
@@ -825,7 +781,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                               className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-white rounded-lg transition-all cursor-pointer shadow-none hover:shadow-xs"
                               title="Chỉnh sửa thông tin & bổ sung kho"
                             >
-                              <Pencil className="w-4 h-4" />
+                              <PencilSimple className="w-4 h-4" />
                             </button>
 
                             {/* Delete */}
@@ -834,7 +790,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                               className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-white rounded-lg transition-all cursor-pointer shadow-none hover:shadow-xs"
                               title="Xoá đầu sách (chỉ xóa được sách chưa có giao dịch)"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash className="w-4 h-4" />
                             </button>
                           </div>
                         </td>
@@ -862,7 +818,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
             {/* Quick Barcode / Email Search + Camera Scanner */}
             <div className="flex items-center gap-2 w-full md:w-auto">
               <div className="relative w-full md:w-80">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <MagnifyingGlass className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Tra cứu Mã phiếu, Email, Mã vạch..."
@@ -931,7 +887,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                             t.status === 'borrowed' 
                               ? 'bg-blue-50 text-blue-700 border border-blue-200' 
                               : t.status === 'overdue' 
-                                ? 'bg-rose-50 text-rose-700 border border-rose-200 animate-pulse' 
+                                ? 'bg-rose-50 text-rose-700 border border-rose-200' 
                                 : t.status === 'pending'
                                   ? 'bg-amber-50 text-amber-700 border border-amber-200'
                                   : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -972,7 +928,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                                 onClick={() => handleReturnBooks(t.id)} 
                                 className="py-1.5 px-3 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition-colors inline-flex items-center gap-1 cursor-pointer"
                               >
-                                <RotateCcw className="w-3.5 h-3.5" />
+                                <ArrowCounterClockwise className="w-3.5 h-3.5" />
                                 <span>Trả Sách</span>
                               </button>
                             </>
@@ -1164,11 +1120,11 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                               : 'bg-slate-100 text-slate-600 border border-slate-200'
                           }`}>
                             {r.status === 'notified'
-                              ? '🔔 Đã báo - Giữ 48h'
+                              ? 'Đã báo - Giữ 48h'
                               : r.status === 'pending'
-                              ? '⏳ Chờ sách trả'
+                              ? 'Chờ sách trả'
                               : r.status === 'fulfilled'
-                              ? '✅ Đã nhận sách'
+                              ? 'Đã nhận sách'
                               : 'Đã huỷ'}
                           </span>
                         </td>
@@ -1188,7 +1144,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                               className="py-1 px-2 text-[11px] text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition-colors cursor-pointer"
                               title="Huỷ lượt đặt trước"
                             >
-                              <Trash2 className="w-3 h-3" />
+                              <Trash className="w-3 h-3" />
                             </button>
                           )}
                         </td>
@@ -1212,7 +1168,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
           <div className="p-4 bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 rounded-2xl border border-emerald-200/80 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-11 h-11 bg-emerald-600 text-white rounded-2xl flex items-center justify-center shadow-md shadow-emerald-500/20 shrink-0">
-                <Building2 className="w-5 h-5" />
+                <Bank className="w-5 h-5" />
               </div>
               <div>
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
@@ -1236,7 +1192,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
             >
               <div className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer-sweep pointer-events-none" />
               <span className="relative z-10 flex items-center gap-2">
-                <Building2 className="w-4 h-4" />
+                <Bank className="w-4 h-4" />
                 <span>Cài Đặt STK Ngân Hàng</span>
               </span>
             </button>
@@ -1334,7 +1290,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                           </div>
                           {p.transfer_confirmed_at && (
                             <div className="text-[10px] text-emerald-600 font-bold mt-0.5 flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3" /> Độc giả đã CK: {new Date(p.transfer_confirmed_at).toLocaleTimeString('vi-VN')}
+                              <CheckCircle className="w-3 h-3" /> Độc giả đã CK: {new Date(p.transfer_confirmed_at).toLocaleTimeString('vi-VN')}
                             </div>
                           )}
                         </td>
@@ -1346,7 +1302,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                                 ? 'bg-amber-50 text-amber-700 border border-amber-200' 
                                 : 'bg-rose-50 text-rose-700 border border-rose-200'
                           }`}>
-                            {p.status === 'success' ? '✅ Đã Duyệt' : p.status === 'pending' ? '⏳ Chờ Duyệt' : '❌ Đã Từ Chối'}
+                            {p.status === 'success' ? 'Đã Duyệt' : p.status === 'pending' ? 'Chờ Duyệt' : 'Đã Từ Chối'}
                           </span>
                         </td>
                         <td className="p-4 max-w-xs">
@@ -1363,7 +1319,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                                 className="py-1 px-3 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition-colors inline-flex items-center gap-1 cursor-pointer shadow-xs"
                                 title="Xác nhận đã nhận tiền và duyệt"
                               >
-                                <CheckCircle2 className="w-3.5 h-3.5" /> Duyệt
+                                <CheckCircle className="w-3.5 h-3.5" /> Duyệt
                               </button>
                               <button
                                 onClick={() => handleRejectPayment(p.id)}

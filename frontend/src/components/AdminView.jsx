@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Shield, TrendingUp, BookOpen, AlertTriangle, Download, UserPlus, Settings, 
-  CheckCircle, Zap, Users, Lock, Unlock, KeyRound, Trash2, Search, X, 
-  Sparkles, CheckCircle2, UserCheck, ShieldAlert, ShieldCheck, Mail, Gem, ShoppingBag, ArrowLeftRight
-} from 'lucide-react';
+import { Shield, TrendUp, BookOpenText, Warning, DownloadSimple, UserPlus, GearSix, CheckCircle, Lightning, Users, Lock, LockOpen, Key, Trash, MagnifyingGlass, X, UserCheck, ShieldWarning, ShieldCheck, EnvelopeSimple, Diamond, ShoppingBag, ArrowsLeftRight } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AdminShopPanel from './AdminShopPanel';
 import AvatarFrame from './AvatarFrame';
@@ -207,7 +203,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
               className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
               title="Quay về giao diện Kho Truyện"
             >
-              <ArrowLeftRight className="w-3.5 h-3.5" />
+              <ArrowsLeftRight className="w-3.5 h-3.5" />
               <span>Về Kho Truyện</span>
             </button>
           )}
@@ -217,7 +213,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
             className="px-3.5 py-2 bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 hover:opacity-95 text-white rounded-2xl text-xs font-bold transition-all shadow-md shadow-rose-500/20 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 cursor-pointer"
             title="Gửi email giới thiệu sách mới tới độc giả qua Gmail"
           >
-            <Mail className="w-4 h-4" />
+            <EnvelopeSimple className="w-4 h-4" />
             <span>Giới Thiệu Sách Qua Gmail</span>
           </button>
 
@@ -240,7 +236,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
                   : 'text-slate-600 hover:text-blue-700 hover:bg-slate-200/60'
               }`}
             >
-              <TrendingUp className="w-4 h-4" /> Thống Kê & Cấu Hình
+              <TrendUp className="w-4 h-4" /> Thống Kê & Cấu Hình
             </button>
             <button
               onClick={() => setActiveAdminTab('shop')}
@@ -261,13 +257,13 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
       {/* Global Alerts */}
       {msg && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold rounded-2xl flex items-center gap-2 shadow-sm animate-fade-in">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" /> {msg}
+          <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" /> {msg}
         </div>
       )}
 
       {error && (
         <div className="p-4 bg-red-50 border border-red-200 text-red-800 text-sm font-semibold rounded-2xl flex items-center gap-2 shadow-sm animate-fade-in">
-          <AlertTriangle className="w-5 h-5 text-red-600 shrink-0" /> {error}
+          <Warning className="w-5 h-5 text-red-600 shrink-0" /> {error}
         </div>
       )}
 
@@ -300,7 +296,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
           <div className="glass-panel p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
             {/* Search Input */}
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <MagnifyingGlass className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
               <input
                 type="text"
                 placeholder="Tìm kiếm theo Tên, Email, Số điện thoại..."
@@ -450,7 +446,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
                           <td className="p-4">
                             {u.is_active ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Hoạt động
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Hoạt động
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
@@ -480,7 +476,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
                                   : 'Mở khóa tài khoản này'
                               }
                             >
-                              {u.is_active ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+                              {u.is_active ? <Lock className="w-4 h-4" /> : <LockOpen className="w-4 h-4" />}
                             </button>
 
                             {/* Reset Password */}
@@ -489,7 +485,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
                               className="p-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-xl border border-blue-200 transition-all"
                               title="Đặt lại mật khẩu cho tài khoản này"
                             >
-                              <KeyRound className="w-4 h-4" />
+                              <Key className="w-4 h-4" />
                             </button>
 
                             {/* Delete User */}
@@ -503,7 +499,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
                               }`}
                               title={isSelf ? 'Không thể tự xóa bản thân' : 'Xóa tài khoản'}
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash className="w-4 h-4" />
                             </button>
                           </td>
                         </tr>
@@ -526,16 +522,16 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
             <h3 className="text-xl font-bold text-slate-900">Báo Cáo Hoạt Động & Tham Số Hệ Thống</h3>
             <div className="flex flex-wrap gap-2">
               <button onClick={handleTriggerSchedule} className="btn-accent py-2 px-3 text-xs flex items-center gap-1.5 cursor-pointer">
-                <Zap className="w-4 h-4" /> Kích Hoạt Worker 07:00 AM
+                <Lightning className="w-4 h-4" /> Kích Hoạt Worker 07:00 AM
               </button>
               <button onClick={() => handleExportCsv('orders')} className="btn-primary py-2 px-3 text-xs flex items-center gap-1.5 cursor-pointer">
-                <Download className="w-4 h-4" /> Xuất CSV Đơn Hàng
+                <DownloadSimple className="w-4 h-4" /> Xuất CSV Đơn Hàng
               </button>
               <button onClick={() => handleExportCsv('borrows')} className="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer">
-                <Download className="w-4 h-4" /> Xuất CSV Mượn Trả
+                <DownloadSimple className="w-4 h-4" /> Xuất CSV Mượn Trả
               </button>
               <button onClick={() => handleExportCsv('books')} className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer">
-                <Download className="w-4 h-4" /> Xuất CSV Kho Sách
+                <DownloadSimple className="w-4 h-4" /> Xuất CSV Kho Sách
               </button>
             </div>
           </div>
@@ -557,7 +553,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
                 </div>
               </div>
               <div className="p-3 bg-pink-50 text-pink-600 rounded-2xl">
-                <TrendingUp className="w-6 h-6" />
+                <TrendUp className="w-6 h-6" />
               </div>
             </div>
 
@@ -569,7 +565,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
                 </div>
               </div>
               <div className="p-3 bg-teal-50 text-teal-600 rounded-2xl">
-                <BookOpen className="w-6 h-6" />
+                <BookOpenText className="w-6 h-6" />
               </div>
             </div>
 
@@ -581,7 +577,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
                 </div>
               </div>
               <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl">
-                <AlertTriangle className="w-6 h-6" />
+                <Warning className="w-6 h-6" />
               </div>
             </div>
           </div>
@@ -598,7 +594,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                      <TrendingUp className="w-5 h-5 text-indigo-600" /> Biểu Đồ Doanh Thu & Lưu Thông Sách (6 Tháng Gần Nhất)
+                      <TrendUp className="w-5 h-5 text-indigo-600" /> Biểu Đồ Doanh Thu & Lưu Thông Sách (6 Tháng Gần Nhất)
                     </h3>
                     <p className="text-xs text-slate-500">
                       Theo dõi trực quan doanh thu bán sách + phí phạt và số lượt mượn/đặt mua hàng tháng
@@ -668,7 +664,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
             <div className="glass-panel p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-pink-600" /> Top 5 Đầu Truyện Doanh Thu Cao Nhất
+                  <TrendUp className="w-5 h-5 text-pink-600" /> Top 5 Đầu Truyện Doanh Thu Cao Nhất
                 </h3>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-700">
                   Bán Chạy
@@ -717,7 +713,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
             <div className="glass-panel p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-teal-600" /> Top 5 Đầu Truyện Lượt Mượn Cao Nhất
+                  <BookOpenText className="w-5 h-5 text-teal-600" /> Top 5 Đầu Truyện Lượt Mượn Cao Nhất
                 </h3>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-700">
                   Mượn Nhiều
@@ -764,7 +760,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
           {/* Unpaid Late Fee Readers */}
           <div className="glass-panel p-6 space-y-4">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-amber-500" /> Danh Sách Độc Giả Còn Nợ Phí Phạt
+              <Warning className="w-5 h-5 text-amber-500" /> Danh Sách Độc Giả Còn Nợ Phí Phạt
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -804,7 +800,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
           {/* System Parameters Config */}
           <div className="glass-panel p-6 space-y-4">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Settings className="w-5 h-5 text-blue-600" /> Cấu Hình Tham Số Hệ Thống (Hạn Mượn & Phí Phạt)
+              <GearSix className="w-5 h-5 text-blue-600" /> Cấu Hình Tham Số Hệ Thống (Hạn Mượn & Phí Phạt)
             </h3>
             <form onSubmit={handleUpdateConfigs} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {configs.map((c, idx) => (
@@ -959,7 +955,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
 
             <div className="text-center mb-4">
               <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-2 border border-blue-200">
-                <KeyRound className="w-6 h-6" />
+                <Key className="w-6 h-6" />
               </div>
               <h3 className="text-lg font-bold text-slate-900">Đặt Lại Mật Khẩu</h3>
               <p className="text-xs text-slate-500">

@@ -1,8 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import {
-  Plus, Pencil, Trash2, Upload, Loader2, CheckCircle2, AlertCircle, X, Save, Eye, EyeOff
-} from 'lucide-react';
+import { Plus, PencilSimple, Trash, UploadSimple, SpinnerGap, CheckCircle, WarningCircle, X, FloppyDisk, Eye, EyeSlash } from '@phosphor-icons/react';
 import api from '../api';
 import { CharacterItemThumb } from './VirtualCharacterStage';
 
@@ -160,7 +158,7 @@ export default function AdminCharacterItemsPanel() {
             Kho Đồ Nhân Vật Ảo Chibi 7 Lớp ({items.length} món)
           </h3>
           <p className="text-xs text-slate-400">
-            Quản lý giá Linh Thạch 💎, độ hiếm, bật/tắt mở bán hoặc tải lên đồ PNG/SVG mới
+            Quản lý giá Linh Thạch LT, độ hiếm, bật/tắt mở bán hoặc tải lên đồ PNG/SVG mới
           </p>
         </div>
 
@@ -181,7 +179,7 @@ export default function AdminCharacterItemsPanel() {
               : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
           }`}
         >
-          {feedback.type === 'error' ? <AlertCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+          {feedback.type === 'error' ? <WarningCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
           <span>{feedback.text}</span>
         </div>
       )}
@@ -275,7 +273,7 @@ export default function AdminCharacterItemsPanel() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Giá bán (Linh Thạch 💎)</label>
+              <label className="block text-[11px] font-bold text-slate-300 mb-1">Giá bán (Linh Thạch LT)</label>
               <input
                 type="number"
                 min="0"
@@ -288,7 +286,7 @@ export default function AdminCharacterItemsPanel() {
             <div>
               <label className="block text-[11px] font-bold text-slate-300 mb-1">Tải lên ảnh PNG/SVG trong suốt (tùy chọn)</label>
               <label className="w-full px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 flex items-center gap-2 cursor-pointer">
-                <Upload className="w-3.5 h-3.5 text-violet-400" />
+                <UploadSimple className="w-3.5 h-3.5 text-violet-400" />
                 <span className="truncate">{imageFile ? imageFile.name : 'Chọn file PNG/SVG...'}</span>
                 <input
                   type="file"
@@ -324,7 +322,7 @@ export default function AdminCharacterItemsPanel() {
               disabled={saving}
               className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              {saving ? <SpinnerGap className="w-4 h-4 animate-spin" /> : <FloppyDisk className="w-4 h-4" />}
               Lưu Vật Phẩm
             </button>
           </div>
@@ -334,7 +332,7 @@ export default function AdminCharacterItemsPanel() {
       {/* Items List */}
       {loading ? (
         <div className="py-12 flex justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-violet-400" />
+          <SpinnerGap className="w-6 h-6 animate-spin text-violet-400" />
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -353,7 +351,7 @@ export default function AdminCharacterItemsPanel() {
                 <div className="text-[10px] text-slate-400 flex items-center gap-1.5">
                   <span>{SLOTS.find((s) => s.key === it.slot)?.label || it.slot}</span>
                   <span>•</span>
-                  <span className="text-cyan-300 font-bold">{it.price_stones} 💎</span>
+                  <span className="text-cyan-300 font-bold">{it.price_stones} LT</span>
                   <span>•</span>
                   <span className="uppercase font-bold text-amber-300">{it.rarity}</span>
                 </div>
@@ -365,7 +363,7 @@ export default function AdminCharacterItemsPanel() {
                   className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
                   title={it.is_active ? 'Ẩn khỏi shop' : 'Mở bán lại'}
                 >
-                  {it.is_active ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeOff className="w-3.5 h-3.5" />}
+                  {it.is_active ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeSlash className="w-3.5 h-3.5" />}
                 </button>
                 <button
                   type="button"
@@ -373,7 +371,7 @@ export default function AdminCharacterItemsPanel() {
                   className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 cursor-pointer"
                   title="Chỉnh sửa"
                 >
-                  <Pencil className="w-3.5 h-3.5" />
+                  <PencilSimple className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
@@ -381,7 +379,7 @@ export default function AdminCharacterItemsPanel() {
                   className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 cursor-pointer"
                   title="Xóa"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>

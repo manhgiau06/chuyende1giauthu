@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Sparkles, Gem, Check, ShieldCheck, ShoppingBag, Flame, AlertCircle, RefreshCw, Crown, Ticket, Wand2 } from 'lucide-react';
+import { X, Diamond, Check, ShieldCheck, ShoppingBag, Flame, WarningCircle, ArrowsClockwise, Crown, Ticket, MagicWand } from '@phosphor-icons/react';
 import AvatarFrame from './AvatarFrame';
 import api, { getImageUrl } from '../api';
 
@@ -37,7 +37,7 @@ export default function LinhThachShopModal({
     currentUser?.active_title_name
       ? {
           name: currentUser.active_title_name,
-          icon: currentUser.active_title_icon || '👑',
+          icon: currentUser.active_title_icon || '',
           color_class: currentUser.active_title_color || 'bg-amber-950 text-amber-300 border-amber-500/40',
         }
       : null
@@ -51,7 +51,7 @@ export default function LinhThachShopModal({
         currentUser?.active_title_name
           ? {
               name: currentUser.active_title_name,
-              icon: currentUser.active_title_icon || '👑',
+              icon: currentUser.active_title_icon || '',
               color_class: currentUser.active_title_color || 'bg-amber-950 text-amber-300 border-amber-500/40',
             }
           : null
@@ -87,14 +87,14 @@ export default function LinhThachShopModal({
 
   if (isStaff) {
     return (
-      <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+      <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
         <div className="w-full max-w-md bg-slate-900 border border-amber-500/40 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
             <Crown className="w-7 h-7" />
           </div>
           <h3 className="text-lg font-extrabold text-amber-300">Đặc Quyền Quản Trị & Thủ Thư</h3>
           <p className="text-xs text-slate-300 leading-relaxed">
-            Tài khoản <strong className="text-white">{currentUser?.role === 'admin' ? 'Quản trị viên' : 'Thủ thư'}</strong> đã được mở khóa miễn phí 100% toàn bộ Khung Viền & Danh Hiệu. Bạn không cần dùng Linh Thạch (💎) để mua vật phẩm — hãy mở mục <strong>Tủ Đồ Đặc Quyền</strong> để trang bị ngay!
+            Tài khoản <strong className="text-white">{currentUser?.role === 'admin' ? 'Quản trị viên' : 'Thủ thư'}</strong> đã được mở khóa miễn phí 100% toàn bộ Khung Viền & Danh Hiệu. Bạn không cần dùng Linh Thạch để mua vật phẩm — hãy mở mục <strong>Tủ Đồ Đặc Quyền</strong> để trang bị ngay!
           </p>
           <button
             onClick={onClose}
@@ -109,7 +109,7 @@ export default function LinhThachShopModal({
 
   const handleBuy = async (itemType, itemId, price, itemName) => {
     if (spiritStones < price) {
-      setError(`Linh Thạch không đủ! Cần ${price} 💎 mà bạn chỉ có ${spiritStones} 💎. Hãy báo danh & làm nhiệm vụ mỗi ngày để nhận thêm!`);
+      setError(`Linh Thạch không đủ! Cần ${price} LT mà bạn chỉ có ${spiritStones} LT. Hãy báo danh & làm nhiệm vụ mỗi ngày để nhận thêm!`);
       return;
     }
 
@@ -121,7 +121,7 @@ export default function LinhThachShopModal({
       const res = await api.post('/shop/buy', { item_type: itemType, item_id: itemId });
       const data = res.data;
 
-      setMessage(`🎉 Chúc mừng bạn đã sở hữu thành công [${itemName}]!`);
+      setMessage(`Chúc mừng bạn đã sở hữu thành công [${itemName}]!`);
       setSpiritStones(data.spirit_stones);
 
       if (itemType === 'frame') setUnlockedFrames((prev) => [...prev, itemId]);
@@ -143,7 +143,7 @@ export default function LinhThachShopModal({
     setMessage(null);
     try {
       const res = await api.post('/auth/avatar-frame', { frame_id: frameId });
-      setMessage(frameId ? '✨ Đã trang bị khung viền thành công!' : 'Đã tháo khung viền!');
+      setMessage(frameId ? 'Đã trang bị khung viền thành công!' : 'Đã tháo khung viền!');
       setPreviewFrameUrl(frameUrl);
       if (onUpdateUser && res.data.user) onUpdateUser(res.data.user);
     } catch (err) {
@@ -172,7 +172,7 @@ export default function LinhThachShopModal({
 
   const handleRedeemVoucher = async (sv) => {
     if (spiritStones < sv.price_stones) {
-      setError(`Linh Thạch không đủ! Cần ${sv.price_stones} 💎 mà bạn chỉ có ${spiritStones} 💎.`);
+      setError(`Linh Thạch không đủ! Cần ${sv.price_stones} LT mà bạn chỉ có ${spiritStones} LT.`);
       return;
     }
     setBuyingId(`voucher_${sv.id}`);
@@ -218,7 +218,7 @@ export default function LinhThachShopModal({
             <div>
               <h2 className="text-xl font-bold bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent flex items-center gap-2">
                 Cát Duyên Các · Tiệm Linh Thạch & Đổi Thưởng
-                <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
+                
               </h2>
               <p className="text-xs text-slate-400">
                 Đổi Linh Thạch lấy Khung Viền, Danh Hiệu Phát Sáng & Voucher Mua/Mượn Truyện
@@ -228,10 +228,10 @@ export default function LinhThachShopModal({
 
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/80 border border-amber-500/40 shadow-inner">
-              <Gem className="w-4 h-4 text-cyan-400 animate-bounce" />
+              <Diamond weight="fill" className="w-4 h-4 text-amber-400" />
               <span className="text-xs text-slate-400 hidden sm:inline">Số dư:</span>
               <span className="text-sm font-extrabold text-amber-300 font-mono">{spiritStones.toLocaleString('vi-VN')}</span>
-              <span className="text-xs text-amber-400 font-semibold">💎</span>
+              <span className="text-xs text-amber-400 font-semibold">LT</span>
             </div>
 
             {onOpenVirtualCharacter && (
@@ -239,7 +239,7 @@ export default function LinhThachShopModal({
                 onClick={onOpenVirtualCharacter}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white shadow-md transition-all cursor-pointer"
               >
-                <Wand2 className="w-3.5 h-3.5" />
+                <MagicWand className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Đồ Nhân Vật Ảo</span>
                 <span className="sm:hidden">Nhân Vật</span>
               </button>
@@ -250,7 +250,7 @@ export default function LinhThachShopModal({
                 onClick={onOpenLuckyWheel}
                 className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white shadow-md transition-all cursor-pointer"
               >
-                🎡 Vòng Quay Bảo Khố
+                 Vòng Quay Bảo Khố
               </button>
             )}
 
@@ -260,14 +260,14 @@ export default function LinhThachShopModal({
                 className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-slate-950 shadow-md transition-all cursor-pointer"
               >
                 <Flame className="w-3.5 h-3.5" />
-                Nhiệm Vụ Kiếm 💎
+                Nhiệm Vụ Kiếm LT
               </button>
             )}
 
             <button
               onClick={onClose}
               className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition cursor-pointer"
-            >
+             aria-label="Đóng">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -317,7 +317,7 @@ export default function LinhThachShopModal({
         {error && (
           <div className="mx-6 mt-3 px-4 py-2.5 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-300 text-xs sm:text-sm flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <WarningCircle className="w-4 h-4 text-rose-400 shrink-0" />
               <span>{error}</span>
             </div>
             <button onClick={() => setError(null)} className="text-xs text-rose-400 hover:underline cursor-pointer">Đóng</button>
@@ -333,7 +333,7 @@ export default function LinhThachShopModal({
                 activeTab === 'frames' ? 'border-amber-400 text-amber-300 bg-amber-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Sparkles className="w-4 h-4" /> Khung Viền ({frames.length})
+               Khung Viền ({frames.length})
             </button>
             <button
               onClick={() => { setActiveTab('titles'); setRarityFilter('all'); }}
@@ -381,7 +381,7 @@ export default function LinhThachShopModal({
         <div className="flex-1 overflow-y-auto p-6">
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
-              <RefreshCw className="w-8 h-8 text-amber-400 animate-spin" />
+              <ArrowsClockwise className="w-8 h-8 text-amber-400 animate-spin" />
               <p className="text-sm">Đang mở kho báu Cát Duyên Các...</p>
             </div>
           ) : activeTab === 'frames' ? (
@@ -399,7 +399,7 @@ export default function LinhThachShopModal({
                   >
                     <div className="flex items-center justify-between mb-2">
                       {getRarityBadge(frame.rarity)}
-                      {isCurrent && <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">✓ Đang đeo</span>}
+                      {isCurrent && <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Đang đeo</span>}
                     </div>
                     <div className="flex items-center justify-center my-3 py-2">
                       <AvatarFrame
@@ -415,7 +415,7 @@ export default function LinhThachShopModal({
                     </div>
                     <div className="pt-2.5 border-t border-slate-800 flex items-center justify-between">
                       <span className="text-xs font-bold text-amber-300 font-mono">
-                        {Number(frame.price_stones) === 0 ? 'Miễn phí' : `${frame.price_stones} 💎`}
+                        {Number(frame.price_stones) === 0 ? 'Miễn phí' : `${frame.price_stones} LT`}
                       </span>
                       {isCurrent ? (
                         <button
@@ -461,7 +461,7 @@ export default function LinhThachShopModal({
                   >
                     <div className="flex items-center justify-between mb-3">
                       {getRarityBadge(t.rarity)}
-                      {isCurrent && <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">✓ Đang đeo</span>}
+                      {isCurrent && <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Đang đeo</span>}
                     </div>
 
                     <div className="my-4 py-4 px-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-center">
@@ -475,7 +475,7 @@ export default function LinhThachShopModal({
 
                     <div className="pt-2.5 border-t border-slate-800 flex items-center justify-between">
                       <span className="text-xs font-bold text-amber-300 font-mono">
-                        {Number(t.price_stones) === 0 ? 'Miễn phí' : `${t.price_stones} 💎`}
+                        {Number(t.price_stones) === 0 ? 'Miễn phí' : `${t.price_stones} LT`}
                       </span>
 
                       {isCurrent ? (
@@ -527,7 +527,7 @@ export default function LinhThachShopModal({
                     </div>
 
                     <div className="text-right shrink-0 space-y-2">
-                      <div className="font-black text-amber-300 text-sm font-mono">{sv.price_stones} 💎</div>
+                      <div className="font-black text-amber-300 text-sm font-mono">{sv.price_stones} LT</div>
                       <button
                         disabled={buyingId === `voucher_${sv.id}`}
                         onClick={() => handleRedeemVoucher(sv)}

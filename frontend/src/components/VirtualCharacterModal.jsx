@@ -1,20 +1,17 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  X, Sparkles, Gem, Check, ShoppingBag, ShieldCheck, Save, RotateCcw,
-  Loader2, AlertCircle, CheckCircle2, User, Wand2, Eye, Search, Shirt
-} from 'lucide-react';
+import { X, Diamond, Check, ShoppingBag, ShieldCheck, FloppyDisk, ArrowCounterClockwise, SpinnerGap, WarningCircle, CheckCircle, User, MagicWand, Eye, MagnifyingGlass, TShirt } from '@phosphor-icons/react';
 import api from '../api';
 import VirtualCharacterStage, { CharacterItemThumb } from './VirtualCharacterStage';
 
 const SLOT_META = [
-  { key: 'all', label: 'Tất cả', icon: '✨' },
-  { key: 'outfit', label: 'Trang Phục', icon: '👘' },
-  { key: 'hair', label: 'Kiểu Tóc', icon: '💇' },
-  { key: 'accessory', label: 'Phụ Kiện', icon: '👑' },
-  { key: 'weapon', label: 'Vũ Khí', icon: '⚔️' },
-  { key: 'pet', label: 'Thú Cưng', icon: '🐾' },
-  { key: 'aura', label: 'Hào Quang', icon: '🌟' },
-  { key: 'background', label: 'Nền Cảnh', icon: '🏯' },
+  { key: 'all', label: 'Tất cả', icon: '' },
+  { key: 'outfit', label: 'Trang Phục', icon: '' },
+  { key: 'hair', label: 'Kiểu Tóc', icon: '' },
+  { key: 'accessory', label: 'Phụ Kiện', icon: '' },
+  { key: 'weapon', label: 'Vũ Khí', icon: '' },
+  { key: 'pet', label: 'Thú Cưng', icon: '' },
+  { key: 'aura', label: 'Hào Quang', icon: '' },
+  { key: 'background', label: 'Nền Cảnh', icon: '' },
 ];
 
 const RARITY_STYLES = {
@@ -35,7 +32,7 @@ const SKIN_TONES = [
 
 const BASE_MODELS = [
   { key: 'male', label: 'Nam Chibi', icon: User },
-  { key: 'female', label: 'Nữ Chibi', icon: Sparkles },
+  { key: 'female', label: 'Nữ Chibi', icon: User },
 ];
 
 export default function VirtualCharacterModal({
@@ -233,7 +230,7 @@ export default function VirtualCharacterModal({
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-1.5 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-1.5 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
       <div className="w-full max-w-5xl max-h-[96dvh] sm:max-h-[94vh] bg-[#0F172A] border border-violet-500/40 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100">
         {/* Header */}
         <div
@@ -242,7 +239,7 @@ export default function VirtualCharacterModal({
         >
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center text-white shadow-lg shrink-0">
-              <Wand2 className="w-4 h-4 sm:w-5 sm:h-5" />
+              <MagicWand className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-lg font-black text-white flex items-center gap-1.5 sm:gap-2 truncate">
@@ -265,15 +262,15 @@ export default function VirtualCharacterModal({
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-cyan-950/90 text-cyan-300 border border-cyan-500/40 text-xs sm:text-sm font-black shadow-inner whitespace-nowrap">
-                <Gem className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400" />
-                {spiritStones.toLocaleString('vi-VN')} 💎
+                <Diamond className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400" />
+                {spiritStones.toLocaleString('vi-VN')} LT
               </span>
             )}
             <button
               type="button"
               onClick={onClose}
               className="p-1.5 sm:p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer"
-            >
+             aria-label="Đóng">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -323,8 +320,8 @@ export default function VirtualCharacterModal({
                     onClick={handleResetToSaved}
                     className="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center justify-center cursor-pointer"
                     title="Hoàn tác về trang bị đang lưu"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                   aria-label="Hoàn tác về trang bị đang lưu">
+                    <ArrowCounterClockwise className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
@@ -332,8 +329,8 @@ export default function VirtualCharacterModal({
                     disabled={!hasAnyEquipped}
                     className="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-300 text-xs font-bold border border-slate-700 flex items-center justify-center cursor-pointer"
                     title="Tháo hết đồ (mặc Bộ Đồ Mặc Định Tân Thủ)"
-                  >
-                    <Shirt className="w-3.5 h-3.5" />
+                   aria-label="Tháo hết đồ (mặc Bộ Đồ Mặc Định Tân Thủ)">
+                    <TShirt className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
@@ -341,7 +338,7 @@ export default function VirtualCharacterModal({
                     onClick={handleSaveCharacter}
                     className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-extrabold shadow-lg shadow-violet-500/25 flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
-                    {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                    {saving ? <SpinnerGap className="w-3.5 h-3.5 animate-spin" /> : <FloppyDisk className="w-3.5 h-3.5" />}
                     <span>{saving ? 'Đang lưu...' : 'Lưu Ngoại Hình'}</span>
                   </button>
                 </div>
@@ -373,11 +370,11 @@ export default function VirtualCharacterModal({
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-[11px] font-extrabold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
                     >
                       {buyingId === it.id ? (
-                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <SpinnerGap className="w-3 h-3 animate-spin" />
                       ) : (
                         <ShoppingBag className="w-3 h-3" />
                       )}
-                      Mua {it.name} ({it.price_stones} 💎)
+                      Mua {it.name} ({it.price_stones} LT)
                     </button>
                   ))}
                 </div>
@@ -442,7 +439,7 @@ export default function VirtualCharacterModal({
             {/* Default Starter Status Pill when all slots are unequipped */}
             {!hasAnyEquipped && (
               <div className="w-full px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 text-[11px] font-bold flex items-center justify-center gap-1.5">
-                <Shirt className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+                <TShirt className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
                 <span>Đang mặc Bộ Đồ Mặc Định Tân Thủ</span>
               </div>
             )}
@@ -455,7 +452,7 @@ export default function VirtualCharacterModal({
                 className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer"
                 title="Hoàn tác về trang bị đang lưu"
               >
-                <RotateCcw className="w-4 h-4" />
+                <ArrowCounterClockwise className="w-4 h-4" />
               </button>
               <button
                 type="button"
@@ -465,7 +462,7 @@ export default function VirtualCharacterModal({
                 className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-300 text-xs font-bold border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                 title="Tháo hết trang bị để về Bộ Đồ Mặc Định Tân Thủ"
               >
-                <Shirt className="w-4 h-4" />
+                <TShirt className="w-4 h-4" />
                 <span>Tháo hết</span>
               </button>
               <button
@@ -474,7 +471,7 @@ export default function VirtualCharacterModal({
                 onClick={handleSaveCharacter}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-violet-500/25 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {saving ? <SpinnerGap className="w-4 h-4 animate-spin" /> : <FloppyDisk className="w-4 h-4" />}
                 <span>{saving ? 'Đang lưu...' : 'Lưu Ngoại Hình'}</span>
               </button>
             </div>
@@ -491,9 +488,9 @@ export default function VirtualCharacterModal({
                 }`}
               >
                 {feedback.type === 'error' ? (
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <WarningCircle className="w-4 h-4 shrink-0" />
                 ) : (
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <CheckCircle className="w-4 h-4 shrink-0" />
                 )}
                 <span>{feedback.text}</span>
               </div>
@@ -531,7 +528,7 @@ export default function VirtualCharacterModal({
               {/* Search + Rarity Filter */}
               <div className="flex items-center gap-1.5 flex-1 sm:flex-initial justify-end">
                 <div className="relative flex-1 sm:w-44">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <MagnifyingGlass className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={searchTerm}
@@ -577,7 +574,7 @@ export default function VirtualCharacterModal({
             {/* Items Grid (no nested scroll trap on mobile!) */}
             {loading ? (
               <div className="py-16 flex flex-col items-center justify-center text-slate-400 gap-2">
-                <Loader2 className="w-7 h-7 animate-spin text-violet-400" />
+                <SpinnerGap className="w-7 h-7 animate-spin text-violet-400" />
                 <span className="text-xs font-bold">Đang mở Tủ Đồ Nhân Vật Ảo...</span>
               </div>
             ) : filteredItems.length === 0 ? (
@@ -625,7 +622,7 @@ export default function VirtualCharacterModal({
                             </span>
                           ) : (
                             <span className="text-xs font-black text-cyan-300">
-                              {item.price_stones.toLocaleString('vi-VN')} 💎
+                              {item.price_stones.toLocaleString('vi-VN')} LT
                             </span>
                           )}
 

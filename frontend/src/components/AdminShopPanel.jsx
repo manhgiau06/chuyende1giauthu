@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Sparkles, Crown, Ticket, Wand2 } from 'lucide-react';
+import { ShoppingBag, Crown, Ticket, MagicWand } from '@phosphor-icons/react';
 import AdminAvatarFramesPanel from './AdminAvatarFramesPanel';
 import AdminTitlesPanel from './AdminTitlesPanel';
 import AdminVouchersPanel from './AdminVouchersPanel';
@@ -22,7 +22,7 @@ export default function AdminShopPanel({ defaultTab = 'frames' }) {
             </h2>
           </div>
           <p className="text-xs text-slate-400">
-            Quản lý Thêm, Sửa, Xóa & định giá Linh Thạch (💎) cho Khung Viền, Danh Hiệu Phát Sáng & Kho Voucher (dành cho Độc giả).
+            Quản lý Thêm, Sửa, Xóa & định giá Linh Thạch cho Khung Viền, Danh Hiệu Phát Sáng & Kho Voucher (dành cho Độc giả).
           </p>
         </div>
 
@@ -36,7 +36,7 @@ export default function AdminShopPanel({ defaultTab = 'frames' }) {
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            
             Khung Viền Avatar
           </button>
 
@@ -72,7 +72,7 @@ export default function AdminShopPanel({ defaultTab = 'frames' }) {
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
             }`}
           >
-            <Wand2 className="w-3.5 h-3.5" />
+            <MagicWand className="w-3.5 h-3.5" />
             Đồ Nhân Vật Ảo
           </button>
         </div>

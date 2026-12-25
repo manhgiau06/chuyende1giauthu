@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { X, ShoppingBag, Trash2, MapPin, User, Phone, CreditCard, ArrowRight, Gift, ShieldCheck, Check, Sparkles, Plus, Minus, Truck, Ticket } from 'lucide-react';
+import { X, ShoppingBag, Trash, MapPin, User, Phone, CreditCard, ArrowRight, Gift, ShieldCheck, Check, Plus, Minus, Truck, Ticket } from '@phosphor-icons/react';
 import api from '../api';
 
 const FREESHIP_THRESHOLD = 200000; // 200.000 VND for Free Shipping
@@ -127,7 +127,7 @@ export default function CartModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 overflow-hidden">
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity" 
@@ -151,7 +151,7 @@ export default function CartModal({
             <button 
               onClick={onClose} 
               className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-            >
+             aria-label="Đóng">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -288,7 +288,7 @@ export default function CartModal({
                       className="p-1 text-slate-400 hover:text-rose-400 transition-colors self-start cursor-pointer"
                       title="Xóa sách"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
@@ -296,7 +296,7 @@ export default function CartModal({
                 {/* 5. Tùy chọn dịch vụ đi kèm ngành sách */}
                 <div className="p-3.5 bg-[#161F30] rounded-xl border border-slate-700 space-y-2.5">
                   <div className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-amber-400" /> Dịch vụ chăm sóc sách đặc biệt
+                     Dịch vụ chăm sóc sách đặc biệt
                   </div>
 
                   {/* Bọc sách plastic */}
@@ -407,7 +407,7 @@ export default function CartModal({
                       }}
                       className="text-[10px] text-cyan-400 hover:underline font-semibold cursor-pointer"
                     >
-                      Đổi thêm bằng 💎 →
+                      Đổi thêm bằng LT →
                     </button>
                   )}
                 </div>

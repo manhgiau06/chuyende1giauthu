@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Plus, Edit3, Trash2, Gem, Sparkles, Check, X, Eye, EyeOff, Crown
-} from 'lucide-react';
+import { Plus, PencilSimple, Trash, Diamond, Check, X, Eye, EyeSlash, Crown } from '@phosphor-icons/react';
 import api from '../api';
 
 const COLOR_PRESETS = [
@@ -30,7 +28,7 @@ const RARITIES = [
 
 const EMPTY_FORM = {
   name: '',
-  icon: '👑',
+  icon: '',
   color_class: COLOR_PRESETS[0].cls,
   price_stones: 150,
   rarity: 'epic',
@@ -67,7 +65,7 @@ export default function AdminTitlesPanel() {
     setEditingId(item.id);
     setForm({
       name: item.name || '',
-      icon: item.icon || '✨',
+      icon: item.icon || '',
       color_class: item.color_class || COLOR_PRESETS[0].cls,
       price_stones: Number(item.price_stones || 0),
       rarity: item.rarity || 'epic',
@@ -147,11 +145,11 @@ export default function AdminTitlesPanel() {
         <div className="p-4 rounded-xl bg-slate-950/90 border border-slate-800 text-center space-y-1.5">
           <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Xem trước trực tiếp</div>
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-900 border border-amber-500/40 shadow-[0_0_20px_rgba(251,191,36,0.2)]">
-            <span className="text-base">{form.icon || '✨'}</span>
+            {form.icon && <span className="text-base">{form.icon}</span>}
             <span className={`text-sm ${form.color_class}`}>{form.name || 'Tên Danh Hiệu'}</span>
           </div>
           <div className="text-[11px] text-cyan-300 font-bold flex items-center justify-center gap-1 pt-1">
-            <Gem className="w-3 h-3" /> {Number(form.price_stones || 0).toLocaleString('vi-VN')} Linh Thạch
+            <Diamond className="w-3 h-3" /> {Number(form.price_stones || 0).toLocaleString('vi-VN')} Linh Thạch
           </div>
         </div>
 
@@ -167,7 +165,7 @@ export default function AdminTitlesPanel() {
                 value={form.icon}
                 onChange={(e) => setForm({ ...form, icon: e.target.value })}
                 className="input-field text-center text-base py-2"
-                placeholder="👑"
+                placeholder="VD: VIP"
               />
             </div>
             <div className="col-span-3">
@@ -185,7 +183,7 @@ export default function AdminTitlesPanel() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-bold text-slate-300 block mb-1">Giá bán (💎 Linh Thạch)</label>
+              <label className="text-[11px] font-bold text-slate-300 block mb-1">Giá bán (Linh Thạch)</label>
               <input
                 type="number"
                 min={0}
@@ -255,8 +253,7 @@ export default function AdminTitlesPanel() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer disabled:opacity-60"
-          >
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer disabled:opacity-60">
             <Plus className="w-4 h-4" />
             {saving ? 'Đang lưu...' : editingId ? 'Lưu Cập Nhật Danh Hiệu' : 'Treo Bán Danh Hiệu Ngay'}
           </button>
@@ -267,7 +264,7 @@ export default function AdminTitlesPanel() {
       <div className="lg:col-span-7 bg-[#131B2E] border border-slate-700/80 rounded-2xl p-5 shadow-xl space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-fuchsia-400" />
+            
             Kho Danh Hiệu Hiện Có ({titles.length})
           </h3>
         </div>
@@ -292,12 +289,12 @@ export default function AdminTitlesPanel() {
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-950 border border-amber-500/30">
-                        <span>{item.icon || '✨'}</span>
+                        {item.icon && <span>{item.icon}</span>}
                         <span className={`text-xs ${item.color_class}`}>{item.name}</span>
                       </span>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${rMeta.badge}`}>{rMeta.label}</span>
                       <span className="text-xs font-extrabold text-cyan-300 flex items-center gap-1">
-                        <Gem className="w-3 h-3" /> {Number(item.price_stones || 0).toLocaleString('vi-VN')}
+                        <Diamond className="w-3 h-3" /> {Number(item.price_stones || 0).toLocaleString('vi-VN')}
                       </span>
                     </div>
                     {item.description && <p className="text-[11px] text-slate-400">{item.description}</p>}
@@ -309,19 +306,19 @@ export default function AdminTitlesPanel() {
                       title={item.is_active ? 'Đang mở bán (bấm để ẩn)' : 'Đang ẩn (bấm để mở bán)'}
                       className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
                     >
-                      {item.is_active ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeOff className="w-3.5 h-3.5 text-slate-500" />}
+                      {item.is_active ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeSlash className="w-3.5 h-3.5 text-slate-500" />}
                     </button>
                     <button
                       onClick={() => handleEdit(item)}
                       className="p-2 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 cursor-pointer"
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
+                      <PencilSimple className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(item)}
                       className="p-2 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>

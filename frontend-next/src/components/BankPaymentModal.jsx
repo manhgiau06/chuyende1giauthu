@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { X, QrCode, CheckCircle, ShieldCheck, Copy, Check, Building2, User, CreditCard, Clock, ArrowRight, RefreshCw, Zap } from 'lucide-react';
+import { X, QrCode, CheckCircle, ShieldCheck, Copy, Check, Bank, User, CreditCard, Clock, ArrowRight, ArrowsClockwise, Lightning } from '@phosphor-icons/react';
 import api from '../api';
 
 export default function BankPaymentModal({ isOpen, onClose, paymentInfo, onSuccess }) {
@@ -86,19 +86,19 @@ export default function BankPaymentModal({ isOpen, onClose, paymentInfo, onSucce
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
       <div className="glass-panel w-full max-w-2xl p-5 sm:p-8 relative max-h-[90vh] overflow-y-auto my-auto bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200">
         <button 
           onClick={onClose} 
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 transition-colors z-10"
-        >
+         aria-label="Đóng">
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
         <div className="text-center space-y-2 mb-6">
           <div className="inline-flex p-3 bg-gradient-to-tr from-blue-600 to-sky-500 text-white rounded-2xl shadow-md shadow-blue-500/20">
-            <Building2 className="w-7 h-7" />
+            <Bank className="w-7 h-7" />
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">
             Thanh Toán Chuyển Khoản Ngân Hàng
@@ -221,7 +221,7 @@ export default function BankPaymentModal({ isOpen, onClose, paymentInfo, onSucce
                 className="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all w-1/2 flex items-center justify-center gap-1.5 cursor-pointer"
                 title="Bấm nếu bạn muốn gửi lại xác nhận chuyển khoản"
               >
-                <RefreshCw className="w-3.5 h-3.5" /> Gửi Lại Xác Nhận
+                <ArrowsClockwise className="w-3.5 h-3.5" /> Gửi Lại Xác Nhận
               </button>
               <button
                 type="button"
@@ -239,7 +239,7 @@ export default function BankPaymentModal({ isOpen, onClose, paymentInfo, onSucce
               disabled={webhookLoading || loading}
               className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
             >
-              <Zap className="w-4 h-4" />
+              <Lightning className="w-4 h-4" />
               {webhookLoading
                 ? 'Đang đối soát Webhook VietQR...'
                 : 'Tự Động Đối Soát VietQR (Duyệt Tức Thì Qua Webhook)'}

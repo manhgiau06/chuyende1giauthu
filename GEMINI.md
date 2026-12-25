@@ -19,6 +19,7 @@
 - **Backend Helpers (`frontend-next/src/lib/`)**: `db.js`, `auth.js`, `googleAuth.js`, `api.js`, `helpers.js`, `chat.js`, `characterDefaults.js`, `email.js`
 - **Backend API Groups (`frontend-next/src/app/api/`)**: `auth/`, `books/`, `borrow-tickets/`, `orders/`, `payments/`, `shop/`, `character/`, `chat/`, `leaderboard/`, `banner-slides/`, `admin/`, `user/`, `wishlist/`, `reservations/`, `deliveries/`, `up/`
 - **Infra & CI**: `compose.yml`, `compose.prod.yml`, `Caddyfile`, `scripts/sync-ui.mjs`, `tests/ci.test.mjs`, `.github/workflows/`
+- **UI/UX Skill**: `uiux-designer/SKILL.md` (cài tại `../.agents/skills/uiux-designer/`) — chạy `python uiux-designer/scripts/search.py "<query>" --design-system` khi thiết kế hoặc review giao diện.
 
 ## 4. Edits, Commands & Tool Budget
 - Use targeted partial edits (`edit_file`); never rewrite entire unchanged files.
@@ -27,7 +28,14 @@
 - **No unnecessary browser/subagent/vision spend**: Skip the `browser` subagent and screenshots for backend/config/logic-only edits; use `browser` only when verifying visible UI/layout changes. Do not launch subagents for simple 1–2 file lookups.
 - Keep chat replies concise and direct (Vietnamese by default). Do not re-summarize artifact contents in chat.
 
-## 5. Standard Verification Flow
+## 5. Token & Context Efficiency (from TOKEN_OPTIMIZATION.md)
+- Direct, concise output only — no filler, pleasantries, or re-summarizing artifact contents.
+- Always use `StartLine`/`EndLine` windows after locating symbols; exclude build/vendor dirs (`node_modules/`, `.next/`, `dist/`, `build/`, `out/`, `.gradle/`, `.idea/`).
+- Targeted chunk edits only — never rewrite whole unchanged files.
+- Filter/cap verbose logs (`git log -n 5 --oneline`, `git diff --stat`, error lines/stacktrace only); ignore routine lifecycle noise.
+- Never poll `manage_task(status)` in loops — rely on reactive wakeup.
+
+## 6. Standard Verification Flow
 After UI or API edits (chain in one command when clean):
 1. `node scripts/sync-ui.mjs` (whenever `frontend/src/` changes)
 2. `node --test tests/ci.test.mjs`

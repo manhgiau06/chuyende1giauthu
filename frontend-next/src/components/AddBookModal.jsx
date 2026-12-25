@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { X, BookPlus, Upload, Link, Image as ImageIcon, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
+import { X, BookBookmark, UploadSimple, Link, Image, WarningCircle, CheckCircle, SpinnerGap } from '@phosphor-icons/react';
 import api from '../api';
 
 export default function AddBookModal({ isOpen, onClose, categories = [], onBookCreated }) {
@@ -96,7 +96,7 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
         try {
           await api.post('/admin/books/broadcast-email', {
             book_ids: [res.data.book.id],
-            subject: `[Sách Mới] 📚 Tác phẩm "${res.data.book.title}" vừa cập bến Thư Viện Online!`,
+            subject: `[Sách Mới] Tác phẩm "${res.data.book.title}" vừa cập bến Thư Viện Online!`,
             greeting_message: `Ban Quản Trị Thư Viện trân trọng giới thiệu đến bạn đầu sách mới "${res.data.book.title}" của tác giả ${res.data.book.author || 'nổi tiếng'}.`,
           });
           extraMsg = ' và đã gửi email giới thiệu tới độc giả qua Gmail!';
@@ -146,19 +146,19 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
       <div className="glass-panel w-full max-w-2xl p-6 sm:p-8 relative max-h-[92vh] overflow-y-auto my-auto bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 transition-colors z-10"
-        >
+         aria-label="Đóng">
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
         <div className="flex items-center gap-3.5 mb-6">
           <div className="p-3 bg-gradient-to-tr from-blue-600 to-indigo-600 text-white rounded-2xl shadow-md shadow-blue-500/20">
-            <BookPlus className="w-7 h-7" />
+            <BookBookmark className="w-7 h-7" />
           </div>
           <div>
             <h2 className="text-2xl font-black text-slate-800 tracking-tight">
@@ -180,7 +180,7 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
 
         {error && (
           <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-2xl flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+            <WarningCircle className="w-4 h-4 shrink-0 text-rose-600" />
             <span>{error}</span>
           </div>
         )}
@@ -348,7 +348,7 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
                     imageMode === 'file' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-blue-600'
                   }`}
                 >
-                  <Upload className="w-3 h-3" /> Tải File
+                  <UploadSimple className="w-3 h-3" /> Tải File
                 </button>
               </div>
             </div>
@@ -367,7 +367,7 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
                   />
                 ) : (
                   <div className="text-center p-2 text-slate-400">
-                    <ImageIcon className="w-8 h-8 mx-auto mb-1 stroke-1" />
+                    <Image className="w-8 h-8 mx-auto mb-1 stroke-1" />
                     <span className="text-[10px] block">Chưa có ảnh</span>
                   </div>
                 )}
@@ -454,11 +454,11 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Đang Tạo Đầu Sách...
+                  <SpinnerGap className="w-4 h-4 animate-spin" /> Đang Tạo Đầu Sách...
                 </>
               ) : (
                 <>
-                  <BookPlus className="w-4 h-4" /> Lưu & Khởi Tạo Đầu Sách
+                  <BookBookmark className="w-4 h-4" /> Lưu & Khởi Tạo Đầu Sách
                 </>
               )}
             </button>

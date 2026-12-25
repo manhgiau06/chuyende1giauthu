@@ -1,9 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { 
-  X, Pencil, Upload, Link, AlertCircle, CheckCircle, Loader2, 
-  Layers, PackagePlus, Barcode, DollarSign, BookOpen, ShieldCheck 
-} from 'lucide-react';
+import { X, PencilSimple, UploadSimple, Link, WarningCircle, CheckCircle, SpinnerGap, Stack, Package, Barcode, CurrencyDollar, BookOpenText, ShieldCheck } from '@phosphor-icons/react';
 import api from '../api';
 
 export default function EditBookModal({ isOpen, onClose, book, categories = [], onBookUpdated }) {
@@ -144,14 +141,14 @@ export default function EditBookModal({ isOpen, onClose, book, categories = [], 
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
       <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden my-6">
         
         {/* Modal Header */}
         <div className="relative px-6 py-5 bg-gradient-to-r from-blue-700 via-indigo-700 to-sky-700 text-white flex items-center justify-between shadow-md">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-white/15 backdrop-blur-md rounded-2xl border border-white/20 shadow-xs">
-              <Pencil className="w-5 h-5 text-sky-200" />
+              <PencilSimple className="w-5 h-5 text-sky-200" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -169,7 +166,7 @@ export default function EditBookModal({ isOpen, onClose, book, categories = [], 
           <button
             onClick={onClose}
             className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
-          >
+           aria-label="Đóng">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -178,7 +175,7 @@ export default function EditBookModal({ isOpen, onClose, book, categories = [], 
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
           {error && (
             <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold rounded-2xl flex items-center gap-2.5 shadow-xs">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <WarningCircle className="w-4 h-4 text-rose-600 shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -207,7 +204,7 @@ export default function EditBookModal({ isOpen, onClose, book, categories = [], 
                   />
                 ) : (
                   <div className="text-center p-4 text-slate-400">
-                    <BookOpen className="w-10 h-10 mx-auto stroke-1 mb-2 text-slate-300" />
+                    <BookOpenText className="w-10 h-10 mx-auto stroke-1 mb-2 text-slate-300" />
                     <span className="text-xs">Chưa có ảnh bìa</span>
                   </div>
                 )}
@@ -247,7 +244,7 @@ export default function EditBookModal({ isOpen, onClose, book, categories = [], 
               {imageMode === 'file' && (
                 <div className="mt-2">
                   <label className="flex flex-col items-center justify-center p-3 border-2 border-dashed border-blue-300 rounded-xl hover:bg-blue-50/50 cursor-pointer transition-colors text-center">
-                    <Upload className="w-5 h-5 text-blue-600 mb-1" />
+                    <UploadSimple className="w-5 h-5 text-blue-600 mb-1" />
                     <span className="text-xs font-bold text-blue-700">Chọn file ảnh từ máy</span>
                     <span className="text-[10px] text-slate-400 mt-0.5">JPG, PNG, WEBP tối đa 10MB</span>
                     <input
@@ -394,7 +391,7 @@ export default function EditBookModal({ isOpen, onClose, book, categories = [], 
               {/* Inventory Increments & Toggles Box */}
               <div className="p-4 bg-gradient-to-r from-blue-50/70 via-indigo-50/50 to-sky-50/70 rounded-2xl border border-blue-200/80 space-y-3">
                 <div className="text-xs font-black text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <PackagePlus className="w-4 h-4 text-blue-600" />
+                  <Package className="w-4 h-4 text-blue-600" />
                   <span>Nghiệp Vụ Nhập Thêm Số Lượng Kho</span>
                 </div>
 
@@ -490,7 +487,7 @@ export default function EditBookModal({ isOpen, onClose, book, categories = [], 
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <SpinnerGap className="w-4 h-4 animate-spin" />
                   <span>Đang lưu cập nhật...</span>
                 </>
               ) : (

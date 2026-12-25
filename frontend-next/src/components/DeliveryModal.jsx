@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, Truck, Search, CheckCircle, Clock, MapPin, Package, Ban, Sparkles } from 'lucide-react';
+import { X, Truck, MagnifyingGlass, CheckCircle, Clock, MapPin, Package, Prohibit } from '@phosphor-icons/react';
 import api from '../api';
 
 const DELIVERY_STATUS_LABELS = {
@@ -93,9 +93,9 @@ export default function DeliveryModal({ isOpen, onClose, initialTrackingNumber =
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-2xl p-6 relative max-h-[88vh] overflow-y-auto">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer" aria-label="Đóng">
           <X className="w-6 h-6" />
         </button>
 
@@ -163,7 +163,7 @@ export default function DeliveryModal({ isOpen, onClose, initialTrackingNumber =
 
         <form onSubmit={handleSearch} className="flex gap-2 mb-6">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+            <MagnifyingGlass className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
             <input
               type="text"
               placeholder="Hoặc nhập thủ công mã vận đơn (VD: VNP-... / VNPOST-...)"
@@ -206,7 +206,7 @@ export default function DeliveryModal({ isOpen, onClose, initialTrackingNumber =
                 <div className={`font-extrabold text-sm uppercase ${statusMeta.color}`}>{statusMeta.text}</div>
                 {delivery.order?.shipping_address && (
                   <div className="text-[11px] text-slate-400 truncate" title={delivery.order.shipping_address}>
-                    📍 {delivery.order.shipping_address}
+                     {delivery.order.shipping_address}
                   </div>
                 )}
               </div>
@@ -215,7 +215,7 @@ export default function DeliveryModal({ isOpen, onClose, initialTrackingNumber =
             {/* Progress Bar */}
             {['cancelled', 'failed'].includes(delivery.status) ? (
               <div className="p-3.5 bg-rose-500/15 border border-rose-500/30 rounded-xl text-rose-300 text-xs font-bold flex items-center gap-2">
-                <Ban className="w-4 h-4 shrink-0" />
+                <Prohibit className="w-4 h-4 shrink-0" />
                 Vận đơn này đã bị hủy trước khi bàn giao cho đơn vị vận chuyển.
               </div>
             ) : (
@@ -248,7 +248,7 @@ export default function DeliveryModal({ isOpen, onClose, initialTrackingNumber =
             {delivery.order?.items?.length > 0 && (
               <div className="p-3.5 bg-slate-900/50 rounded-xl border border-white/5 space-y-2">
                 <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-pink-400" /> Sách trong kiện hàng ({delivery.order.items.length} tựa):
+                   Sách trong kiện hàng ({delivery.order.items.length} tựa):
                 </div>
                 <div className="space-y-1.5">
                   {delivery.order.items.map((item) => (

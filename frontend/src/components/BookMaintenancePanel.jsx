@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import {
-  ShieldCheck, Sparkles, Wrench, CheckCircle2, AlertTriangle, Search,
-  Barcode, Layers, RefreshCw, Clock, Check, Filter, BookOpen
-} from 'lucide-react';
+import { ShieldCheck, Wrench, CheckCircle, Warning, MagnifyingGlass, Barcode, Stack, ArrowsClockwise, Clock, Check, Funnel, BookOpenText } from '@phosphor-icons/react';
 import api from '../api';
 
 const ACTION_TYPES = [
-  { id: 'recover_cover', label: '🛡️ Bao bìa Plastic mới (Chống nước & rách)' },
-  { id: 'rebind', label: '📕 Đóng lại gáy / Dán keo nhiệt' },
-  { id: 'clean', label: '✨ Vệ sinh & Khử khuẩn sách tia UV' },
-  { id: 'replace_barcode', label: '🏷️ Thay nhãn Barcode + Màng bảo vệ' },
-  { id: 'repair_pages', label: '📄 Dán trang rách & Ép phẳng bìa' },
+  { id: 'recover_cover', label: 'Bao bìa Plastic mới (Chống nước & rách)' },
+  { id: 'rebind', label: 'Đóng lại gáy / Dán keo nhiệt' },
+  { id: 'clean', label: 'Vệ sinh & Khử khuẩn sách tia UV' },
+  { id: 'replace_barcode', label: 'Thay nhãn Barcode + Màng bảo vệ' },
+  { id: 'repair_pages', label: 'Dán trang rách & Ép phẳng bìa' },
 ];
 
 const COVER_TYPES = [
@@ -20,7 +17,7 @@ const COVER_TYPES = [
   { id: 'kraft_wrap', label: 'Bìa giấy Kraft + Bọc kiếng bảo vệ' },
 ];
 
-const getActionLabel = (id) => ACTION_TYPES.find((a) => a.id === id)?.label || '🛡️ Bao bìa Plastic mới';
+const getActionLabel = (id) => ACTION_TYPES.find((a) => a.id === id)?.label || 'Bao bìa Plastic mới';
 const getCoverLabel = (id) => COVER_TYPES.find((c) => c.id === id)?.label || 'Bìa kiếng bóng PVC dày';
 
 export default function BookMaintenancePanel({ onDataChanged }) {
@@ -138,20 +135,20 @@ export default function BookMaintenancePanel({ onDataChanged }) {
       {msg && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold rounded-2xl flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>{msg}</span>
           </div>
-          <button onClick={() => setMsg('')} className="text-emerald-600 hover:text-emerald-800 text-xs font-black cursor-pointer">✕</button>
+          <button onClick={() => setMsg('')} className="text-emerald-600 hover:text-emerald-800 text-xs font-black cursor-pointer">×</button>
         </div>
       )}
 
       {error && (
         <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold rounded-2xl flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
+            <Warning className="w-5 h-5 text-rose-600 shrink-0" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError('')} className="text-rose-600 hover:text-rose-800 text-xs font-black cursor-pointer">✕</button>
+          <button onClick={() => setError('')} className="text-rose-600 hover:text-rose-800 text-xs font-black cursor-pointer">×</button>
         </div>
       )}
 
@@ -164,7 +161,7 @@ export default function BookMaintenancePanel({ onDataChanged }) {
             <div className="text-[11px] text-slate-400 mt-0.5">Bìa cũ / đã qua lượt mượn</div>
           </div>
           <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl">
-            <AlertTriangle className="w-6 h-6" />
+            <Warning className="w-6 h-6" />
           </div>
         </div>
 
@@ -199,7 +196,7 @@ export default function BookMaintenancePanel({ onDataChanged }) {
             </div>
           </div>
           <div className="p-3 bg-pink-50 text-pink-600 rounded-2xl">
-            <Sparkles className="w-6 h-6" />
+            
           </div>
         </div>
       </div>
@@ -226,7 +223,7 @@ export default function BookMaintenancePanel({ onDataChanged }) {
             onClick={fetchMaintenanceData}
             className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Làm mới
+            <ArrowsClockwise className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Làm mới
           </button>
         </div>
 
@@ -326,7 +323,7 @@ export default function BookMaintenancePanel({ onDataChanged }) {
               onClick={() => handleAction('complete_maintenance', selectedIds)}
               className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
             >
-              <CheckCircle2 className="w-4 h-4" /> Hoàn Tất & Lên Kệ ({selectedIds.length})
+              <CheckCircle className="w-4 h-4" /> Hoàn Tất & Lên Kệ ({selectedIds.length})
             </button>
           </div>
         </div>
@@ -339,9 +336,9 @@ export default function BookMaintenancePanel({ onDataChanged }) {
           <div className="flex flex-wrap items-center gap-2">
             {[
               { id: 'all', label: `Tất cả bản sao (${copies.length})` },
-              { id: 'needs_recover', label: `⚠️ Cần bao bìa lại (${summary.needs_recover_count})` },
-              { id: 'maintenance', label: `🔧 Đang bảo quản (${summary.in_maintenance_count})` },
-              { id: 'new_cover', label: `✨ Đã bao bìa mới (${summary.newly_covered_count})` },
+              { id: 'needs_recover', label: `Cần bao bìa lại (${summary.needs_recover_count})` },
+              { id: 'maintenance', label: `Đang bảo quản (${summary.in_maintenance_count})` },
+              { id: 'new_cover', label: `Đã bao bìa mới (${summary.newly_covered_count})` },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -360,7 +357,7 @@ export default function BookMaintenancePanel({ onDataChanged }) {
 
           {/* Search Input */}
           <div className="relative w-full lg:w-80">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <MagnifyingGlass className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Tìm theo mã vạch BC-..., tên sách..."
@@ -374,7 +371,7 @@ export default function BookMaintenancePanel({ onDataChanged }) {
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
               >
-                ✕
+                ×
               </button>
             )}
           </div>
@@ -470,23 +467,23 @@ export default function BookMaintenancePanel({ onDataChanged }) {
                       <td className="p-3.5 whitespace-nowrap">
                         {copy.condition === 'new' ? (
                           <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
-                            ✨ Đã bao bìa mới
+                             Đã bao bìa mới
                           </span>
                         ) : copy.condition === 'fair' ? (
                           <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 inline-flex items-center gap-1">
-                            ⚠️ Bìa cũ / Cần bao lại
+                             Bìa cũ / Cần bao lại
                           </span>
                         ) : (
                           <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 inline-flex items-center gap-1">
-                            📗 Bìa tốt (Nguyên bản)
+                             Bìa tốt (Nguyên bản)
                           </span>
                         )}
                       </td>
 
                       <td className="p-3.5 whitespace-nowrap">
                         {isMaintenance ? (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 inline-flex items-center gap-1 animate-pulse">
-                            🔧 Đang bao bìa / Bảo quản
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 inline-flex items-center gap-1">
+                             Đang bao bìa / Bảo quản
                           </span>
                         ) : isBorrowed ? (
                           <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
@@ -526,7 +523,7 @@ export default function BookMaintenancePanel({ onDataChanged }) {
                             onClick={() => handleAction('complete_maintenance', [copy.id])}
                             className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold inline-flex items-center gap-1 shadow-xs cursor-pointer"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Hoàn Tất & Lên Kệ
+                            <CheckCircle className="w-3.5 h-3.5" /> Hoàn Tất & Lên Kệ
                           </button>
                         ) : (
                           <div className="inline-flex items-center gap-1.5">
@@ -558,7 +555,7 @@ export default function BookMaintenancePanel({ onDataChanged }) {
                                 className="px-2 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold cursor-pointer"
                                 title="Đánh dấu bìa cũ/rách cần bao lại"
                               >
-                                ⚠️ Bìa cũ
+                                 Bìa cũ
                               </button>
                             )}
                           </div>
@@ -636,11 +633,11 @@ export default function BookMaintenancePanel({ onDataChanged }) {
                     <td className="p-3.5 whitespace-nowrap">
                       {log.status === 'completed' ? (
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                          ✅ Đã hoàn tất
+                           Đã hoàn tất
                         </span>
                       ) : (
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
-                          🔧 Đang xử lý
+                           Đang xử lý
                         </span>
                       )}
                     </td>

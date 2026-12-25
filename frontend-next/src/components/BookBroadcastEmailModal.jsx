@@ -1,10 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { 
-  X, Mail, Send, Sparkles, BookOpen, Check, Eye, Settings, 
-  AlertCircle, CheckCircle2, Loader2, RefreshCw, Users, User, 
-  ExternalLink, KeyRound, ShieldCheck, Filter, Search, ChevronRight
-} from 'lucide-react';
+import { X, EnvelopeSimple, PaperPlaneTilt, BookOpenText, Check, Eye, GearSix, WarningCircle, CheckCircle, SpinnerGap, ArrowsClockwise, Users, User, ArrowSquareOut, Key, ShieldCheck, Funnel, MagnifyingGlass, CaretRight } from '@phosphor-icons/react';
 import api from '../api';
 
 export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBookId = null, onBroadcastSuccess }) {
@@ -24,7 +20,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
   const [customEmails, setCustomEmails] = useState('');
 
   // Email form
-  const [subject, setSubject] = useState('[Thư Viện Online] 📚 Khám Phá Những Cuốn Sách Mới Nhất Vừa Cập Bến!');
+  const [subject, setSubject] = useState('[Thư Viện Online] Khám Phá Những Cuốn Sách Mới Nhất Vừa Cập Bến!');
   const [greetingMessage, setGreetingMessage] = useState(
     'Ban Quản Trị & Thủ Thư xin trân trọng giới thiệu đến bạn những tác phẩm sách mới chọn lọc vừa được nhập kho tuần này. Các ấn phẩm đã sẵn sàng trên kệ để bạn mượn đọc trực tuyến hoặc nhận tại quầy.'
   );
@@ -241,7 +237,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
   });
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-3 sm:p-5 z-50 overflow-y-auto">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-3 sm:p-5 z-50 overflow-y-auto">
       <div className="glass-panel w-full max-w-4xl p-5 sm:p-7 relative max-h-[92vh] flex flex-col my-auto bg-white/98 backdrop-blur-xl rounded-3xl shadow-2xl border border-stone-200">
         
         {/* Close Button */}
@@ -249,14 +245,14 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
           onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-full hover:bg-stone-100 transition-colors z-10 cursor-pointer"
           title="Đóng cửa sổ"
-        >
+         aria-label="Đóng cửa sổ">
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Header */}
         <div className="flex items-center gap-3.5 mb-5 pb-4 border-b border-stone-100">
           <div className="p-3 bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-600 text-white rounded-2xl shadow-md">
-            <Mail className="w-6 h-6" />
+            <EnvelopeSimple className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -277,7 +273,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
         {statusMsg && (
           <div className="mb-4 p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-2xl flex items-center justify-between animate-in fade-in">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>{statusMsg}</span>
             </div>
             <button onClick={() => setStatusMsg(null)} className="text-emerald-700 hover:text-emerald-900 text-xs underline cursor-pointer">
@@ -289,7 +285,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
         {errorMsg && (
           <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-2xl flex items-center justify-between animate-in fade-in">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <WarningCircle className="w-4 h-4 text-rose-600 shrink-0" />
               <span>{errorMsg}</span>
             </div>
             <button onClick={() => setErrorMsg(null)} className="text-rose-700 hover:text-rose-900 text-xs underline cursor-pointer">
@@ -310,7 +306,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
                   : 'text-slate-600 hover:text-slate-900 hover:bg-stone-100'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" /> Soạn Thư & Chọn Sách
+              <BookOpenText className="w-3.5 h-3.5" /> Soạn Thư & Chọn Sách
             </button>
 
             <button
@@ -334,7 +330,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
                   : 'text-slate-600 hover:text-slate-900 hover:bg-stone-100'
               }`}
             >
-              <Settings className="w-3.5 h-3.5" /> Cài Đặt Gmail SMTP
+              <GearSix className="w-3.5 h-3.5" /> Cài Đặt Gmail SMTP
             </button>
           </div>
 
@@ -350,7 +346,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
                 onClick={() => setActiveTab('config')}
                 className="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-full flex items-center gap-1 hover:bg-amber-100 transition-colors cursor-pointer"
               >
-                <KeyRound className="w-3 h-3 text-amber-600" /> Chưa cấu hình App Password Gmail &rarr;
+                <Key className="w-3 h-3 text-amber-600" /> Chưa cấu hình App Password Gmail &rarr;
               </button>
             )}
           </div>
@@ -378,7 +374,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
                     onClick={handleSelectNewest4}
                     className="px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded-lg font-bold text-[11px] transition-colors cursor-pointer shadow-2xs"
                   >
-                    ★ Chọn 4 sách mới nhất
+                    Chọn 4 sách mới nhất
                   </button>
                   <button
                     type="button"
@@ -400,7 +396,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
               {/* Filters for books list */}
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative flex-1 min-w-[200px]">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <MagnifyingGlass className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     placeholder="Tìm nhanh sách theo tên, tác giả..."
@@ -413,7 +409,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
                 >
                   <option value="all">Tất cả thể loại ({allBooks.length})</option>
                   {categories.map((c) => (
@@ -484,9 +480,9 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
                   { id: 'all_readers', label: 'Tất Cả Độc Giả', desc: `${readers.length} tài khoản`, icon: Users },
-                  { id: 'active_borrowers', label: 'Đang Mượn Sách', desc: 'Độc giả đang có phiếu', icon: BookOpen },
+                  { id: 'active_borrowers', label: 'Đang Mượn Sách', desc: 'Độc giả đang có phiếu', icon: BookOpenText },
                   { id: 'single_reader', label: '1 Độc Giả Cụ Thể', desc: 'Chọn từ danh sách', icon: User },
-                  { id: 'custom_emails', label: 'Email Tùy Chọn / Thử', desc: 'Gửi tới email nhập tay', icon: Mail },
+                  { id: 'custom_emails', label: 'Email Tùy Chọn / Thử', desc: 'Gửi tới email nhập tay', icon: EnvelopeSimple },
                 ].map((tgt) => {
                   const IconC = tgt.icon;
                   const isSel = targetType === tgt.id;
@@ -606,14 +602,14 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
                 onClick={handleFetchPreview}
                 className="px-2.5 py-1 bg-white hover:bg-stone-100 border border-stone-200 rounded-lg font-bold text-slate-700 flex items-center gap-1 cursor-pointer"
               >
-                <RefreshCw className={`w-3 h-3 ${loadingPreview ? 'animate-spin' : ''}`} /> Tải lại xem trước
+                <ArrowsClockwise className={`w-3 h-3 ${loadingPreview ? 'animate-spin' : ''}`} /> Tải lại xem trước
               </button>
             </div>
 
             <div className="flex-1 bg-stone-100 rounded-2xl overflow-hidden border border-stone-200 p-2 flex items-center justify-center">
               {loadingPreview ? (
                 <div className="flex items-center gap-2 text-slate-500 text-xs font-bold py-12">
-                  <Loader2 className="w-5 h-5 animate-spin text-blue-600" /> Đang kết xuất giao diện email...
+                  <SpinnerGap className="w-5 h-5 animate-spin text-blue-600" /> Đang kết xuất giao diện email...
                 </div>
               ) : (
                 <iframe
@@ -644,7 +640,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                   : 'bg-rose-50 border-rose-200 text-rose-800'
               }`}>
-                {testResult.success ? <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> : <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />}
+                {testResult.success ? <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" /> : <WarningCircle className="w-4 h-4 text-rose-600 shrink-0" />}
                 <span>{testResult.message}</span>
               </div>
             )}
@@ -686,7 +682,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
                   </label>
                   {gmailConfig.has_password && (
                     <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                      ✓ Đã lưu mật khẩu ứng dụng
+                      Đã lưu mật khẩu ứng dụng
                     </span>
                   )}
                 </div>
@@ -709,7 +705,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
                   disabled={testingGmail || !gmailConfig.gmail_user}
                   className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
-                  {testingGmail ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5 text-blue-600" />}
+                  {testingGmail ? <SpinnerGap className="w-3.5 h-3.5 animate-spin" /> : <ArrowsClockwise className="w-3.5 h-3.5 text-blue-600" />}
                   Kiểm Tra Kết Nối Gmail
                 </button>
 
@@ -718,7 +714,7 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
                   disabled={savingConfig}
                   className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer ml-auto disabled:opacity-60"
                 >
-                  {savingConfig ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                  {savingConfig ? <SpinnerGap className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                   Lưu Cấu Hình SMTP
                 </button>
               </div>
@@ -727,10 +723,10 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
             {/* Quick 3-Step Guide */}
             <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-2">
               <h4 className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Hướng dẫn tạo Mật khẩu ứng dụng Gmail trong 1 phút:
+                 Hướng dẫn tạo Mật khẩu ứng dụng Gmail trong 1 phút:
               </h4>
               <ol className="list-decimal list-inside space-y-1 text-slate-600 text-[11px] leading-relaxed">
-                <li>Truy cập trang quản lý Google: <a href="https://myaccount.google.com/security" target="_blank" rel="noreferrer" className="text-blue-600 font-bold underline inline-flex items-center gap-0.5">myaccount.google.com/security <ExternalLink className="w-2.5 h-2.5" /></a></li>
+                <li>Truy cập trang quản lý Google: <a href="https://myaccount.google.com/security" target="_blank" rel="noreferrer" className="text-blue-600 font-bold underline inline-flex items-center gap-0.5">myaccount.google.com/security <ArrowSquareOut className="w-2.5 h-2.5" /></a></li>
                 <li>Bật <strong>Xác minh 2 bước (2-Step Verification)</strong> nếu tài khoản chưa bật.</li>
                 <li>Tìm mục <strong>Mật khẩu ứng dụng (App passwords)</strong> &rarr; Đặt tên ứng dụng là "Thư Viện Online" &rarr; Nhấn "Tạo".</li>
                 <li>Google sẽ cung cấp mã 16 ký tự dạng <code className="bg-white px-1.5 py-0.5 rounded border border-stone-200 font-mono font-bold text-blue-600">abcd efgh ijkl mnop</code> &rarr; Dán vào ô Mật khẩu ứng dụng ở trên.</li>
@@ -782,11 +778,11 @@ export default function BookBroadcastEmailModal({ isOpen, onClose, preselectedBo
             >
               {sending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Đang Gửi Qua Gmail...
+                  <SpinnerGap className="w-4 h-4 animate-spin" /> Đang Gửi Qua Gmail...
                 </>
               ) : (
                 <>
-                  <Send className="w-4 h-4" /> Phát Thư Giới Thiệu Ngay
+                  <PaperPlaneTilt className="w-4 h-4" /> Phát Thư Giới Thiệu Ngay
                 </>
               )}
             </button>

@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, Barcode, Copy, Check, BookOpen, Layers, Package, ShieldCheck, 
-  Clock, AlertCircle, Sparkles, Printer, Info 
-} from 'lucide-react';
+import { X, Barcode, Copy, Check, BookOpenText, Stack, Package, ShieldCheck, Clock, WarningCircle, Printer, Info } from '@phosphor-icons/react';
 import api from '../api';
 
 export default function BookCopiesModal({ isOpen, onClose, bookId }) {
@@ -65,7 +62,7 @@ export default function BookCopiesModal({ isOpen, onClose, bookId }) {
   if (!isOpen) return null;
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
       <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden my-6">
         
         {/* Modal Header */}
@@ -92,7 +89,7 @@ export default function BookCopiesModal({ isOpen, onClose, bookId }) {
           <button
             onClick={onClose}
             className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          >
+           aria-label="Đóng">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -101,7 +98,7 @@ export default function BookCopiesModal({ isOpen, onClose, bookId }) {
         <div className="p-5 sm:p-6 space-y-6 max-h-[82vh] overflow-y-auto">
           {error && (
             <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold rounded-2xl flex items-center gap-2.5 shadow-xs">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <WarningCircle className="w-4 h-4 text-rose-600 shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -212,8 +209,8 @@ export default function BookCopiesModal({ isOpen, onClose, bookId }) {
                   </span>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-                  <table className="w-full text-left border-collapse text-xs">
+                <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-xs">
+                  <table className="w-full min-w-[540px] text-left border-collapse text-xs">
                     <thead>
                       <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
                         <th className="p-3 w-12 text-center">STT</th>
@@ -256,7 +253,7 @@ export default function BookCopiesModal({ isOpen, onClose, bookId }) {
                                 </span>
                               ) : copy.status === 'maintenance' ? (
                                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
-                                  🔧 Đang bao bìa / bảo quản
+                                   Đang bao bìa / bảo quản
                                 </span>
                               ) : copy.status === 'lost' ? (
                                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
@@ -272,15 +269,15 @@ export default function BookCopiesModal({ isOpen, onClose, bookId }) {
                             <td className="p-3">
                               {copy.condition === 'new' ? (
                                 <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  ✨ Đã bao bìa mới
+                                   Đã bao bìa mới
                                 </span>
                               ) : copy.condition === 'fair' ? (
                                 <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                  ⚠️ Bìa cũ - Cần bao lại
+                                   Bìa cũ - Cần bao lại
                                 </span>
                               ) : (
                                 <span className="text-slate-600 font-medium">
-                                  📗 Bìa tốt (Nguyên bản)
+                                   Bìa tốt (Nguyên bản)
                                 </span>
                               )}
                             </td>

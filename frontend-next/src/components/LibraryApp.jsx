@@ -1,10 +1,6 @@
 'use client';
 import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
-import { 
-  Search, BookOpen, Sparkles, Filter, Bookmark, ShoppingBag, Truck, 
-  CheckCircle2, ShieldCheck, HeartHandshake, Plus, ArrowUpDown, 
-  ChevronLeft, ChevronRight, SlidersHorizontal, RotateCcw, Home, Layers, Globe, Award
-} from 'lucide-react';
+import { IconContext, MagnifyingGlass, BookOpenText, CheckCircle, Plus, CaretLeft, CaretRight, SlidersHorizontal, ArrowCounterClockwise, House, Funnel, ArrowsDownUp } from '@phosphor-icons/react';
 import api from '../api';
 import Navbar from './Navbar';
 import LoginGate from './LoginGate';
@@ -197,7 +193,7 @@ export default function App() {
       localStorage.setItem('library_theme', theme);
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) {
-        meta.setAttribute('content', theme === 'light' ? '#EAE4F7' : '#0B0F17');
+        meta.setAttribute('content', theme === 'light' ? '#F4F3F0' : '#0E1015');
       }
     } catch {}
   }, [theme]);
@@ -205,7 +201,7 @@ export default function App() {
   const handleToggleTheme = () => {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
-      showToast(next === 'light' ? 'Đã chuyển sang giao diện Sáng ☀️' : 'Đã chuyển sang giao diện Tối 🌙');
+      showToast(next === 'light' ? 'Đã chuyển sang giao diện Sáng' : 'Đã chuyển sang giao diện Tối');
       return next;
     });
   };
@@ -358,6 +354,45 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [searchKeyword]);
 
+  // Global Escape key handler to close topmost open modal/drawer (uiux-designer keyboard-nav)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return;
+      if (flipbookBook) { setFlipbookBook(null); return; }
+      if (isVirtualCharacterOpen) { setIsVirtualCharacterOpen(false); return; }
+      if (isChatGroupsOpen) { setIsChatGroupsOpen(false); return; }
+      if (isLuckyWheelOpen) { setIsLuckyWheelOpen(false); return; }
+      if (isLeaderboardOpen) { setIsLeaderboardOpen(false); return; }
+      if (isShopOpen) { setIsShopOpen(false); return; }
+      if (isAvatarFrameOpen) { setIsAvatarFrameOpen(false); return; }
+      if (isDailyCheckinOpen) { setIsDailyCheckinOpen(false); return; }
+      if (isReleaseScheduleOpen) { setIsReleaseScheduleOpen(false); return; }
+      if (isBroadcastEmailOpen) { setIsBroadcastEmailOpen(false); return; }
+      if (isFindBookOpen) { setIsFindBookOpen(false); return; }
+      if (isSendNotificationOpen) { setIsSendNotificationOpen(false); return; }
+      if (isNotificationLogOpen) { setIsNotificationLogOpen(false); return; }
+      if (isWishlistOpen) { setIsWishlistOpen(false); return; }
+      if (isAddBookOpen) { setIsAddBookOpen(false); return; }
+      if (isCategoryManageOpen) { setIsCategoryManageOpen(false); return; }
+      if (isProfileOpen) { setIsProfileOpen(false); return; }
+      if (isTrackDeliveryOpen) { setIsTrackDeliveryOpen(false); return; }
+      if (isCartOpen) { setIsCartOpen(false); return; }
+      if (isDigitalCardOpen) { setIsDigitalCardOpen(false); return; }
+      if (isMyBorrowsOpen) { setIsMyBorrowsOpen(false); return; }
+      if (selectedBook) { setSelectedBook(null); return; }
+      if (isAuthModalOpen) { setIsAuthModalOpen(false); }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    flipbookBook, isVirtualCharacterOpen, isChatGroupsOpen, isLuckyWheelOpen,
+    isLeaderboardOpen, isShopOpen, isAvatarFrameOpen, isDailyCheckinOpen,
+    isReleaseScheduleOpen, isBroadcastEmailOpen, isFindBookOpen, isSendNotificationOpen,
+    isNotificationLogOpen, isWishlistOpen, isAddBookOpen, isCategoryManageOpen,
+    isProfileOpen, isTrackDeliveryOpen, isCartOpen, isDigitalCardOpen,
+    isMyBorrowsOpen, selectedBook, isAuthModalOpen,
+  ]);
+
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedKeyword, selectedCategory, availabilityFilter, priceRange, publisherFilter, sortBy]);
@@ -483,7 +518,7 @@ export default function App() {
 
   if (authChecking) {
     return (
-      <div className="min-h-screen bg-[#0B0F17] flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-[#0E1015] flex flex-col items-center justify-center p-4">
         <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-3" />
         <p className="text-xs font-bold text-slate-300">Đang khởi tạo thư viện tri thức...</p>
       </div>
@@ -491,7 +526,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#0B0F17] text-slate-100 transition-colors duration-300">
+    <IconContext.Provider value={{ weight: 'regular' }}>
+    <div className="min-h-screen flex flex-col justify-between bg-[#0E1015] text-slate-100 transition-colors duration-300">
       <div>
         {/* 2. Top Header with Central Smart Search & Mega Menu */}
         <Navbar
@@ -555,8 +591,8 @@ export default function App() {
 
         {/* Toast Notification */}
         {toast && (
-          <div className="fixed top-20 right-6 z-50 bg-[#1E293B] text-white px-5 py-3 rounded-2xl shadow-2xl font-bold text-xs sm:text-sm flex items-center gap-2 animate-bounce border border-stone-700">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400" /> {toast}
+          <div className="fixed top-20 right-6 z-50 bg-[#151821] text-white px-4 py-2.5 rounded-xl shadow-xl font-semibold text-xs sm:text-sm flex items-center gap-2 animate-fadeIn border border-[#252A36]">
+            <CheckCircle className="w-5 h-5 text-emerald-400" /> {toast}
           </div>
         )}
 
@@ -613,7 +649,7 @@ export default function App() {
                   onClick={resetAllFilters}
                   className="hover:text-blue-400 transition-colors flex items-center gap-1 cursor-pointer"
                 >
-                  <Home className="w-3.5 h-3.5" /> Trang Chủ
+                  <House className="w-3.5 h-3.5" /> Trang Chủ
                 </button>
                 <span>/</span>
                 <button 
@@ -646,7 +682,7 @@ export default function App() {
                   onClick={resetAllFilters}
                   className="text-xs font-bold text-rose-400 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
                 >
-                  <RotateCcw className="w-3 h-3" /> Đặt lại tất cả bộ lọc
+                  <ArrowCounterClockwise className="w-3 h-3" /> Đặt lại tất cả bộ lọc
                 </button>
               )}
             </div>
@@ -696,7 +732,7 @@ export default function App() {
                   {/* Quick Availability Filters (Horizontal swipe on mobile) */}
                   <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
                     <span className="font-bold text-slate-200 flex items-center gap-1 shrink-0">
-                      <Filter className="w-3.5 h-3.5 text-blue-400" />
+                      <Funnel className="w-3.5 h-3.5 text-blue-400" />
                       <span className="hidden sm:inline">Tình trạng:</span>
                     </span>
                     {[
@@ -727,7 +763,7 @@ export default function App() {
                       className="px-2.5 sm:px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer text-[11px] sm:text-xs"
                       title="Không tìm thấy sách bạn cần? Nhờ Thủ thư tìm giúp và báo khi có sách!"
                     >
-                      <Search className="w-3.5 h-3.5 shrink-0" />
+                      <MagnifyingGlass className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">Nhờ Tìm Sách</span>
                     </button>
 
@@ -746,7 +782,7 @@ export default function App() {
 
                     <div className="col-span-2 sm:col-span-1 flex items-center justify-between sm:justify-start gap-2">
                       <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
-                        <ArrowUpDown className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                        <ArrowsDownUp className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                         <span className="font-bold text-slate-200 hidden sm:inline">Sắp xếp:</span>
                         <select
                           value={sortBy}
@@ -809,7 +845,7 @@ export default function App() {
                         onClick={resetAllFilters}
                         className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#161F30] hover:bg-[#1E293B] border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                       >
-                        <RotateCcw className="w-3.5 h-3.5 text-rose-400" /> Đặt lại bộ lọc
+                        <ArrowCounterClockwise className="w-3.5 h-3.5 text-rose-400" /> Đặt lại bộ lọc
                       </button>
                     </div>
 
@@ -823,7 +859,7 @@ export default function App() {
               <div className="text-center py-20 text-slate-400">Đang tải danh mục sách chuẩn biên tập...</div>
             ) : displayedBooks.length === 0 ? (
               <div className="text-center py-20 p-8 bg-[#131B2E] rounded-2xl border border-slate-700/80 space-y-4">
-                <BookOpen className="w-12 h-12 text-slate-400 mx-auto" />
+                <BookOpenText className="w-12 h-12 text-slate-400 mx-auto" />
                 <div>
                   <h3 className="font-serif-book text-lg font-bold text-slate-100">Không tìm thấy đầu sách nào</h3>
                   <p className="text-xs text-slate-400 mt-1">
@@ -836,7 +872,7 @@ export default function App() {
                     onClick={() => requireLogin('Vui lòng đăng nhập để gửi yêu cầu nhờ Thủ thư tìm sách!', () => setIsFindBookOpen(true))}
                     className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-extrabold rounded-2xl shadow-md inline-flex items-center gap-2 cursor-pointer"
                   >
-                    <Search className="w-4 h-4" />
+                    <MagnifyingGlass className="w-4 h-4" />
                     <span>Nhờ Thủ Thư Tìm Cuốn "{searchKeyword || 'Sách Này'}" Giúp Tôi</span>
                   </button>
                   <button
@@ -875,7 +911,7 @@ export default function App() {
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                       className="px-3.5 py-2 rounded-xl bg-[#161F30] border border-slate-700 text-xs font-bold text-slate-200 hover:bg-[#1E293B] hover:text-white disabled:opacity-30 disabled:hover:bg-[#161F30] flex items-center gap-1 shadow-xs cursor-pointer"
                     >
-                      <ChevronLeft className="w-4 h-4" /> Trước
+                      <CaretLeft className="w-4 h-4" /> Trước
                     </button>
 
                     {Array.from({ length: lastPage }, (_, idx) => idx + 1).map((pageNum) => (
@@ -899,7 +935,7 @@ export default function App() {
                       onClick={() => setCurrentPage((p) => Math.min(lastPage, p + 1))}
                       className="px-3.5 py-2 rounded-xl bg-[#161F30] border border-slate-700 text-xs font-bold text-slate-200 hover:bg-[#1E293B] hover:text-white disabled:opacity-30 disabled:hover:bg-[#161F30] flex items-center gap-1 shadow-xs cursor-pointer"
                     >
-                      Sau <ChevronRight className="w-4 h-4" />
+                      Sau <CaretRight className="w-4 h-4" />
                     </button>
                   </div>
                 )}
@@ -911,13 +947,13 @@ export default function App() {
       </div>
 
       {/* Editorial Footer */}
-      <footer className="border-t border-slate-800/90 py-8 bg-[#0B0F17] text-center text-xs text-slate-400">
-        <div className="max-w-7xl mx-auto px-4 space-y-2">
+      <footer className="border-t border-[#252A36] py-8 bg-[#0E1015] text-center text-xs text-slate-400">
+        <div className="max-w-7xl mx-auto px-4 space-y-1.5">
           <p className="font-serif-book font-bold text-sm text-slate-200">
-            © 2026 THƯ VIỆN ONLINE — Hệ Thống Quản Lý Thư Viện Tri Thức Số & Bán Sách Trực Tuyến
+            © 2026 Tri Thức Số — Thư viện trực tuyến & Cửa hàng sách Manga
           </p>
-          <p className="text-slate-400">
-            Tuân thủ Chuẩn Thiết Kế Giao Diện Thị Giác, Tìm Kiếm Đa Trường, Đọc Thử Look Inside, Combo Tiết Kiệm & Giỏ Hàng Trượt Mini Cart
+          <p className="text-slate-500">
+            Hỗ trợ mượn trả sách, đặt trước ấn phẩm mới và giao hàng toàn quốc.
           </p>
         </div>
       </footer>
@@ -968,7 +1004,7 @@ export default function App() {
             user={user}
             onUpdateUser={(updatedUser) => {
               setUser(updatedUser);
-              showToast('Đã nhận thưởng +25 EXP & +15 💎 Linh Thạch!');
+              showToast('Đã nhận thưởng +25 EXP & +15 Linh Thạch!');
             }}
             onTrackDelivery={(code) => {
               setIsMyBorrowsOpen(false);
@@ -1278,5 +1314,6 @@ export default function App() {
         />
       )}
     </div>
+    </IconContext.Provider>
   );
 }

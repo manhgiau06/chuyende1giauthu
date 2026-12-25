@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { X, Plus, FolderPlus, CheckCircle } from 'lucide-react';
+import { X, Plus, FolderPlus, CheckCircle } from '@phosphor-icons/react';
 import api from '../api';
 
 export default function CategoryManageModal({ isOpen, onClose, onCategoryCreated }) {
@@ -41,9 +41,9 @@ export default function CategoryManageModal({ isOpen, onClose, onCategoryCreated
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-md p-6 relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white" aria-label="Đóng">
           <X className="w-6 h-6" />
         </button>
 

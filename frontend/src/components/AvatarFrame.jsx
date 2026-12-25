@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User } from 'lucide-react';
+import { User } from '@phosphor-icons/react';
 
 const SIZE_MAP = {
   xs: { box: 'w-7 h-7', text: 'text-[10px]', frameScale: 'scale-[1.38]' },

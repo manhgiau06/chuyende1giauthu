@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Search, Bell, CheckCircle2, Clock, Sparkles, BookOpen, Send,
-  User, Phone, Mail, AlertCircle, RefreshCw, XCircle
-} from 'lucide-react';
+import { MagnifyingGlass, Bell, CheckCircle, Clock, BookOpenText, PaperPlaneTilt, User, Phone, EnvelopeSimple, WarningCircle, ArrowsClockwise, XCircle } from '@phosphor-icons/react';
 import api from '../api';
 
 export default function LibrarianFindRequestsPanel({ books = [], onPendingCountChange }) {
@@ -99,20 +96,20 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
       {msg && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold rounded-2xl flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>{msg}</span>
           </div>
-          <button onClick={() => setMsg('')} className="text-emerald-700 font-black cursor-pointer">✕</button>
+          <button onClick={() => setMsg('')} className="text-emerald-700 font-black cursor-pointer">×</button>
         </div>
       )}
 
       {error && (
         <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold rounded-2xl flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+            <WarningCircle className="w-5 h-5 text-rose-600 shrink-0" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError('')} className="text-rose-700 font-black cursor-pointer">✕</button>
+          <button onClick={() => setError('')} className="text-rose-700 font-black cursor-pointer">×</button>
         </div>
       )}
 
@@ -136,7 +133,7 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
             <div className="text-[11px] text-slate-400 mt-0.5">Đang kiểm kho / đặt nhập</div>
           </div>
           <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
-            <Search className="w-6 h-6" />
+            <MagnifyingGlass className="w-6 h-6" />
           </div>
         </div>
 
@@ -158,7 +155,7 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
             <div className="text-[11px] text-slate-400 mt-0.5">Hỗ trợ độc giả 24/7</div>
           </div>
           <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl">
-            <BookOpen className="w-6 h-6" />
+            <BookOpenText className="w-6 h-6" />
           </div>
         </div>
       </div>
@@ -169,10 +166,10 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
           <div className="flex flex-wrap items-center gap-2">
             {[
               { id: 'all', label: `Tất cả (${requests.length})` },
-              { id: 'pending', label: `⏳ Chờ tìm (${pendingCount})` },
-              { id: 'searching', label: `🔎 Đang tìm (${searchingCount})` },
-              { id: 'found', label: `🎉 Đã báo có sách (${foundCount})` },
-              { id: 'unavailable', label: '❌ Chưa có nguồn' },
+              { id: 'pending', label: `Chờ tìm (${pendingCount})` },
+              { id: 'searching', label: `Đang tìm (${searchingCount})` },
+              { id: 'found', label: `Đã báo có sách (${foundCount})` },
+              { id: 'unavailable', label: 'Chưa có nguồn' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -191,7 +188,7 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
 
           <div className="flex items-center gap-2">
             <div className="relative flex-1 lg:w-72">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <MagnifyingGlass className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Tìm theo tên sách, tên khách, SĐT..."
@@ -206,7 +203,7 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
               onClick={fetchRequests}
               className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 flex items-center gap-1 cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Làm mới
+              <ArrowsClockwise className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Làm mới
             </button>
           </div>
         </div>
@@ -240,7 +237,7 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
                       <div className="text-[11px] text-slate-500">{req.reader_email}</div>
                       {(req.contact_phone || req.reader_phone) && (
                         <div className="text-[11px] text-blue-600 font-semibold mt-0.5">
-                          📞 {req.contact_phone || req.reader_phone}
+                           {req.contact_phone || req.reader_phone}
                         </div>
                       )}
                       <div className="text-[10px] text-slate-400 mt-0.5">
@@ -249,7 +246,7 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
                     </td>
 
                     <td className="p-4 max-w-sm">
-                      <div className="font-black text-slate-900 text-sm">📚 {req.book_title}</div>
+                      <div className="font-black text-slate-900 text-sm"> {req.book_title}</div>
                       {req.author_or_publisher && (
                         <div className="text-[11px] text-slate-600 font-semibold mt-0.5">
                           Tác giả / NXB: {req.author_or_publisher}
@@ -265,10 +262,10 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
                     <td className="p-4 whitespace-nowrap">
                       <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-[11px]">
                         {req.purpose === 'borrow'
-                          ? '📗 Muốn Mượn'
+                          ? 'Muốn Mượn'
                           : req.purpose === 'buy'
-                          ? '🛒 Muốn Mua'
-                          : '🌟 Mượn / Mua'}
+                          ? 'Muốn Mua'
+                          : 'Mượn / Mua'}
                       </span>
                     </td>
 
@@ -276,32 +273,32 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
                       <div>
                         {req.status === 'found' ? (
                           <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 inline-flex items-center gap-1">
-                            🎉 Đã báo có sách cho khách
+                             Đã báo có sách cho khách
                           </span>
                         ) : req.status === 'searching' ? (
                           <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200 inline-flex items-center gap-1">
-                            🔎 Đang tìm sách...
+                             Đang tìm sách...
                           </span>
                         ) : req.status === 'unavailable' ? (
                           <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
-                            ❌ Chưa có nguồn
+                             Chưa có nguồn
                           </span>
                         ) : (
-                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
-                            ⏳ Chờ Thủ thư tìm
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                             Chờ Thủ thư tìm
                           </span>
                         )}
                       </div>
 
                       {req.matched_book && (
                         <div className="text-[11px] bg-emerald-50 text-emerald-900 px-2.5 py-1.5 rounded-lg border border-emerald-200 font-semibold">
-                          🔗 Đã gắn sách kho: <strong>{req.matched_book.title}</strong>
+                           Đã gắn sách kho: <strong>{req.matched_book.title}</strong>
                         </div>
                       )}
 
                       {req.librarian_note && (
                         <div className="text-[11px] text-slate-500 line-clamp-2">
-                          💬 {req.librarian_note}
+                           {req.librarian_note}
                         </div>
                       )}
                     </td>
@@ -315,7 +312,7 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
                           className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                           title="Nhận yêu cầu và báo cho khách biết Thủ thư đang tìm"
                         >
-                          <Search className="w-3.5 h-3.5" /> Nhận Tìm Sách
+                          <MagnifyingGlass className="w-3.5 h-3.5" /> Nhận Tìm Sách
                         </button>
                       )}
 
@@ -364,7 +361,7 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
                 onClick={() => setActiveNotifyRequest(null)}
                 className="text-white/80 hover:text-white font-bold cursor-pointer"
               >
-                ✕
+                ×
               </button>
             </div>
 
@@ -429,7 +426,7 @@ export default function LibrarianFindRequestsPanel({ books = [], onPendingCountC
                   }
                   className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center gap-1.5 shadow-md cursor-pointer"
                 >
-                  <Send className="w-4 h-4" />
+                  <PaperPlaneTilt className="w-4 h-4" />
                   <span>Gửi Thông Báo Có Sách Cho Khách</span>
                 </button>
               </div>

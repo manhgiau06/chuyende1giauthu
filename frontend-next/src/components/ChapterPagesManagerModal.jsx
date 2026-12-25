@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { X, Upload, Plus, Trash2, ArrowUp, ArrowDown, BookOpen, Check, FileText, RefreshCw } from 'lucide-react';
+import { X, UploadSimple, Plus, Trash, ArrowUp, ArrowDown, BookOpenText, Check, FileText, ArrowsClockwise } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 
 export default function ChapterPagesManagerModal({ isOpen, onClose, book }) {
@@ -110,13 +110,13 @@ export default function ChapterPagesManagerModal({ isOpen, onClose, book }) {
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div className="w-full max-w-3xl max-h-[90vh] bg-[#0F172A] border border-amber-500/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950/60 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
-              <BookOpen className="w-5 h-5" />
+              <BookOpenText className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <h3 className="font-bold text-white text-sm sm:text-base truncate">
@@ -127,7 +127,7 @@ export default function ChapterPagesManagerModal({ isOpen, onClose, book }) {
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+          <button onClick={onClose} className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer" aria-label="Đóng">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -196,7 +196,7 @@ export default function ChapterPagesManagerModal({ isOpen, onClose, book }) {
           {/* Upload Multiple Real Manga Page Scans */}
           <div className="p-4 rounded-2xl bg-[#131B2E] border border-dashed border-amber-500/40 space-y-2">
             <label className="flex items-center justify-center gap-2 py-3 cursor-pointer text-amber-300 font-bold hover:text-amber-200">
-              <Upload className="w-4 h-4" />
+              <UploadSimple className="w-4 h-4" />
               <span>
                 {newFiles.length > 0
                   ? `Đã chọn ${newFiles.length} ảnh trang truyện mới (Bấm Lưu bên dưới để tải lên)`
@@ -242,7 +242,7 @@ export default function ChapterPagesManagerModal({ isOpen, onClose, book }) {
             </div>
             {loading ? (
               <div className="py-8 text-center text-slate-400">
-                <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-1" /> Đang tải...
+                <ArrowsClockwise className="w-5 h-5 animate-spin mx-auto mb-1" /> Đang tải...
               </div>
             ) : pages.length === 0 ? (
               <div className="p-6 text-center rounded-xl bg-slate-900/50 border border-slate-800 text-slate-500">
@@ -279,7 +279,7 @@ export default function ChapterPagesManagerModal({ isOpen, onClose, book }) {
                         </button>
                       </div>
                       <button type="button" onClick={() => removePage(idx)} className="p-1 rounded bg-rose-950/80 hover:bg-rose-600 text-rose-300 hover:text-white cursor-pointer" title="Xóa trang">
-                        <Trash2 className="w-3 h-3" />
+                        <Trash className="w-3 h-3" />
                       </button>
                     </div>
                   </div>

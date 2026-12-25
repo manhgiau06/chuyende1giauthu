@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Sparkles, Check, ShoppingBag, Crown, RefreshCw } from 'lucide-react';
+import { X, Check, ShoppingBag, Crown, ArrowsClockwise } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 
@@ -99,7 +99,7 @@ export default function AvatarFrameModal({ isOpen, onClose, user, onUpdateUser, 
   const filteredTitles = rarityFilter === 'all' ? ownedTitles : ownedTitles.filter((t) => t.rarity === rarityFilter);
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
       <div className="w-full max-w-4xl max-h-[90vh] bg-[#0F172A] border border-amber-500/30 rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950/60 border-b border-slate-800 flex items-center justify-between gap-3">
@@ -113,7 +113,7 @@ export default function AvatarFrameModal({ isOpen, onClose, user, onUpdateUser, 
             <div className="min-w-0">
               <h3 className="font-bold text-white text-base flex items-center gap-2 flex-wrap">
                 {isStaff ? 'Tủ Đồ Đặc Quyền (Mở Khóa 100%)' : 'Tủ Đồ Bảo Vật Đã Sở Hữu'}
-                <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                
               </h3>
               <p className="text-xs text-slate-400">
                 {isStaff
@@ -135,7 +135,7 @@ export default function AvatarFrameModal({ isOpen, onClose, user, onUpdateUser, 
                 <ShoppingBag className="w-3.5 h-3.5" /> Mua Thêm Ở Shop
               </button>
             )}
-            <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+            <button onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer" aria-label="Đóng">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -162,7 +162,7 @@ export default function AvatarFrameModal({ isOpen, onClose, user, onUpdateUser, 
                 tab === 'frames' ? 'border-amber-400 text-amber-300' : 'border-transparent text-slate-400 hover:text-white'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" /> Khung Viền ({ownedFrames.length})
+               Khung Viền ({ownedFrames.length})
             </button>
             <button
               onClick={() => { setTab('titles'); setRarityFilter('all'); }}
@@ -194,7 +194,7 @@ export default function AvatarFrameModal({ isOpen, onClose, user, onUpdateUser, 
         <div className="p-6 overflow-y-auto flex-1">
           {loading ? (
             <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
-              <RefreshCw className="w-6 h-6 text-amber-400 animate-spin" />
+              <ArrowsClockwise className="w-6 h-6 text-amber-400 animate-spin" />
               <span className="text-xs">Đang mở tủ đồ...</span>
             </div>
           ) : tab === 'frames' ? (
@@ -222,7 +222,7 @@ export default function AvatarFrameModal({ isOpen, onClose, user, onUpdateUser, 
                     >
                       <div className="w-full flex items-center justify-between">
                         {getRarityPill(f.rarity)}
-                        {isCurrent && <span className="text-[10px] text-emerald-400 font-bold">✓</span>}
+                        {isCurrent && <span className="text-[10px] text-emerald-400 font-bold"></span>}
                       </div>
                       <div className="my-2">
                         <AvatarFrame
@@ -287,7 +287,7 @@ export default function AvatarFrameModal({ isOpen, onClose, user, onUpdateUser, 
                                 t.color_class || 'bg-amber-950 text-amber-300 border-amber-500/40'
                               }`}
                             >
-                              <span>{t.icon || '👑'}</span>
+                              {t.icon && <span>{t.icon}</span>}
                               <span className="truncate">{t.name}</span>
                             </span>
                             {getRarityPill(t.rarity)}

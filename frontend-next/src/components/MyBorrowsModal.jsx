@@ -1,9 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import {
-  X, BookmarkCheck, Calendar, Clock, RefreshCw, CreditCard, AlertTriangle,
-  Mail, Bell, Printer, Trash2, ShoppingBag, Truck, CheckCircle2, Ban, MapPin, Ticket
-} from 'lucide-react';
+import { X, BookmarkSimple, CalendarBlank, Clock, ArrowsClockwise, CreditCard, Warning, EnvelopeSimple, Bell, Printer, Trash, ShoppingBag, Truck, CheckCircle, Prohibit, MapPin, Ticket } from '@phosphor-icons/react';
 import api from '../api';
 import PrintReceiptModal from './PrintReceiptModal';
 
@@ -11,11 +8,11 @@ const formatVnd = (v) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(v || 0));
 
 const ORDER_STATUS_META = {
-  pending: { label: '⏳ Chờ xử lý', cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30' },
-  processing: { label: '📦 Đang chuẩn bị', cls: 'bg-sky-500/20 text-sky-300 border border-sky-500/30' },
-  shipping: { label: '🚚 Đang giao hàng', cls: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' },
-  completed: { label: '✅ Hoàn thành', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' },
-  cancelled: { label: '❌ Đã hủy', cls: 'bg-rose-500/20 text-rose-300 border border-rose-500/30' },
+  pending: { label: 'Chờ xử lý', cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30' },
+  processing: { label: 'Đang chuẩn bị', cls: 'bg-sky-500/20 text-sky-300 border border-sky-500/30' },
+  shipping: { label: 'Đang giao hàng', cls: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' },
+  completed: { label: 'Hoàn thành', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' },
+  cancelled: { label: 'Đã hủy', cls: 'bg-rose-500/20 text-rose-300 border border-rose-500/30' },
 };
 
 export default function MyBorrowsModal({
@@ -138,7 +135,7 @@ export default function MyBorrowsModal({
   const handleConfirmReceived = async (order) => {
     if (
       !window.confirm(
-        `Xác nhận bạn đã nhận đủ sách của đơn hàng ${order.order_number}?\nBạn sẽ được thưởng ngay +25 EXP & +15 💎 Linh Thạch!`
+        `Xác nhận bạn đã nhận đủ sách của đơn hàng ${order.order_number}?\nBạn sẽ được thưởng ngay +25 EXP & +15 Linh Thạch!`
       )
     ) {
       return;
@@ -161,16 +158,16 @@ export default function MyBorrowsModal({
   if (!isOpen) return null;
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-4xl p-6 relative max-h-[88vh] overflow-y-auto">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer" aria-label="Đóng">
           <X className="w-6 h-6" />
         </button>
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 mb-6 pr-8">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-teal-500/20 text-teal-400 rounded-xl">
-              <BookmarkCheck className="w-6 h-6" />
+              <BookmarkSimple className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-2xl font-bold text-white">Tủ Sách, Đơn Mua & Hộp Thư</h2>
@@ -256,7 +253,7 @@ export default function MyBorrowsModal({
 
                     <div className="text-xs text-slate-300 space-y-1">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" /> Ngày mượn: {t.borrow_date || 'N/A'} | Hạn trả:{' '}
+                        <CalendarBlank className="w-3.5 h-3.5 text-slate-400" /> Ngày mượn: {t.borrow_date || 'N/A'} | Hạn trả:{' '}
                         <span className="font-bold text-amber-400">{t.due_date}</span>
                       </div>
                       <div>
@@ -283,7 +280,7 @@ export default function MyBorrowsModal({
                     {t.total_late_fee > 0 && (
                       <div className="p-2.5 bg-red-500/20 border border-red-500/30 rounded-lg text-xs text-red-300 flex items-center justify-between">
                         <div className="flex items-center gap-1.5 font-bold">
-                          <AlertTriangle className="w-4 h-4 text-red-400" />
+                          <Warning className="w-4 h-4 text-red-400" />
                           Phí phạt quá hạn: {formatVnd(t.total_late_fee)}
                         </div>
                         <button
@@ -313,7 +310,7 @@ export default function MyBorrowsModal({
                           t.renewed_count >= 1 ? 'opacity-50 cursor-not-allowed' : ''
                         }`}
                       >
-                        <RefreshCw className="w-3.5 h-3.5 text-teal-400" /> Gia Hạn (+7 Ngày)
+                        <ArrowsClockwise className="w-3.5 h-3.5 text-teal-400" /> Gia Hạn (+7 Ngày)
                       </button>
                     )}
 
@@ -322,7 +319,7 @@ export default function MyBorrowsModal({
                         onClick={() => handleUseExtendToken(t.id)}
                         className="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-extrabold text-xs w-full flex items-center justify-center gap-1 cursor-pointer shadow"
                       >
-                        🎫 Dùng Lệnh Bài (+7 Ngày · Còn {extendVouchers.length})
+                         Dùng Lệnh Bài (+7 Ngày · Còn {extendVouchers.length})
                       </button>
                     )}
                   </div>
@@ -369,7 +366,7 @@ export default function MyBorrowsModal({
                               : 'bg-orange-500/15 text-orange-300 border border-orange-500/30'
                           }`}
                         >
-                          {isPaid ? '💳 Đã thanh toán' : '⏳ Chưa thanh toán'}
+                          {isPaid ? 'Đã thanh toán' : 'Chưa thanh toán'}
                         </span>
                         <span className="text-[11px] text-slate-400 ml-auto">
                           {o.created_at ? new Date(o.created_at).toLocaleString('vi-VN') : ''}
@@ -427,7 +424,7 @@ export default function MyBorrowsModal({
                           <div className="text-slate-400">
                             Phí ship:{' '}
                             <span className="font-semibold text-slate-200">
-                              {Number(o.shipping_fee || 0) === 0 ? 'Miễn phí 🎉' : formatVnd(o.shipping_fee)}
+                              {Number(o.shipping_fee || 0) === 0 ? 'Miễn phí ' : formatVnd(o.shipping_fee)}
                             </span>
                           </div>
                           {Number(o.discount_amount || 0) > 0 && (
@@ -469,8 +466,8 @@ export default function MyBorrowsModal({
                           disabled={actionLoadingId === `confirm-${o.id}`}
                           className="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer shadow disabled:opacity-60 flex-1 lg:flex-none"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          {actionLoadingId === `confirm-${o.id}` ? 'Đang xử lý...' : 'Đã Nhận Hàng (+15💎)'}
+                          <CheckCircle className="w-3.5 h-3.5" />
+                          {actionLoadingId === `confirm-${o.id}` ? 'Đang xử lý...' : 'Đã Nhận Hàng (+15 LT)'}
                         </button>
                       )}
 
@@ -487,7 +484,7 @@ export default function MyBorrowsModal({
                           disabled={actionLoadingId === `cancel-${o.id}`}
                           className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 flex-1 lg:flex-none"
                         >
-                          <Ban className="w-3.5 h-3.5" />
+                          <Prohibit className="w-3.5 h-3.5" />
                           {actionLoadingId === `cancel-${o.id}` ? 'Đang hủy...' : 'Hủy Đơn'}
                         </button>
                       )}
@@ -525,11 +522,11 @@ export default function MyBorrowsModal({
                         }`}
                       >
                         {r.status === 'notified'
-                          ? '🔔 SÁCH ĐÃ VỀ - ĐANG GIỮ 48H'
+                          ? 'SÁCH ĐÃ VỀ - ĐANG GIỮ 48H'
                           : r.status === 'pending'
-                          ? '⏳ ĐANG XẾP HÀNG CHỜ'
+                          ? 'ĐANG XẾP HÀNG CHỜ'
                           : r.status === 'fulfilled'
-                          ? '✅ ĐÃ NHẬN SÁCH'
+                          ? 'ĐÃ NHẬN SÁCH'
                           : 'ĐÃ HUỶ'}
                       </span>
                       {r.status === 'pending' && (
@@ -574,7 +571,7 @@ export default function MyBorrowsModal({
                         onClick={() => handleCancelReservation(r.id)}
                         className="btn-secondary py-1.5 px-3 text-xs text-red-400 hover:text-red-300 border-red-500/20 hover:bg-red-500/10 flex items-center gap-1"
                       >
-                        <Trash2 className="w-3.5 h-3.5" /> Huỷ Đặt Trước
+                        <Trash className="w-3.5 h-3.5" /> Huỷ Đặt Trước
                       </button>
                     )}
                   </div>
@@ -594,7 +591,7 @@ export default function MyBorrowsModal({
                 <div key={e.id} className="p-4 bg-slate-900/60 rounded-xl border border-white/10 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-white text-sm flex items-center gap-2">
-                      <Mail className="w-4 h-4 text-indigo-400" /> {e.subject}
+                      <EnvelopeSimple className="w-4 h-4 text-indigo-400" /> {e.subject}
                     </span>
                     <span className="text-[10px] text-slate-400">{new Date(e.created_at).toLocaleString('vi-VN')}</span>
                   </div>

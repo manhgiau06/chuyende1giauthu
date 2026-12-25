@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit3, Trash2, Gem, Ticket, X, Eye, EyeOff } from 'lucide-react';
+import { Plus, PencilSimple, Trash, Diamond, Ticket, X, Eye, EyeSlash } from '@phosphor-icons/react';
 import api from '../api';
 
 const VOUCHER_TYPES = [
-  { value: 'discount_fixed', label: '💵 Giảm tiền cố định (VNĐ)', unit: 'VNĐ' },
-  { value: 'discount_percent', label: '💯 Giảm theo phần trăm (%)', unit: '%' },
-  { value: 'extend_borrow', label: '📅 Lệnh bài gia hạn mượn (+ngày)', unit: 'Ngày' },
+  { value: 'discount_fixed', label: 'Giảm tiền cố định (VNĐ)', unit: 'VNĐ' },
+  { value: 'discount_percent', label: 'Giảm theo phần trăm (%)', unit: '%' },
+  { value: 'extend_borrow', label: 'Lệnh bài gia hạn mượn (+ngày)', unit: 'Ngày' },
 ];
 
 const EMPTY_FORM = {
@@ -188,7 +188,7 @@ export default function AdminVouchersPanel() {
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold text-slate-300 block mb-1">Giá đổi (💎 Linh Thạch)</label>
+              <label className="text-[11px] font-bold text-slate-300 block mb-1">Giá đổi (Linh Thạch)</label>
               <input
                 type="number"
                 min={0}
@@ -251,8 +251,7 @@ export default function AdminVouchersPanel() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer disabled:opacity-60"
-          >
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow cursor-pointer disabled:opacity-60">
             <Plus className="w-4 h-4" />
             {saving ? 'Đang lưu...' : editingId ? 'Lưu Cập Nhật Voucher' : 'Phát Hành Voucher Mới'}
           </button>
@@ -304,7 +303,7 @@ export default function AdminVouchersPanel() {
                         </span>
                       )}
                       <span className="text-cyan-300 font-extrabold flex items-center gap-0.5">
-                        · <Gem className="w-3 h-3" /> {Number(v.price_stones).toLocaleString('vi-VN')}
+                        · <Diamond className="w-3 h-3" /> {Number(v.price_stones).toLocaleString('vi-VN')}
                       </span>
                     </div>
                     {v.description && <p className="text-[11px] text-slate-400">{v.description}</p>}
@@ -315,19 +314,19 @@ export default function AdminVouchersPanel() {
                       onClick={() => handleToggleActive(v)}
                       className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
                     >
-                      {v.is_active ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeOff className="w-3.5 h-3.5 text-slate-500" />}
+                      {v.is_active ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeSlash className="w-3.5 h-3.5 text-slate-500" />}
                     </button>
                     <button
                       onClick={() => handleEdit(v)}
                       className="p-2 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 cursor-pointer"
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
+                      <PencilSimple className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(v)}
                       className="p-2 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>

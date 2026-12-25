@@ -3,11 +3,11 @@ import React, { useState, useId } from 'react';
 import { getImageUrl } from '../api';
 
 const EMOTE_LINES = [
-  'Hôm nay đọc thêm 20 trang truyện nhé! ✨',
-  'Bộ đồ này trông cực chất luôn! 🔥',
-  'Điểm danh nhận Linh Thạch nào 💎',
-  'Mình sẽ đồng hành cùng bạn leo Thiên Bảng! 👑',
-  'Đừng quên xem siêu phẩm mới lên kệ nhé! 📚',
+  'Hôm nay đọc thêm 20 trang truyện nhé!',
+  'Bộ đồ này trông rất hợp đấy!',
+  'Điểm danh nhận Linh Thạch nào!',
+  'Mình sẽ đồng hành cùng bạn leo Thiên Bảng!',
+  'Đừng quên xem siêu phẩm mới lên kệ nhé!',
 ];
 
 function darkenHex(hex, amount = 28) {

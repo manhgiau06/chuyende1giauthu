@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { BookOpen, X, ChevronRight } from 'lucide-react';
+import { BookOpenText, X, CaretRight } from '@phosphor-icons/react';
 import { getImageUrl } from '../api';
 
 export default function ContinueReadingBar({ onSelectBook }) {
@@ -53,7 +53,7 @@ export default function ContinueReadingBar({ onSelectBook }) {
         )}
         <div className="min-w-0">
           <div className="text-[9px] sm:text-[10px] font-bold text-blue-400 uppercase tracking-wider flex items-center gap-1 truncate">
-            <BookOpen className="w-3 h-3 shrink-0" /> Đọc Tiếp
+            <BookOpenText className="w-3 h-3 shrink-0" /> Đọc Tiếp
           </div>
           <div className="font-bold text-white text-[11px] sm:text-xs truncate" title={history.title}>
             {history.title}
@@ -80,7 +80,7 @@ export default function ContinueReadingBar({ onSelectBook }) {
           className="px-2.5 sm:px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-[11px] sm:text-xs font-bold transition-all shadow-md flex items-center gap-0.5 sm:gap-1 cursor-pointer"
         >
           <span>Đọc</span>
-          <ChevronRight className="w-3 h-3" />
+          <CaretRight className="w-3 h-3" />
         </button>
         <button
           onClick={() => {

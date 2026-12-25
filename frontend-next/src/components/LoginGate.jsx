@@ -1,9 +1,6 @@
 'use client';
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import {
-  Lock, Mail, User, Phone, MapPin, ArrowRight, Sparkles, X,
-  BookOpen, Shield, CheckCircle2, UserCheck, KeyRound, ArrowLeft, ShieldCheck, Sun, Moon
-} from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Lock, EnvelopeSimple, User, Phone, MapPin, ArrowRight, X, BookOpenText, Shield, CheckCircle, UserCheck, Key, ArrowLeft, ShieldCheck, Sun, Moon } from '@phosphor-icons/react';
 import api from '../api';
 
 export default function LoginGate({
@@ -49,22 +46,6 @@ export default function LoginGate({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isModal, onClose]);
-
-  // Generate random magical glowing particles
-  const particles = useMemo(() => {
-    return Array.from({ length: 24 }).map((_, i) => ({
-      id: i,
-      left: `${(i * 4.2 + (i % 3) * 2.5) % 96 + 2}%`,
-      size: `${Math.floor((i % 4) * 2 + 3)}px`,
-      duration: `${7 + (i % 5) * 1.8}s`,
-      delay: `-${((i * 1.7) % 9).toFixed(1)}s`,
-      bg: i % 3 === 0
-        ? 'bg-amber-300 shadow-[0_0_12px_#fcd34d]'
-        : i % 3 === 1
-          ? 'bg-cyan-300 shadow-[0_0_12px_#67e8f9]'
-          : 'bg-emerald-300 shadow-[0_0_12px_#6ee7b7]',
-    }));
-  }, []);
 
   const handleGoogleCredential = useCallback(async (response) => {
     const credential = response?.credential;
@@ -276,45 +257,19 @@ export default function LoginGate({
         </button>
       )}
 
-      {/* ANIMATED BACKGROUND IMAGE & PARTICLES (Fullscreen mode only) */}
+      {/* Static Editorial Background (Fullscreen mode only) */}
       {!isModal && (
-        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <img
-            src="/login-bg.jpg"
-            alt="Thư Viện Fantasy Background"
-            className="w-full h-full object-cover animate-pan-zoom scale-105 filter contrast-105 saturate-105"
-          />
-          <div
-            className={`absolute inset-0 transition-colors duration-300 ${
-              theme === 'light'
-                ? 'bg-gradient-to-t from-violet-950/25 via-transparent to-indigo-950/10'
-                : 'bg-gradient-to-t from-slate-950/70 via-slate-900/35 to-sky-950/30 backdrop-blur-[1.5px]'
-            }`}
-          />
-          {theme === 'dark' && (
-            <div className="absolute inset-0 bg-radial from-transparent via-slate-950/20 to-slate-950/60" />
-          )}
-
-          {particles.map((p) => (
-            <span
-              key={p.id}
-              className={`magic-particle-screen ${p.bg}`}
-              style={{
-                left: p.left,
-                width: p.size,
-                height: p.size,
-                animationDuration: p.duration,
-                animationDelay: p.delay,
-              }}
-            />
-          ))}
-        </div>
+        <div
+          className={`fixed inset-0 z-0 pointer-events-none transition-colors duration-300 ${
+            theme === 'light' ? 'bg-[#F4F3F0]' : 'bg-[#0E1015]'
+          }`}
+        />
       )}
 
-      {/* FLOATING GLASSMORPHISM LOGIN CARD */}
+      {/* Editorial Login Card */}
       <div
-        className={`relative z-10 w-full max-w-md bg-[#131B2E]/95 backdrop-blur-2xl p-6 sm:p-8 rounded-[32px] border border-slate-700/80 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.8)] transition-all duration-300 ${
-          isModal ? 'my-auto max-h-[92dvh] overflow-y-auto' : 'sm:p-9 animate-float-gentle'
+        className={`relative z-10 w-full max-w-md bg-[#151821] p-6 sm:p-8 rounded-2xl border border-[#252A36] shadow-2xl transition-colors duration-300 ${
+          isModal ? 'my-auto max-h-[92dvh] overflow-y-auto' : 'sm:p-9'
         }`}
       >
         {/* Modal Close Button */}
@@ -324,43 +279,23 @@ export default function LoginGate({
             onClick={onClose}
             aria-label="Đóng bảng đăng nhập"
             title="Đóng bảng đăng nhập (Esc)"
-            className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="absolute top-4 right-4 z-20 w-8 h-8 rounded-lg bg-[#1B1F2B] hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         )}
 
-        {/* Top Floating Glow Pill */}
-        {!isModal && (
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 text-white text-[10px] font-black uppercase tracking-widest rounded-full shadow-lg shadow-blue-500/30 flex items-center gap-1.5 border border-blue-400/30">
-            <Sparkles className="w-3 h-3 text-amber-300 animate-spin" style={{ animationDuration: '6s' }} />
-            <span>Hệ Thống Thư Viện Số</span>
-          </div>
-        )}
-
-        {/* Brand Modern SVG Logo & Header */}
+        {/* Brand Logo & Header */}
         <div className="text-center space-y-2.5 pt-1">
-          <div data-keep-dark="true" className="inline-flex relative items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-500 p-0.5 shadow-xl shadow-blue-500/30 animate-neon-glow mb-1">
-            <div className="w-full h-full bg-slate-900/85 rounded-[14px] flex items-center justify-center">
-              <svg className="w-8 h-8 text-white drop-shadow-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" fill="white" fillOpacity="0.25" />
-                <path d="M6 2v20" />
-                <path d="M10 7h6" strokeWidth="2" />
-                <path d="M10 11h6" strokeWidth="2" />
-                <path d="M10 15h4" strokeWidth="2" />
-                <circle cx="17.5" cy="4" r="1.8" fill="#38bdf8" stroke="none" />
-              </svg>
-            </div>
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-amber-500 text-slate-950 mb-1">
+            <BookOpenText weight="fill" className="w-6 h-6" />
           </div>
 
           <div>
-            <div className="flex items-center justify-center gap-1.5">
-              <span className="text-2xl sm:text-3xl font-black tracking-tight text-white">THƯ VIỆN</span>
-              <span className="px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-md shadow-xs">
-                ONLINE 4.0
-              </span>
+            <div className="flex items-center justify-center">
+              <span className="font-serif-book text-2xl sm:text-3xl font-bold tracking-tight text-white">Tri Thức Số</span>
             </div>
-            <p className="text-xs text-slate-300 font-medium mt-1">
+            <p className="text-xs text-slate-400 font-medium mt-1">
               {mode === 'forgot'
                 ? 'Khôi phục mật khẩu nhanh qua mã xác thực OTP 6 số'
                 : isLogin
@@ -381,7 +316,7 @@ export default function LoginGate({
         {/* Alerts */}
         {successMsg && (
           <div className="mt-3 p-3 bg-emerald-950/70 border border-emerald-700 text-emerald-200 text-xs font-semibold rounded-2xl text-center flex items-center justify-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
@@ -400,7 +335,7 @@ export default function LoginGate({
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-300 block">Email tài khoản cần khôi phục</label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <EnvelopeSimple className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="email"
                       required
@@ -426,7 +361,7 @@ export default function LoginGate({
                 {demoOtpHint && (
                   <div className="p-3 bg-amber-500/15 border border-amber-500/40 rounded-2xl text-xs text-amber-200 flex items-center justify-between gap-2">
                     <div>
-                      <div className="font-bold text-amber-300">🔑 Mã OTP Demo (Chưa gắn Gmail SMTP):</div>
+                      <div className="font-bold text-amber-300">Mã OTP Demo (Chưa gắn Gmail SMTP):</div>
                       <div className="text-lg font-mono font-black tracking-[6px] text-white mt-0.5">{demoOtpHint}</div>
                     </div>
                     <button
@@ -471,7 +406,7 @@ export default function LoginGate({
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-slate-300 block">Xác nhận mật khẩu mới</label>
                   <div className="relative">
-                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Key className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="password"
                       required
@@ -537,7 +472,7 @@ export default function LoginGate({
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-300 block">Email đăng nhập</label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <EnvelopeSimple className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
                     required
@@ -612,22 +547,19 @@ export default function LoginGate({
                 </>
               )}
 
-              {/* Submit Button with Shimmer Sweep Effect */}
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading || googleLoading}
-                className="w-full relative overflow-hidden group py-3 px-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-3 disabled:opacity-70 cursor-pointer"
+                className="w-full py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2 mt-3 disabled:opacity-70 cursor-pointer"
               >
-                <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer-sweep pointer-events-none" />
-                <span className="relative z-10 flex items-center gap-2">
-                  {loading ? (
-                    'Đang xác thực...'
-                  ) : isLogin ? (
-                    <>Đăng Nhập Ngay <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></>
-                  ) : (
-                    <>Tạo Tài Khoản Mới <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" /></>
-                  )}
-                </span>
+                {loading ? (
+                  'Đang xác thực...'
+                ) : isLogin ? (
+                  <>Đăng Nhập <ArrowRight className="w-4 h-4" /></>
+                ) : (
+                  <>Tạo Tài Khoản Mới <ArrowRight className="w-4 h-4" /></>
+                )}
               </button>
             </form>
 
@@ -663,7 +595,7 @@ export default function LoginGate({
             {isLogin && (
               <div className="pt-4 mt-4 border-t border-slate-800 text-center space-y-2">
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center justify-center gap-1">
-                  <KeyRound className="w-3 h-3 text-blue-400" />
+                  <Key className="w-3 h-3 text-blue-400" />
                   <span>Đăng Nhập Nhanh (1-Click Demo)</span>
                 </p>
 
@@ -690,7 +622,7 @@ export default function LoginGate({
                         : 'bg-[#161F30] text-slate-200 border-slate-700 hover:bg-[#1E293B] hover:text-white'
                     }`}
                   >
-                    <BookOpen className="w-3.5 h-3.5" />
+                    <BookOpenText className="w-3.5 h-3.5" />
                     <span className="text-[11px]">Thủ Thư</span>
                   </button>
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Trophy, Crown, Gem, Flame, Sparkles, Star, Eye, Heart, BookOpen, RefreshCw, Wand2 } from 'lucide-react';
+import { X, Trophy, Crown, Diamond, Flame, Star, Eye, Heart, BookOpenText, ArrowsClockwise, MagicWand } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 import VirtualCharacterStage from './VirtualCharacterStage';
@@ -41,23 +41,23 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
   const podiumStyles = {
     1: {
       card: 'bg-gradient-to-b from-amber-500/20 via-slate-900 to-slate-950 border-amber-400/70 shadow-xl shadow-amber-500/15 sm:-translate-y-2',
-      medal: '👑 Hạng 1 · Chí Tôn',
+      medal: 'Hạng 1 · Chí Tôn',
       medalBadge: 'bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black',
     },
     2: {
       card: 'bg-gradient-to-b from-slate-400/15 via-slate-900 to-slate-950 border-slate-400/50',
-      medal: '🥈 Hạng 2 · Tinh Quân',
+      medal: 'Hạng 2 · Tinh Quân',
       medalBadge: 'bg-slate-300 text-slate-950 font-extrabold',
     },
     3: {
       card: 'bg-gradient-to-b from-orange-600/15 via-slate-900 to-slate-950 border-orange-500/50',
-      medal: '🥉 Hạng 3 · Hộ Pháp',
+      medal: 'Hạng 3 · Hộ Pháp',
       medalBadge: 'bg-gradient-to-r from-orange-400 to-amber-600 text-slate-950 font-extrabold',
     },
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-1.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-1.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div className="w-full max-w-4xl max-h-[95dvh] sm:max-h-[92vh] bg-[#0F172A] border border-amber-500/40 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100">
         {/* Header */}
         <div
@@ -71,7 +71,7 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
             <div className="min-w-0">
               <h2 className="text-base sm:text-xl font-black bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent flex items-center gap-1.5 sm:gap-2 truncate">
                 <span className="truncate">Bảng Phong Thần</span>
-                <Sparkles className="w-4 h-4 text-amber-400 animate-pulse shrink-0" />
+                
               </h2>
               <p className="hidden sm:block text-xs text-slate-400">
                 Vinh danh Top Cao Thủ Tu Vi, Phú Hộ Linh Thạch & Siêu Phẩm Manga Thịnh Hành
@@ -89,13 +89,13 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
                 }}
                 className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-[11px] sm:text-xs font-extrabold shadow cursor-pointer whitespace-nowrap"
               >
-                <Wand2 className="w-3.5 h-3.5" /> Nhân Vật<span className="hidden sm:inline"> Của Tôi</span>
+                <MagicWand className="w-3.5 h-3.5" /> Nhân Vật<span className="hidden sm:inline"> Của Tôi</span>
               </button>
             )}
             <button
               onClick={onClose}
               className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
-            >
+             aria-label="Đóng">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -122,7 +122,7 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
                 : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
-            <Gem className="w-4 h-4 text-cyan-400" />
+            <Diamond className="w-4 h-4 text-cyan-400" />
             Top Phú Hộ Bảo Các
           </button>
           <button
@@ -142,7 +142,7 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
         <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
-              <RefreshCw className="w-8 h-8 text-amber-400 animate-spin" />
+              <ArrowsClockwise className="w-8 h-8 text-amber-400 animate-spin" />
               <p className="text-sm">Đang triệu hồi Thiên Bảng...</p>
             </div>
           ) : tab !== 'mangas' ? (
@@ -196,7 +196,7 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
                         {/* Active Glowing Title Badge */}
                         {u.active_title_name && (
                           <span className={`mt-1 text-[10px] px-2.5 py-0.5 rounded-full border font-bold inline-flex items-center gap-1 ${u.active_title_color || 'bg-amber-950 text-amber-300 border-amber-500/40'}`}>
-                            <span>{u.active_title_icon || '👑'}</span>
+                            {u.active_title_icon && <span>{u.active_title_icon}</span>}
                             <span>{u.active_title_name}</span>
                           </span>
                         )}
@@ -221,11 +221,11 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
                             <>
                               <div>
                                 <div className="text-[10px] text-slate-400">Tổng Phú Quý</div>
-                                <div className="font-black text-cyan-300 font-mono">{(u.total_wealth || 0).toLocaleString('vi-VN')} 💎</div>
+                                <div className="font-black text-cyan-300 font-mono">{(u.total_wealth || 0).toLocaleString('vi-VN')} LT</div>
                               </div>
                               <div>
                                 <div className="text-[10px] text-slate-400">Hiện Có</div>
-                                <div className="font-bold text-amber-300 font-mono">{(u.spirit_stones || 0).toLocaleString('vi-VN')} 💎</div>
+                                <div className="font-bold text-amber-300 font-mono">{(u.spirit_stones || 0).toLocaleString('vi-VN')} LT</div>
                               </div>
                             </>
                           )}
@@ -278,7 +278,7 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
                             </div>
                           ) : (
                             <div className="font-black text-xs sm:text-sm text-cyan-300 font-mono">
-                              {(u.total_wealth || 0).toLocaleString('vi-VN')} 💎
+                              {(u.total_wealth || 0).toLocaleString('vi-VN')} LT
                             </div>
                           )}
                           <div className="text-[10px] text-slate-400">
@@ -336,13 +336,13 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
                         <Heart className="w-3 h-3" /> {b.wishlist_count} thích
                       </span>
                       <span className="flex items-center gap-1 text-amber-400">
-                        <Star className="w-3 h-3 fill-amber-400" /> {b.avg_rating}
+                        <Star weight="fill" className="w-3 h-3" /> {b.avg_rating}
                       </span>
                     </div>
                   </div>
 
                   <span className="px-2.5 py-1.5 rounded-xl bg-blue-600/20 group-hover:bg-blue-600 text-blue-300 group-hover:text-white border border-blue-500/30 text-[11px] font-bold shrink-0 flex items-center gap-1 transition-colors">
-                    <BookOpen className="w-3 h-3" /> Xem
+                    <BookOpenText className="w-3 h-3" /> Xem
                   </span>
                 </div>
               ))}

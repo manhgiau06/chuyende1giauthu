@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Camera, RefreshCw, AlertCircle, CheckCircle2, Volume2, Sparkles } from 'lucide-react';
+import { X, Camera, ArrowsClockwise, WarningCircle, CheckCircle, SpeakerHigh } from '@phosphor-icons/react';
 import { Html5Qrcode } from 'html5-qrcode';
 
 export default function CameraScannerModal({ isOpen, onClose, onScanSuccess }) {
@@ -122,12 +122,12 @@ export default function CameraScannerModal({ isOpen, onClose, onScanSuccess }) {
   if (!isOpen) return null;
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay z-50">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay z-50">
       <div className="glass-panel w-full max-w-md p-6 relative border-teal-200/80 shadow-2xl">
         <button
           onClick={handleClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 p-1.5 rounded-full transition-all"
-        >
+         aria-label="Đóng">
           <X className="w-5 h-5" />
         </button>
 
@@ -166,7 +166,7 @@ export default function CameraScannerModal({ isOpen, onClose, onScanSuccess }) {
           {/* Success Overlay */}
           {scannedResult && (
             <div className="absolute inset-0 bg-emerald-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center text-white">
-              <CheckCircle2 className="w-16 h-16 text-emerald-400 mb-2 animate-bounce" />
+              <CheckCircle className="w-16 h-16 text-emerald-400 mb-2" />
               <div className="text-base font-black text-white">Đã Quét Thành Công!</div>
               <div className="text-xs font-mono bg-black/40 px-3 py-1.5 rounded-lg border border-emerald-400/30 mt-2 max-w-full break-all text-emerald-200">
                 {scannedResult}
@@ -178,7 +178,7 @@ export default function CameraScannerModal({ isOpen, onClose, onScanSuccess }) {
         {/* Error Notification */}
         {error && (
           <div className="mt-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded-xl flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
+            <WarningCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
             <div>{error}</div>
           </div>
         )}
@@ -186,7 +186,7 @@ export default function CameraScannerModal({ isOpen, onClose, onScanSuccess }) {
         {/* Instructions */}
         <div className="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-slate-700 font-medium">
-            <Volume2 className="w-4 h-4 text-teal-600" /> Tự động phát âm thanh khi quét trúng mã
+            <SpeakerHigh className="w-4 h-4 text-teal-600" /> Tự động phát âm thanh khi quét trúng mã
           </span>
           <button
             onClick={handleClose}

@@ -1,18 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  X,
-  MessageCircle,
-  Sparkles,
-  Flame,
-  Gem,
-  Star,
-  BookOpen,
-  Calendar,
-  Shield,
-  Crown,
-  Loader2,
-  AlertCircle,
-} from 'lucide-react';
+import { X, ChatCircle, Flame, Diamond, Star, BookOpenText, CalendarBlank, Shield, Crown, SpinnerGap, WarningCircle } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 import VirtualCharacterStage from './VirtualCharacterStage';
@@ -93,7 +80,7 @@ export default function PublicUserProfileModal({
     : null;
 
   return (
-    <div
+    <div role="dialog" aria-modal="true"
       data-testid="public-user-profile-modal"
       className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm animate-fadeIn"
       onClick={onClose}
@@ -112,18 +99,18 @@ export default function PublicUserProfileModal({
             onClick={onClose}
             className="absolute top-3 right-3 p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
             title="Đóng trang cá nhân"
-          >
+           aria-label="Đóng trang cá nhân">
             <X className="w-5 h-5" />
           </button>
 
           {loading ? (
             <div className="py-8 flex flex-col items-center justify-center gap-2 text-slate-300">
-              <Loader2 className="w-7 h-7 animate-spin text-violet-400" />
+              <SpinnerGap className="w-7 h-7 animate-spin text-violet-400" />
               <span className="text-xs font-bold">Đang mở hồ sơ thành viên...</span>
             </div>
           ) : error ? (
             <div className="py-6 flex flex-col items-center text-center gap-2 text-rose-300">
-              <AlertCircle className="w-7 h-7" />
+              <WarningCircle className="w-7 h-7" />
               <p className="text-xs font-bold">{error}</p>
             </div>
           ) : profile ? (
@@ -156,7 +143,7 @@ export default function PublicUserProfileModal({
                         profile.active_title_color || 'bg-amber-950 text-amber-300 border-amber-500/40'
                       }`}
                     >
-                      <span>{profile.active_title_icon || '👑'}</span>
+                      {profile.active_title_icon && <span>{profile.active_title_icon}</span>}
                       <span>{profile.active_title_name}</span>
                     </span>
                   )}
@@ -164,11 +151,11 @@ export default function PublicUserProfileModal({
 
                 <div className="flex items-center gap-2 flex-wrap text-[11px] text-slate-300">
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${realm.badgeClass}`}>
-                    {realm.icon} Lv.{profile.level} · {realm.title}
+                    {realm.icon ? `${realm.icon} ` : ''}Lv.{profile.level} · {realm.title}
                   </span>
                   {joinDateText && (
                     <span className="inline-flex items-center gap-1 text-[10px] text-slate-300">
-                      <Calendar className="w-3 h-3 text-violet-300" />
+                      <CalendarBlank className="w-3 h-3 text-violet-300" />
                       Tham gia {joinDateText}
                     </span>
                   )}
@@ -198,7 +185,7 @@ export default function PublicUserProfileModal({
               <div className="flex-1 w-full grid grid-cols-2 gap-2.5">
                 <div className="p-2.5 rounded-xl bg-[#161F30] border border-slate-700/70">
                   <div className="text-[10px] text-slate-400 flex items-center gap-1 font-semibold">
-                    <Sparkles className="w-3 h-3 text-amber-400" /> Tu Vi Tích Lũy
+                     Tu Vi Tích Lũy
                   </div>
                   <div className="text-sm font-black text-amber-300 font-mono mt-0.5">
                     {(profile.exp || 0).toLocaleString('vi-VN')} EXP
@@ -216,7 +203,7 @@ export default function PublicUserProfileModal({
 
                 <div className="p-2.5 rounded-xl bg-[#161F30] border border-slate-700/70">
                   <div className="text-[10px] text-slate-400 flex items-center gap-1 font-semibold">
-                    <Gem className="w-3 h-3 text-cyan-400" /> Bảo Vật & Khung
+                    <Diamond className="w-3 h-3 text-cyan-400" /> Bảo Vật & Khung
                   </div>
                   <div className="text-sm font-black text-cyan-300 font-mono mt-0.5">
                     {profile.treasures_count || 0} món
@@ -225,7 +212,7 @@ export default function PublicUserProfileModal({
 
                 <div className="p-2.5 rounded-xl bg-[#161F30] border border-slate-700/70">
                   <div className="text-[10px] text-slate-400 flex items-center gap-1 font-semibold">
-                    <BookOpen className="w-3 h-3 text-emerald-400" /> Đánh Giá Truyện
+                    <BookOpenText className="w-3 h-3 text-emerald-400" /> Đánh Giá Truyện
                   </div>
                   <div className="text-sm font-black text-emerald-300 font-mono mt-0.5">
                     {profile.reviews_count || 0} bài
@@ -238,7 +225,7 @@ export default function PublicUserProfileModal({
             {profile.recent_reviews && profile.recent_reviews.length > 0 && (
               <div className="space-y-2">
                 <div className="text-xs font-extrabold text-slate-300 flex items-center gap-1.5">
-                  <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                  <Star weight="fill" className="w-3.5 h-3.5 text-amber-400" />
                   Nhận Xét Truyện Gần Đây
                 </div>
                 <div className="space-y-2">
@@ -257,8 +244,8 @@ export default function PublicUserProfileModal({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-white truncate">{rv.book_title}</span>
-                          <span className="text-[10px] font-black text-amber-400 shrink-0">
-                            ★ {rv.rating}/5
+                          <span className="text-[10px] font-bold text-amber-400 shrink-0 inline-flex items-center gap-0.5">
+                            <Star weight="fill" className="w-3 h-3" /> {rv.rating}/5
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">
@@ -279,12 +266,12 @@ export default function PublicUserProfileModal({
                   data-testid="start-direct-message-btn"
                   disabled={startingDm}
                   onClick={() => onStartDirectMessage(profile.id, profile.name)}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 disabled:opacity-50 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 cursor-pointer transition-all"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   {startingDm ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <SpinnerGap className="w-4 h-4 animate-spin" />
                   ) : (
-                    <MessageCircle className="w-4 h-4" />
+                    <ChatCircle className="w-4 h-4" />
                   )}
                   <span>{startingDm ? 'Đang mở hộp thư...' : `Nhắn Tin Riêng Với ${profile.name}`}</span>
                 </button>

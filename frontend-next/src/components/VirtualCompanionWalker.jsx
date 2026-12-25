@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { Wand2, Pause, Play, EyeOff, Sparkles } from 'lucide-react';
+import { MagicWand, Pause, Play, EyeSlash } from '@phosphor-icons/react';
 import api from '../api';
 import VirtualCharacterStage from './VirtualCharacterStage';
 
@@ -19,30 +19,30 @@ const GUEST_MASCOT = {
 };
 
 const TAP_BUBBLES = [
-  'Hehe nhột quá! Kéo mình lên trời chơi đi~ 💖',
-  'Tiệm vừa cập nhật tới 105 món đồ mới nè! ✨',
-  'Đọc thử 20 trang miễn phí chưa bạn ơi? 📖',
-  'Điểm danh mỗi ngày nhận Linh Thạch 💎',
-  'Thích được bạn vuốt ve lắm luôn! 🥰',
+  'Hôm nay đọc thêm 20 trang truyện nhé!',
+  'Tiệm vừa cập nhật tới 105 món đồ mới nè!',
+  'Đọc thử 20 trang miễn phí chưa bạn ơi?',
+  'Điểm danh mỗi ngày nhận Linh Thạch nhé!',
+  'Thích được bạn ghé thăm lắm luôn!',
 ];
 
 const PICKED_BUBBLES = [
-  'Á á á! Thả mình xuống coi!! ><',
-  'Cao quá đi mất!! Mình sợ độ cao mà~ 🥺',
-  'Ê ê kéo mình đi đâu thế?! 😆',
-  'Bay lên trời rồi nè!! Weee~ ✨',
+  'Á á á! Thả mình xuống coi!',
+  'Cao quá đi mất! Mình sợ độ cao mà~',
+  'Ê ê kéo mình đi đâu thế?!',
+  'Bay lên rồi nè! Weee~',
 ];
 
 const DIZZY_BUBBLES = [
-  'Chóng mặt quá trời ơi!! Đừng lắc nữa~ 😵‍💫',
-  'Áaa quay cuồng hết cả thư viện rồi!! 🌀',
+  'Chóng mặt quá trời ơi! Đừng lắc nữa~',
+  'Áaa quay cuồng hết cả thư viện rồi!',
 ];
 
 const LAND_BUBBLES = [
-  'Úi chà! Hạ cánh chuẩn 10 điểm! ✨',
-  'Phù~ May mà tiếp đất êm ru! 😆',
-  'Chóng mặt xíu nhưng vui ghê! 🌟',
-  'Lại đây kéo mình bay tiếp nào! 💫',
+  'Úi chà! Hạ cánh chuẩn 10 điểm!',
+  'Phù~ May mà tiếp đất êm ru!',
+  'Chóng mặt xíu nhưng vui ghê!',
+  'Lại đây kéo mình chơi tiếp nào!',
 ];
 
 const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -129,7 +129,7 @@ export default function VirtualCompanionWalker({
     speechTimerRef.current = setTimeout(() => setSpeech(''), durationMs);
   };
 
-  const spawnBurst = (icons = ['💖', '✨', '⭐']) => {
+  const spawnBurst = (icons = ['+', '*', '+']) => {
     const now = Date.now();
     const created = icons.map((emoji, idx) => ({
       id: `${now}_${idx}`,
@@ -220,7 +220,7 @@ export default function VirtualCompanionWalker({
               squishTimerRef.current = setTimeout(() => setLandingSquish(false), 430);
 
               if (dragRef.current.maxLiftY > 45) {
-                spawnBurst(['✨', '⭐', '💫']);
+                spawnBurst(['*', '+', '*']);
                 say(pickRandom(LAND_BUBBLES), 2800);
                 setMood('happy');
                 if (moodTimerRef.current) clearTimeout(moodTimerRef.current);
@@ -353,7 +353,7 @@ export default function VirtualCompanionWalker({
         // Quick Tap / Pat Head Interaction!
         setShowControls(true);
         setMood('happy');
-        spawnBurst(['💖', '✨', '💕']);
+        spawnBurst(['+', '*', '+']);
         say(pickRandom(TAP_BUBBLES), 3000);
         // Cute playful mini jump on tap
         velRef.current = { x: 0, y: -320 };
@@ -432,10 +432,10 @@ export default function VirtualCompanionWalker({
         <button
           type="button"
           onClick={() => toggleCollapse(false)}
-          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-[11px] sm:text-xs font-extrabold shadow-xl shadow-violet-600/30 border border-white/25 transition-transform hover:scale-105 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#151821] hover:bg-slate-800 text-slate-100 text-[11px] sm:text-xs font-semibold shadow-lg border border-[#252A36] transition-colors cursor-pointer"
           title="Hiện nhân vật ảo Linh Bảo"
         >
-          <Sparkles className="w-3.5 h-3.5" />
+          <MagicWand className="w-3.5 h-3.5 text-amber-400" />
           <span><span className="hidden sm:inline">Hiện </span>Nhân Vật</span>
         </button>
       </div>
@@ -536,7 +536,7 @@ export default function VirtualCompanionWalker({
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-[10px] font-extrabold cursor-pointer whitespace-nowrap"
               title="Mở Phòng Thử Đồ & Mua Đồ Nhân Vật (105 món)"
             >
-              <Wand2 className="w-2.5 h-2.5" />
+              <MagicWand className="w-2.5 h-2.5" />
               <span>Thay đồ</span>
             </button>
 
@@ -561,7 +561,7 @@ export default function VirtualCompanionWalker({
               className="p-1 rounded-full bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white cursor-pointer"
               title="Thu gọn nhân vật vào góc"
             >
-              <EyeOff className="w-2.5 h-2.5" />
+              <EyeSlash className="w-2.5 h-2.5" />
             </button>
           </div>
         )}

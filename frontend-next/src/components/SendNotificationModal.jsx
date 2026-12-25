@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { X, Send, Bell, Users, User, Clock, AlertTriangle, Sparkles, CheckCircle, AlertCircle, Loader2, FileText, Check } from 'lucide-react';
+import { X, PaperPlaneTilt, Bell, Users, User, Clock, Warning, CheckCircle, WarningCircle, SpinnerGap, FileText, Check, BookOpenText } from '@phosphor-icons/react';
 import api from '../api';
 
 const TEMPLATES = [
@@ -23,7 +23,7 @@ Ban Quản Trị Thư Viện Online 4.0`,
     id: 'overdue',
     name: 'Cảnh báo quá hạn mượn',
     type: 'overdue',
-    icon: AlertTriangle,
+    icon: Warning,
     subject: '[Thư Viện Online] CẢNH BÁO: Sách mượn đã QUÁ HẠN hoàn trả',
     content: `Xin chào {name},
 
@@ -38,7 +38,7 @@ Ban Quản Trị Thư Viện Online 4.0`,
     id: 'new_books',
     name: 'Giới thiệu sách mới về',
     type: 'announcement',
-    icon: Sparkles,
+    icon: BookOpenText,
     subject: '[Thư Viện Online] Rất nhiều đầu sách mới cực HOT đã cập bến!',
     content: `Xin chào {name},
 
@@ -167,19 +167,19 @@ export default function SendNotificationModal({ isOpen, onClose, defaultReader =
   });
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay p-4 sm:p-6 overflow-y-auto">
       <div className="glass-panel w-full max-w-3xl p-6 sm:p-8 relative max-h-[92vh] overflow-y-auto my-auto bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100 transition-colors z-10"
-        >
+         aria-label="Đóng">
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
         <div className="flex items-center gap-3.5 mb-6">
           <div className="p-3 bg-gradient-to-tr from-indigo-600 to-blue-500 text-white rounded-2xl shadow-md shadow-indigo-500/20">
-            <Send className="w-7 h-7" />
+            <PaperPlaneTilt className="w-7 h-7" />
           </div>
           <div>
             <h2 className="text-2xl font-black text-slate-800 tracking-tight">
@@ -201,7 +201,7 @@ export default function SendNotificationModal({ isOpen, onClose, defaultReader =
 
         {error && (
           <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold rounded-2xl flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+            <WarningCircle className="w-4 h-4 shrink-0 text-rose-600" />
             <span>{error}</span>
           </div>
         )}
@@ -216,7 +216,7 @@ export default function SendNotificationModal({ isOpen, onClose, defaultReader =
                 { id: 'all', label: 'Tất Cả Độc Giả', icon: Users, desc: 'Tất cả tài khoản độc giả' },
                 { id: 'single', label: '1 Độc Giả Cụ Thể', icon: User, desc: 'Chọn theo tên/email' },
                 { id: 'borrowing', label: 'Đang Mượn Sách', icon: Clock, desc: 'Có phiếu đang mượn' },
-                { id: 'overdue', label: 'Đang Quá Hạn', icon: AlertTriangle, desc: 'Có sách chưa trả quá hạn' },
+                { id: 'overdue', label: 'Đang Quá Hạn', icon: Warning, desc: 'Có sách chưa trả quá hạn' },
               ].map((target) => {
                 const IconComponent = target.icon;
                 const isSelected = targetType === target.id;
@@ -283,7 +283,7 @@ export default function SendNotificationModal({ isOpen, onClose, defaultReader =
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="label mb-0 flex items-center gap-1.5 text-xs text-slate-600">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                
                 2. Áp dụng nhanh mẫu văn bản có sẵn (Tùy chọn):
               </label>
             </div>
@@ -296,7 +296,7 @@ export default function SendNotificationModal({ isOpen, onClose, defaultReader =
                   className="px-3 py-1.5 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 text-slate-700 rounded-xl text-[11px] font-bold border border-slate-200 transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
                   title="Nhấn để tự động điền tiêu đề & nội dung mẫu"
                 >
-                  <tmpl.icon className="w-3.5 h-3.5 text-slate-500" />
+                  {tmpl.icon && <tmpl.icon className="w-3.5 h-3.5 text-slate-500" />}
                   {tmpl.name}
                 </button>
               ))}
@@ -370,11 +370,11 @@ export default function SendNotificationModal({ isOpen, onClose, defaultReader =
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Đang Gửi Thông Báo...
+                  <SpinnerGap className="w-4 h-4 animate-spin" /> Đang Gửi Thông Báo...
                 </>
               ) : (
                 <>
-                  <Send className="w-4 h-4" /> Phát Thông Báo Ngay
+                  <PaperPlaneTilt className="w-4 h-4" /> Phát Thông Báo Ngay
                 </>
               )}
             </button>

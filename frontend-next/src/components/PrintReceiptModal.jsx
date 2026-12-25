@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { X, Printer, BookOpen, QrCode, Truck, MapPin, Ticket } from 'lucide-react';
+import { X, Printer, BookOpenText, QrCode, Truck, MapPin, Ticket } from '@phosphor-icons/react';
 import { QRCodeSVG } from 'qrcode.react';
 
 const formatVnd = (v) =>
@@ -41,9 +41,9 @@ export default function PrintReceiptModal({ isOpen, onClose, data, type }) {
   );
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-xl p-6 relative max-h-[90vh] overflow-y-auto">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white print:hidden cursor-pointer">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white print:hidden cursor-pointer" aria-label="Đóng">
           <X className="w-6 h-6" />
         </button>
 
@@ -53,7 +53,7 @@ export default function PrintReceiptModal({ isOpen, onClose, data, type }) {
           <div className="flex items-start justify-between gap-4 border-b pb-4">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-600 text-white rounded-lg text-[10px] font-extrabold uppercase">
-                <BookOpen className="w-3.5 h-3.5" /> Tri Thức Số Manga 4.0
+                <BookOpenText className="w-3.5 h-3.5" /> Tri Thức Số Manga 4.0
               </div>
               <h2 className="text-lg font-black tracking-tight text-indigo-950 uppercase pt-1">
                 {isOrder ? 'HÓA ĐƠN BÁN LẺ & VẬN ĐƠN' : 'PHIẾU MƯỢN SÁCH THƯ VIỆN'}
@@ -115,7 +115,7 @@ export default function PrintReceiptModal({ isOpen, onClose, data, type }) {
           </div>
 
           {/* Items Table */}
-          <div>
+          <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b-2 border-slate-300 text-slate-600 font-bold uppercase text-[10px]">

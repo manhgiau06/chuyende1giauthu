@@ -1,10 +1,6 @@
 'use client';
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  BookOpen, ShoppingBag, BookmarkCheck, User, LogOut, Shield, Truck, 
-  Bell, Heart, ChevronDown, Search, Sparkles, Filter, ChevronRight, X, Mail,
-  Calendar, Flame, Layers, QrCode, SearchCheck, Settings, FolderPlus, Send, BookPlus, Gem, Trophy, Gift, Crown, MessageSquare, Sun, Moon, ArrowLeftRight
-} from 'lucide-react';
+import { BookOpenText, ShoppingBag, BookmarkSimple, User, SignOut, Truck, Bell, Heart, CaretDown, MagnifyingGlass, X, EnvelopeSimple, CalendarBlank, Flame, QrCode, FolderPlus, BookBookmark, Diamond, Trophy, Gift, Crown, ChatCircle, Sun, Moon, ArrowsLeftRight, Package } from '@phosphor-icons/react';
 import { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 import { getCultivationRealm } from '../utils/gamification';
@@ -151,20 +147,17 @@ export default function Navbar({
             }}
             className="flex items-center gap-1.5 sm:gap-2.5 cursor-pointer group min-w-0"
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform shrink-0">
-              <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 shrink-0">
+              <BookOpenText weight="fill" className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1 sm:gap-1.5 leading-none">
-                <span className="font-serif-book font-black tracking-tight text-white text-[13px] sm:text-lg truncate">
-                  TRI THỨC SỐ
-                </span>
-                <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-[9px] font-black uppercase tracking-wider shrink-0">
-                  MANGA
+              <div className="flex items-center leading-none">
+                <span className="font-serif-book font-bold tracking-tight text-white text-sm sm:text-lg truncate">
+                  Tri Thức Số
                 </span>
               </div>
               <span className="hidden sm:block text-[10px] text-slate-400 font-medium mt-0.5 truncate">
-                Kho Truyện Tranh 4.0
+                Thư Viện & Nhà Sách Manga
               </span>
             </div>
           </div>
@@ -174,15 +167,14 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => setIsMegaMenuOpen(!isMegaMenuOpen)}
-              className={`h-9 px-3 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border cursor-pointer ${
+              className={`h-9 px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 border cursor-pointer ${
                 isMegaMenuOpen
-                  ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                  : 'bg-[#161F30] text-slate-200 hover:text-white hover:bg-slate-800 border-slate-700/80'
+                  ? 'bg-amber-500 text-slate-950 border-amber-500'
+                  : 'bg-[#1B1F2B] text-slate-200 hover:text-white border-[#252A36]'
               }`}
             >
-              <Filter className="w-3.5 h-3.5 text-blue-400" />
               <span className="hidden md:inline">Danh Mục</span>
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isMegaMenuOpen ? 'rotate-180' : ''}`} />
+              <CaretDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isMegaMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Mega Menu Dropdown */}
@@ -204,10 +196,9 @@ export default function Navbar({
                             if (setSearchKeyword) setSearchKeyword(keyword);
                             setIsMegaMenuOpen(false);
                           }}
-                          className="p-1.5 rounded-lg hover:bg-blue-950/60 hover:text-blue-300 cursor-pointer flex items-center justify-between group transition-colors"
+                          className="p-1.5 rounded-lg hover:bg-[#1B1F2B] hover:text-amber-300 cursor-pointer transition-colors"
                         >
                           <span>{sub}</span>
-                          <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-blue-400" />
                         </div>
                       ))}
                     </div>
@@ -215,8 +206,7 @@ export default function Navbar({
 
                   {/* Column 2: Thể Thao & Kỳ Ảo */}
                   <div className="space-y-3">
-                    <div className="font-bold text-slate-100 pb-1 border-b border-slate-700 flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <div className="font-bold text-slate-100 pb-1 border-b border-[#252A36] flex items-center gap-1.5">
                       Thể Thao, Siêu Nhiên & Kỳ Ảo
                     </div>
                     <div className="space-y-1 text-slate-300">
@@ -228,10 +218,9 @@ export default function Navbar({
                             if (setSearchKeyword) setSearchKeyword(keyword);
                             setIsMegaMenuOpen(false);
                           }}
-                          className="p-1.5 rounded-lg hover:bg-emerald-950/60 hover:text-emerald-300 cursor-pointer flex items-center justify-between group transition-colors"
+                          className="p-1.5 rounded-lg hover:bg-[#1B1F2B] hover:text-amber-300 cursor-pointer transition-colors"
                         >
                           <span>{sub}</span>
-                          <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-emerald-400" />
                         </div>
                       ))}
                     </div>
@@ -264,7 +253,7 @@ export default function Navbar({
             className="hidden lg:flex h-9 px-2.5 rounded-xl text-xs font-bold bg-[#161F30] hover:bg-blue-950/80 text-blue-300 hover:text-blue-200 border border-slate-700/80 hover:border-blue-500/60 items-center gap-1.5 cursor-pointer transition-all shrink-0"
             title="Lịch phát hành manga theo tuần"
           >
-            <Calendar className="w-3.5 h-3.5 text-blue-400" />
+            <CalendarBlank className="w-3.5 h-3.5 text-blue-400" />
             <span className="hidden 2xl:inline">Lịch Truyện</span>
           </button>
 
@@ -286,9 +275,10 @@ export default function Navbar({
         {/* ========================================================================= */}
         <div className="order-3 lg:order-none w-full lg:w-auto lg:flex-1 lg:min-w-[220px] max-w-2xl relative lg:mx-2" ref={searchBarRef}>
           <form onSubmit={handleSearchSubmit} className="relative w-full">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <MagnifyingGlass className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
-              type="text"
+              type="search"
+              aria-label="Tìm kiếm truyện, manga, tác giả"
               placeholder="Tìm kiếm truyện, manga, tác giả, tập..."
               value={localSearchInput}
               onFocus={() => setIsSearchSuggestOpen(true)}
@@ -296,11 +286,12 @@ export default function Navbar({
                 setLocalSearchInput(e.target.value);
                 setIsSearchSuggestOpen(true);
               }}
-              className="w-full pl-9 sm:pl-10 pr-9 py-2 rounded-xl text-xs sm:text-sm bg-[#161F30] border border-slate-700/80 shadow-inner text-slate-100 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+              className="w-full pl-9 sm:pl-10 pr-9 py-2 rounded-xl text-base sm:text-sm bg-[#161F30] border border-slate-700/80 shadow-inner text-slate-100 placeholder-slate-400 focus-visible:outline-none focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 transition-colors"
             />
             {localSearchInput && (
               <button 
                 type="button"
+                aria-label="Xóa từ khóa tìm kiếm"
                 onClick={() => {
                   setLocalSearchInput('');
                   if (setSearchKeyword) setSearchKeyword('');
@@ -324,13 +315,14 @@ export default function Navbar({
 
               <div className="space-y-1">
                 {searchSuggestions.map((book) => (
-                  <div
+                  <button
                     key={book.id}
+                    type="button"
                     onClick={() => {
                       if (onSelectBook) onSelectBook(book);
                       setIsSearchSuggestOpen(false);
                     }}
-                    className="p-2 rounded-xl hover:bg-slate-800/80 flex items-center gap-3 cursor-pointer transition-colors group"
+                    className="w-full text-left p-2 rounded-xl hover:bg-slate-800/80 flex items-center gap-3 cursor-pointer transition-colors group"
                   >
                     <div className="w-9 h-12 bg-[#0B0F17] rounded-md overflow-hidden shrink-0 border border-slate-700">
                       <img 
@@ -355,7 +347,7 @@ export default function Navbar({
                         {book.available_copies_count > 0 ? 'Có sẵn mượn' : 'Có bản mua'}
                       </span>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -377,16 +369,16 @@ export default function Navbar({
                   onOpenAuth();
                 }
               }}
-              className="hidden lg:flex h-8.5 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500/20 via-yellow-500/20 to-cyan-500/15 hover:from-amber-500/30 hover:to-yellow-500/30 text-amber-300 border border-amber-500/40 hover:border-amber-400 items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
+              className="hidden lg:flex h-9 px-2.5 rounded-lg text-xs font-bold bg-[#1B1F2B] hover:bg-slate-800 text-amber-300 border border-[#252A36] items-center gap-1.5 cursor-pointer transition-colors shrink-0"
               title="Tiệm Linh Thạch: Đổi Khung Viền, Danh Hiệu & Voucher"
             >
-              <Gem className="w-3.5 h-3.5 text-cyan-400 shrink-0 animate-pulse" />
+              <Diamond weight="fill" className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               {user ? (
-                <span className="font-mono text-xs font-black text-amber-300">
-                  {(user.spirit_stones || 0).toLocaleString('vi-VN')}💎
+                <span className="font-mono text-xs font-bold text-amber-300">
+                  {(user.spirit_stones || 0).toLocaleString('vi-VN')}
                 </span>
               ) : (
-                <span className="text-[11px] font-bold">Tiệm 💎</span>
+                <span className="text-[11px] font-semibold">Tiệm</span>
               )}
             </button>
           )}
@@ -395,11 +387,11 @@ export default function Navbar({
           {isReader && onOpenDailyCheckin && (
             <button
               onClick={onOpenDailyCheckin}
-              className="hidden lg:flex h-9 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-orange-500/20 to-amber-500/20 hover:from-orange-500/30 text-orange-300 border border-orange-500/40 hover:border-orange-400 items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
+              className="hidden lg:flex h-9 px-2.5 rounded-lg text-xs font-semibold bg-[#1B1F2B] hover:bg-slate-800 text-slate-200 border border-[#252A36] items-center gap-1.5 cursor-pointer transition-colors shrink-0"
               title="Điểm danh tu vi hàng ngày nhận Linh Thạch"
             >
-              <Flame className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-              <span className="text-[11px] font-bold hidden 2xl:inline">Báo Danh</span>
+              <Flame className="w-4 h-4 text-amber-400 shrink-0" />
+              <span className="text-[11px] font-semibold hidden 2xl:inline">Báo Danh</span>
             </button>
           )}
 
@@ -426,7 +418,7 @@ export default function Navbar({
                   : 'Quay về giao diện Kho Truyện'
               }
             >
-              <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
+              <ArrowsLeftRight className="w-3.5 h-3.5 shrink-0" />
               <span className="text-[11px] font-bold">
                 {activeTab === 'catalog' ? (user.role === 'admin' ? 'Quản Trị' : 'Thủ Thư') : 'Kho Truyện'}
               </span>
@@ -452,7 +444,7 @@ export default function Navbar({
               className="hidden lg:flex h-9 px-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-blue-600/25 to-indigo-600/25 hover:from-blue-600/40 hover:to-indigo-600/40 text-blue-200 border border-blue-500/40 hover:border-blue-400 items-center gap-1.5 cursor-pointer transition-all shrink-0 shadow-xs"
               title={isStaff ? 'Nhóm Chat Thư Viện (Tạo nhóm & Phân quyền thành viên)' : 'Nhóm Chat Cộng Đồng Thư Viện'}
             >
-              <MessageSquare className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+              <ChatCircle className="w-3.5 h-3.5 text-blue-400 shrink-0" />
               <span className="text-[11px] font-bold hidden 2xl:inline">Nhóm Chat</span>
             </button>
           )}
@@ -461,16 +453,16 @@ export default function Navbar({
           <div className="relative hidden lg:block" ref={servicesMenuRef}>
             <button
               onClick={() => setIsServicesMenuOpen(!isServicesMenuOpen)}
-              className={`h-9 px-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border cursor-pointer ${
+              className={`h-9 px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 border cursor-pointer ${
                 isServicesMenuOpen
-                  ? 'bg-slate-800 text-white border-blue-500 shadow-sm'
-                  : 'bg-[#161F30] text-slate-300 hover:text-white hover:bg-slate-800 border-slate-700/80'
+                  ? 'bg-slate-800 text-white border-amber-500/60'
+                  : 'bg-[#1B1F2B] text-slate-200 hover:text-white hover:bg-slate-800 border-[#252A36]'
               }`}
               title="Dịch vụ & Tiện ích thư viện"
             >
-              <Layers className="w-3.5 h-3.5 text-indigo-400" />
               <span className="hidden 2xl:inline">Dịch Vụ</span>
-              <ChevronDown className={`w-3 h-3 transition-transform ${isServicesMenuOpen ? 'rotate-180' : ''}`} />
+              <span className="2xl:hidden">Khác</span>
+              <CaretDown className={`w-3 h-3 transition-transform ${isServicesMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isServicesMenuOpen && (
@@ -486,7 +478,7 @@ export default function Navbar({
                   }}
                   className="w-full px-3 py-2 rounded-xl hover:bg-slate-800/80 flex items-center gap-2.5 text-left text-slate-200 hover:text-amber-300 transition-colors cursor-pointer"
                 >
-                  <SearchCheck className="w-4 h-4 text-amber-400 shrink-0" />
+                  <MagnifyingGlass className="w-4 h-4 text-amber-400 shrink-0" />
                   <div>
                     <div className="font-bold">Nhờ Thủ Thư Tìm Truyện</div>
                     <div className="text-[10px] text-slate-400">Gửi yêu cầu khi chưa có truyện</div>
@@ -531,8 +523,8 @@ export default function Navbar({
                   >
                     <Gift className="w-4 h-4 text-amber-400 shrink-0" />
                     <div>
-                      <div className="font-bold">🎡 Vòng Quay Bảo Khố</div>
-                      <div className="text-[10px] text-amber-300/70">1 lượt miễn phí/ngày · Nổ hũ 200💎</div>
+                      <div className="font-bold">Vòng Quay Bảo Khố</div>
+                      <div className="text-[10px] text-amber-300/70">1 lượt miễn phí/ngày · Thưởng tối đa 200 Linh Thạch</div>
                     </div>
                   </button>
                 )}
@@ -550,7 +542,7 @@ export default function Navbar({
                       }}
                       className="w-full px-3 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center gap-2 text-slate-300 hover:text-white text-[11px]"
                     >
-                      <BookPlus className="w-3.5 h-3.5 text-blue-400" /> Thêm Truyện Mới
+                      <BookBookmark className="w-3.5 h-3.5 text-blue-400" /> Thêm Truyện Mới
                     </button>
                     <button
                       onClick={() => {
@@ -568,7 +560,7 @@ export default function Navbar({
                       }}
                       className="w-full px-3 py-1.5 rounded-lg hover:bg-slate-800/80 flex items-center gap-2 text-slate-300 hover:text-white text-[11px]"
                     >
-                      <Mail className="w-3.5 h-3.5 text-rose-400" /> Gửi Email Giới Thiệu
+                      <EnvelopeSimple className="w-3.5 h-3.5 text-rose-400" /> Gửi Email Giới Thiệu
                     </button>
                   </>
                 )}
@@ -576,15 +568,37 @@ export default function Navbar({
             )}
           </div>
 
+          {/* Standalone Light / Dark Theme Toggle Button (always visible in Navbar) */}
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              data-testid="theme-toggle-btn"
+              className={`relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                theme === 'light'
+                  ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-700'
+                  : 'bg-[#1B1F2B] hover:bg-slate-800 border-[#252A36] text-amber-400 hover:text-amber-300'
+              }`}
+              title={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+              aria-label={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+          )}
+
           {/* Notifications Button */}
           <button
             onClick={onOpenNotifications}
-            className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-[#161F30] hover:bg-slate-800 border border-slate-700/80 rounded-xl transition-all text-slate-300 hover:text-amber-400 cursor-pointer shadow-xs"
+            className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-[#1B1F2B] hover:bg-slate-800 border border-[#252A36] rounded-lg transition-colors text-slate-300 hover:text-white cursor-pointer"
             title="Thông báo hệ thống"
           >
             <Bell className="w-4 h-4" />
             {notificationCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-md animate-pulse">
+              <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                 {notificationCount}
               </span>
             )}
@@ -594,6 +608,7 @@ export default function Navbar({
           {isReader && onOpenWishlist && (
             <button
               onClick={onOpenWishlist}
+              aria-label="Danh sách truyện yêu thích"
               className="hidden lg:flex w-9 h-9 items-center justify-center bg-[#161F30] hover:bg-slate-800 border border-slate-700/80 rounded-xl transition-all text-slate-300 hover:text-rose-400 cursor-pointer shadow-xs"
               title="Danh sách truyện yêu thích"
             >
@@ -636,7 +651,7 @@ export default function Navbar({
                     size="sm"
                   />
                 </div>
-                <ChevronDown className={`hidden sm:block w-3.5 h-3.5 text-slate-400 group-hover:text-amber-400 transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
+                <CaretDown className={`hidden sm:block w-3.5 h-3.5 text-slate-400 group-hover:text-amber-400 transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {/* User Dropdown Menu */}
@@ -655,8 +670,7 @@ export default function Navbar({
                       {user.active_title_name && (
                         <div className="mt-0.5">
                           <span className={`text-[9px] font-bold px-2 py-0.2 rounded-full border inline-flex items-center gap-1 ${user.active_title_color || 'bg-amber-950 text-amber-300 border-amber-500/40'}`}>
-                            <span>{user.active_title_icon || '👑'}</span>
-                            <span className="truncate max-w-[115px]">{user.active_title_name}</span>
+                            <span className="truncate max-w-[130px]">{user.active_title_name}</span>
                           </span>
                         </div>
                       )}
@@ -667,8 +681,9 @@ export default function Navbar({
                         </span>
                       </div>
                       {!isStaff ? (
-                        <div className="text-[10px] text-amber-400 font-bold mt-0.5">
-                          💎 {(user.spirit_stones || 0).toLocaleString('vi-VN')} Linh Thạch
+                        <div className="text-[10px] text-amber-400 font-bold mt-1 flex items-center gap-1">
+                          <Diamond weight="fill" className="w-3 h-3 text-amber-400 shrink-0" />
+                          <span>{(user.spirit_stones || 0).toLocaleString('vi-VN')} Linh Thạch</span>
                         </div>
                       ) : (
                         <div className="text-[10px] text-amber-300 font-bold mt-1 flex items-center gap-1">
@@ -690,7 +705,7 @@ export default function Navbar({
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500/15 to-purple-500/15 hover:from-amber-500/25 hover:to-purple-500/25 border border-amber-500/40 flex items-center gap-2.5 text-left text-amber-200 transition-colors cursor-pointer group mb-1"
                       >
-                        <Crown className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
+                        <Crown className="w-4 h-4 text-amber-400" />
                         <div>
                           <div className="font-bold flex items-center gap-1.5 text-xs text-amber-300">
                             Tủ Đồ Đặc Quyền
@@ -710,7 +725,7 @@ export default function Navbar({
                         }}
                         className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-amber-300 transition-colors cursor-pointer group"
                       >
-                        <Sparkles className="w-4 h-4 text-amber-400 group-hover:rotate-12 transition-transform" />
+                        <Package className="w-4 h-4 text-slate-400 shrink-0" />
                         <div>
                           <div className="font-bold">Tủ Đồ Đã Sở Hữu</div>
                           <div className="text-[10px] text-slate-400">Thay nhanh Khung & Danh Hiệu đã mua</div>
@@ -741,7 +756,7 @@ export default function Navbar({
                       }}
                       className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-cyan-300 transition-colors cursor-pointer"
                     >
-                      <BookmarkCheck className="w-4 h-4 text-cyan-400" />
+                      <BookmarkSimple className="w-4 h-4 text-cyan-400" />
                       <div>
                         <div className="font-bold">Tủ Truyện & Đơn Mua</div>
                         <div className="text-[10px] text-slate-400">Lịch sử mượn trả, gia hạn & đơn hàng</div>
@@ -831,13 +846,13 @@ export default function Navbar({
                           </div>
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap shrink-0 ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0 ${
                             theme === 'light'
-                              ? 'bg-amber-100 text-amber-700 border-amber-300'
+                              ? 'bg-amber-100 text-amber-800 border-amber-300'
                               : 'bg-slate-800 text-amber-300 border-slate-600'
                           }`}
                         >
-                          {theme === 'light' ? '☀️ Sáng' : '🌙 Tối'}
+                          {theme === 'light' ? 'Sáng' : 'Tối'}
                         </span>
                       </button>
                     </div>
@@ -852,7 +867,7 @@ export default function Navbar({
                       }}
                       className="w-full px-3 py-2 rounded-xl hover:bg-rose-950/80 text-slate-400 hover:text-rose-300 flex items-center gap-2 transition-colors cursor-pointer font-bold"
                     >
-                      <LogOut className="w-4 h-4 text-rose-400" />
+                      <SignOut className="w-4 h-4 text-rose-400" />
                       <span>Đăng Xuất Khỏi Hệ Thống</span>
                     </button>
                   </div>
@@ -862,9 +877,8 @@ export default function Navbar({
           ) : (
             <button
               onClick={onOpenAuth}
-              className="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-500/20 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="h-9 px-3.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center transition-colors cursor-pointer shrink-0"
             >
-              <User className="w-3.5 h-3.5" />
               <span>Đăng Nhập</span>
             </button>
           )}
@@ -881,8 +895,8 @@ export default function Navbar({
               onClick={() => (onOpenShop ? onOpenShop() : !user && onOpenAuth?.())}
               className="snap-start h-8 px-2.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap shrink-0 bg-gradient-to-r from-amber-500/20 to-cyan-500/15 text-amber-300 border border-amber-500/40 flex items-center gap-1 cursor-pointer"
             >
-              <Gem className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{user ? `${(user.spirit_stones || 0).toLocaleString('vi-VN')} 💎` : 'Tiệm 💎'}</span>
+              <Diamond weight="fill" className="w-3.5 h-3.5 text-amber-400" />
+              <span>{user ? `${(user.spirit_stones || 0).toLocaleString('vi-VN')} LT` : 'Tiệm'}</span>
             </button>
           )}
 
@@ -925,7 +939,7 @@ export default function Navbar({
               onClick={onOpenReleaseSchedule}
               className="snap-start h-8 px-2.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 bg-[#161F30] text-blue-300 border border-slate-700/80 flex items-center gap-1 cursor-pointer"
             >
-              <Calendar className="w-3.5 h-3.5 text-blue-400" />
+              <CalendarBlank className="w-3.5 h-3.5 text-blue-400" />
               <span>Lịch Truyện</span>
             </button>
           )}
@@ -936,7 +950,7 @@ export default function Navbar({
               onClick={onOpenChatGroups}
               className="snap-start h-8 px-2.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 bg-blue-600/20 text-blue-200 border border-blue-500/35 flex items-center gap-1 cursor-pointer"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-blue-400" />
+              <ChatCircle className="w-3.5 h-3.5 text-blue-400" />
               <span>Nhóm Chat</span>
             </button>
           )}
@@ -958,7 +972,7 @@ export default function Navbar({
               onClick={onOpenFindBook}
               className="snap-start h-8 px-2.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 bg-[#161F30] text-emerald-300 border border-slate-700/80 flex items-center gap-1 cursor-pointer"
             >
-              <SearchCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <MagnifyingGlass className="w-3.5 h-3.5 text-emerald-400" />
               <span>Nhờ Tìm Sách</span>
             </button>
           )}

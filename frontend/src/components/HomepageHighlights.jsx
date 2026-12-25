@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Zap, Clock, Sparkles, BookOpen, ShoppingBag, Flame, ChevronRight, Heart
-} from 'lucide-react';
+import { Lightning, Clock, BookOpenText, ShoppingBag, CaretRight, Heart } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 
 function formatCountdown(sec) {
@@ -21,14 +19,15 @@ export default function HomepageHighlights({
   onAddToCart,
 }) {
   const [poolBooks, setPoolBooks] = useState([]);
-  const [secondsLeft, setSecondsLeft] = useState(() => {
-    // Countdown to the end of the current 2-hour Golden Hour slot
-    const now = new Date();
-    const secsInSlot = (now.getHours() % 2) * 3600 + now.getMinutes() * 60 + now.getSeconds();
-    return 7200 - secsInSlot;
-  });
+  const [secondsLeft, setSecondsLeft] = useState(7200);
 
   useEffect(() => {
+    const syncSlot = () => {
+      const now = new Date();
+      const secsInSlot = (now.getHours() % 2) * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      return 7200 - secsInSlot;
+    };
+    setSecondsLeft(syncSlot());
     const t = setInterval(() => {
       setSecondsLeft((prev) => (prev > 1 ? prev - 1 : 7200));
     }, 1000);
@@ -120,21 +119,19 @@ export default function HomepageHighlights({
       {/* 1. FLASH SALE GIỜ VÀNG SĂN MANGA */}
       {/* ================================================================ */}
       {flashSaleBooks.length > 0 && (
-        <section className="rounded-3xl bg-gradient-to-br from-[#1b1124] via-[#131B2E] to-[#1a1326] border border-rose-500/35 p-5 sm:p-6 shadow-2xl relative overflow-hidden">
-          <div className="absolute -right-12 -top-12 w-56 h-56 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute left-1/4 -bottom-16 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+        <section className="rounded-2xl bg-[#151821] border border-[#252A36] p-5 sm:p-6 shadow-sm relative overflow-hidden">
 
           {/* Header */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/30 animate-pulse">
-                <Zap className="w-5 h-5 fill-white" />
+              <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400">
+                <Lightning weight="fill" className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2 tracking-tight">
-                  <span>FLASH SALE GIỜ VÀNG SĂN MANGA</span>
-                  <span className="px-2 py-0.5 text-[10px] font-black rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                    -20% HOT
+                <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2 tracking-tight">
+                  <span>Flash Sale Giờ Vàng</span>
+                  <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                    -20%
                   </span>
                 </h2>
                 <p className="text-xs text-slate-400">
@@ -144,36 +141,47 @@ export default function HomepageHighlights({
             </div>
 
             {/* Live Countdown Box */}
-            <div className="flex items-center gap-2 bg-slate-950/80 px-3.5 py-2 rounded-2xl border border-rose-500/30">
+            <div className="flex items-center gap-2 bg-[#1B1F2B] px-3.5 py-2 rounded-xl border border-[#252A36]">
               <Clock className="w-4 h-4 text-rose-400" />
-              <span className="text-[11px] font-bold text-slate-300 hidden sm:inline">Kết thúc sau:</span>
-              <div className="flex items-center gap-1 font-mono font-black text-xs">
-                <span className="px-2 py-1 rounded-lg bg-rose-600 text-white shadow">{h}</span>
+              <span className="text-[11px] font-medium text-slate-300 hidden sm:inline">Kết thúc sau:</span>
+              <div className="flex items-center gap-1 font-mono font-bold text-xs">
+                <span className="px-2 py-1 rounded-md bg-rose-600 text-white">{h}</span>
                 <span className="text-rose-400">:</span>
-                <span className="px-2 py-1 rounded-lg bg-rose-600 text-white shadow">{m}</span>
+                <span className="px-2 py-1 rounded-md bg-rose-600 text-white">{m}</span>
                 <span className="text-rose-400">:</span>
-                <span className="px-2 py-1 rounded-lg bg-rose-600 text-white shadow">{r}</span>
+                <span className="px-2 py-1 rounded-md bg-rose-600 text-white">{r}</span>
               </div>
             </div>
           </div>
 
           {/* 4 Flash Sale Cards */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {flashSaleBooks.map((b) => {
               const soldPct = Math.round((b.soldCount / b.quota) * 100);
               return (
                 <div
                   key={b.id}
-                  className="group bg-slate-900/80 hover:bg-slate-900 rounded-2xl border border-slate-700/80 hover:border-rose-500/50 p-3 flex flex-col justify-between gap-3 transition-all shadow-md"
+                  className="group bg-[#1B1F2B] hover:border-rose-500/40 hover:shadow-lg rounded-xl border border-[#252A36] p-3 flex flex-col justify-between gap-3 transition-all duration-200"
                 >
                   <div className="flex gap-3">
                     <div
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Xem chi tiết ${b.title}`}
                       onClick={() => onSelectBook && onSelectBook(b)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectBook && onSelectBook(b);
+                        }
+                      }}
                       className="relative w-20 h-28 rounded-xl overflow-hidden shrink-0 border border-white/10 cursor-pointer bg-slate-950"
                     >
                       <img
                         src={getImageUrl(b.cover_image)}
                         alt={b.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[9px] font-black shadow">
@@ -186,11 +194,14 @@ export default function HomepageHighlights({
                         <div className="text-[10px] font-bold text-amber-400 truncate">
                           {b.category?.name || 'Manga Hot'}
                         </div>
-                        <h3
-                          onClick={() => onSelectBook && onSelectBook(b)}
-                          className="text-xs font-extrabold text-white line-clamp-2 hover:text-rose-300 cursor-pointer mt-0.5"
-                        >
-                          {b.title}
+                        <h3 className="text-xs font-extrabold text-white line-clamp-2 mt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => onSelectBook && onSelectBook(b)}
+                            className="text-left w-full hover:text-rose-300 transition-colors cursor-pointer"
+                          >
+                            {b.title}
+                          </button>
                         </h3>
                         <p className="text-[10px] text-slate-400 truncate mt-0.5">{b.author}</p>
                       </div>
@@ -208,13 +219,13 @@ export default function HomepageHighlights({
 
                   {/* Progress Bar "Đã bán X/20 suất" */}
                   <div className="space-y-2">
-                    <div data-keep-dark="true" className="relative w-full h-4 rounded-full bg-rose-950/90 border border-rose-500/30 overflow-hidden">
+                    <div className="flash-progress-track relative w-full h-4 rounded-full bg-rose-950/80 border border-rose-500/25 overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 rounded-full transition-all"
+                        className="h-full bg-rose-600 rounded-full transition-all"
                         style={{ width: `${soldPct}%` }}
                       />
-                      <div className="absolute inset-0 flex items-center justify-center text-[10px] font-black text-white drop-shadow">
-                        🔥 Đã bán {b.soldCount}/{b.quota} suất
+                      <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white">
+                        Đã bán {b.soldCount}/{b.quota} suất
                       </div>
                     </div>
 
@@ -222,23 +233,23 @@ export default function HomepageHighlights({
                       <button
                         type="button"
                         onClick={() => onOpenFlipbook && onOpenFlipbook(b)}
-                        className="flex-1 py-1.5 px-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                        className="flex-1 py-1.5 px-2 rounded-lg bg-[#151821] hover:bg-slate-800 border border-[#252A36] text-slate-200 text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
                       >
-                        <BookOpen className="w-3 h-3" /> Đọc Thử 3D
+                        <BookOpenText className="w-3 h-3" /> Đọc thử
                       </button>
                       {!user || user.role === 'reader' ? (
                         <button
                           type="button"
                           onClick={() => onAddToCart && onAddToCart(b)}
-                          className="flex-1 py-1.5 px-2 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 shadow cursor-pointer"
+                          className="flex-1 py-1.5 px-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
                         >
-                          <ShoppingBag className="w-3 h-3" /> Săn Ngay
+                          <ShoppingBag className="w-3 h-3" /> Săn ngay
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => onSelectBook && onSelectBook(b)}
-                          className="flex-1 py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/30 text-amber-300 text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
+                          className="flex-1 py-1.5 px-2 rounded-lg bg-[#151821] hover:bg-slate-800 border border-[#252A36] text-amber-300 text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
                         >
                           Quản lý
                         </button>
@@ -256,20 +267,15 @@ export default function HomepageHighlights({
       {/* 2. GỢI Ý RIÊNG THEO GU ĐỌC CỦA BẠN */}
       {/* ================================================================ */}
       {recommendedBooks.length > 0 && (
-        <section className="rounded-3xl bg-[#11192B] border border-cyan-500/25 p-5 sm:p-6 shadow-xl">
+        <section className="rounded-2xl bg-[#151821] border border-[#252A36] p-5 sm:p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/25 to-indigo-500/25 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
-                  Gợi Ý Riêng Theo Gu Đọc Của Bạn
-                </h2>
-                <p className="text-xs text-cyan-300/90 flex items-center gap-1">
-                  <Heart className="w-3 h-3 fill-cyan-400 text-cyan-400" /> {reasonLabel}
-                </p>
-              </div>
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                Gợi Ý Theo Gu Đọc Của Bạn
+              </h2>
+              <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+                <Heart weight="fill" className="w-3.5 h-3.5 text-amber-500" /> {reasonLabel}
+              </p>
             </div>
           </div>
 
@@ -277,32 +283,44 @@ export default function HomepageHighlights({
             {recommendedBooks.map((b) => (
               <div
                 key={b.id}
-                className="group bg-slate-900/70 hover:bg-slate-900 rounded-2xl border border-slate-800 hover:border-cyan-500/40 p-3 flex items-center gap-3 transition-all cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={`Xem chi tiết ${b.title}`}
+                className="group bg-[#1B1F2B] rounded-xl border border-[#252A36] hover:border-amber-500/40 hover:shadow-md p-3 flex items-center gap-3 transition-all duration-200 cursor-pointer"
                 onClick={() => onSelectBook && onSelectBook(b)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectBook && onSelectBook(b);
+                  }
+                }}
               >
                 <img
                   src={getImageUrl(b.cover_image)}
                   alt={b.title}
-                  className="w-14 h-20 object-cover rounded-xl border border-white/10 shrink-0 group-hover:scale-105 transition-transform"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-14 h-20 object-cover rounded-lg border border-white/10 shrink-0"
                 />
                 <div className="flex-1 min-w-0 space-y-1">
-                  <div className="text-[10px] font-bold text-cyan-400 truncate">{b.category?.name || 'Đề xuất'}</div>
-                  <h3 className="text-xs font-extrabold text-white line-clamp-2 group-hover:text-cyan-300">
+                  <div className="text-[10px] font-semibold text-amber-400 truncate">{b.category?.name || 'Đề xuất'}</div>
+                  <h3 className="text-xs font-bold text-white line-clamp-2 group-hover:text-amber-300 transition-colors">
                     {b.title}
                   </h3>
                   <div className="flex items-center justify-between pt-0.5">
-                    <span className="text-[11px] font-black text-amber-300">
+                    <span className="text-[11px] font-bold text-rose-400">
                       {Number(b.sale_price || 0).toLocaleString('vi-VN')}đ
                     </span>
                     <button
                       type="button"
+                      aria-label={`Đọc thử 3D ${b.title}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (onOpenFlipbook) onOpenFlipbook(b);
                       }}
-                      className="px-2 py-0.5 rounded-lg bg-blue-600/25 hover:bg-blue-600/40 text-blue-300 text-[10px] font-bold flex items-center gap-0.5 cursor-pointer"
+                      className="px-2 py-0.5 rounded-md bg-[#151821] hover:bg-slate-800 border border-[#252A36] text-slate-300 text-[10px] font-semibold flex items-center gap-0.5 cursor-pointer transition-colors"
                     >
-                      3D <ChevronRight className="w-3 h-3" />
+                      3D <CaretRight className="w-3 h-3" />
                     </button>
                   </div>
                 </div>

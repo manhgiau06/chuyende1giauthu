@@ -1,8 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  X, User, Phone, MapPin, CheckCircle, Sparkles, Gem, ShoppingBag,
-  Lock, KeyRound, Eye, EyeOff, ShieldCheck, Camera, Link2, Trash2, Crown, Wand2
-} from 'lucide-react';
+import { X, User, Phone, MapPin, CheckCircle, Diamond, ShoppingBag, Lock, Key, Eye, EyeSlash, ShieldCheck, Camera, LinkSimple, Trash, Crown, MagicWand, Package } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 import VirtualCharacterStage from './VirtualCharacterStage';
@@ -204,9 +201,9 @@ export default function UserProfileModal({
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
-        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer">
+        <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer" aria-label="Đóng">
           <X className="w-6 h-6" />
         </button>
 
@@ -248,7 +245,7 @@ export default function UserProfileModal({
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <KeyRound className="w-3.5 h-3.5" /> Đổi Mật Khẩu
+            <Key className="w-3.5 h-3.5" /> Đổi Mật Khẩu
           </button>
         </div>
 
@@ -306,7 +303,7 @@ export default function UserProfileModal({
                   onClick={() => setShowUrlInput((v) => !v)}
                   className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                 >
-                  <Link2 className="w-3.5 h-3.5" /> Dán Link Ảnh
+                  <LinkSimple className="w-3.5 h-3.5" /> Dán Link Ảnh
                 </button>
                 {avatarPreview && (
                   <button
@@ -315,7 +312,7 @@ export default function UserProfileModal({
                     className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                     title="Gỡ ảnh đại diện"
                   >
-                    <Trash2 className="w-3.5 h-3.5" /> Gỡ
+                    <Trash className="w-3.5 h-3.5" /> Gỡ
                   </button>
                 )}
               </div>
@@ -365,10 +362,10 @@ export default function UserProfileModal({
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                       isReader
                         ? 'bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40'
-                        : 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 shadow-md'
+                        : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
                     }`}
                   >
-                    {isReader ? <Sparkles className="w-3.5 h-3.5" /> : <Crown className="w-3.5 h-3.5" />}
+                    {isReader ? <Package className="w-3.5 h-3.5" /> : <Crown className="w-3.5 h-3.5" />}
                     {isReader ? 'Tủ Đồ Đã Sở Hữu' : 'Đổi Khung & Danh Hiệu (Mở Khóa 100%)'}
                   </button>
                 )}
@@ -381,32 +378,32 @@ export default function UserProfileModal({
                   <div className="w-full p-3 bg-slate-900/90 rounded-xl border border-slate-700/80 space-y-1.5 mt-1">
                     <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5">
-                        <span>{prog.icon}</span>
+                        {prog.icon && <span>{prog.icon}</span>}
                         <span className="font-bold text-white">Cấp {user?.level || 1}:</span>
-                        <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full border ${prog.badgeClass}`}>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${prog.badgeClass}`}>
                           {prog.title}
                         </span>
                       </div>
                       {isReader ? (
                         <span className="text-[11px] font-mono text-amber-400 font-bold flex items-center gap-1">
-                          <Gem className="w-3 h-3 text-cyan-400" />
+                          <Diamond weight="fill" className="w-3 h-3 text-amber-400" />
                           {(user?.spirit_stones || 0).toLocaleString('vi-VN')} Linh Thạch
                         </span>
                       ) : (
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                          👑 Đặc Quyền Mở Khóa Toàn Bộ
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          Đặc Quyền Mở Khóa Toàn Bộ
                         </span>
                       )}
                     </div>
-                    <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div className="w-full h-1.5 bg-[#0E1015] rounded-full overflow-hidden border border-[#252A36]">
                       <div
-                        className="h-full bg-gradient-to-r from-amber-500 to-indigo-500 rounded-full transition-all duration-500"
+                        className="h-full bg-amber-500 rounded-full transition-all duration-300"
                         style={{ width: `${prog.percent}%` }}
                       />
                     </div>
-                    <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-                      <span>{prog.currentExp} XP</span>
-                      <span>{prog.nextExp} XP (để đột phá)</span>
+                    <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                      <span>{prog.currentExp.toLocaleString('vi-VN')} XP</span>
+                      <span>{prog.nextExp.toLocaleString('vi-VN')} XP (để đột phá)</span>
                     </div>
                   </div>
                 );
@@ -423,7 +420,7 @@ export default function UserProfileModal({
                 />
                 <div className="flex-1 text-center sm:text-left space-y-1.5 min-w-0">
                   <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-400/35 text-[10px] font-extrabold">
-                    <Wand2 className="w-3 h-3" /> Nhân Vật Ảo Chibi 7 Lớp
+                    <MagicWand className="w-3 h-3" /> Nhân Vật Ảo Chibi 7 Lớp
                   </div>
                   <div className="text-sm font-extrabold text-white truncate">
                     {virtualChar?.nickname || user?.name || 'Hộ Pháp Tri Thức'}
@@ -438,10 +435,10 @@ export default function UserProfileModal({
                         onClose?.();
                         onOpenVirtualCharacter();
                       }}
-                      className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-xs font-extrabold shadow-md shadow-violet-500/25 transition cursor-pointer"
+                      className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
                     >
-                      <Wand2 className="w-3.5 h-3.5" />
-                      <span>{isReader ? 'Phòng Thử Đồ & Mua Đồ 💎' : 'Thay Đồ Nhân Vật (Mở Khóa 100%)'}</span>
+                      <MagicWand className="w-3.5 h-3.5" />
+                      <span>{isReader ? 'Phòng Thử Đồ & Mua Đồ' : 'Thay Đồ Nhân Vật (Mở Khóa 100%)'}</span>
                     </button>
                   )}
                 </div>
@@ -451,13 +448,13 @@ export default function UserProfileModal({
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">Họ và tên</label>
               <div className="relative">
-                <User className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="input-field pl-9 text-sm"
+                  className="input-field pl-10 pr-3.5 py-2.5 text-sm"
                   placeholder="Nhập tên của bạn"
                 />
               </div>
@@ -466,12 +463,12 @@ export default function UserProfileModal({
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">Số điện thoại</label>
               <div className="relative">
-                <Phone className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="input-field pl-9 text-sm"
+                  className="input-field pl-10 pr-3.5 py-2.5 text-sm"
                   placeholder="Nhập số điện thoại"
                 />
               </div>
@@ -480,12 +477,12 @@ export default function UserProfileModal({
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">Địa chỉ nhận sách</label>
               <div className="relative">
-                <MapPin className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="input-field pl-9 text-sm"
+                  className="input-field pl-10 pr-3.5 py-2.5 text-sm"
                   placeholder="Số nhà, đường, phường/xã..."
                 />
               </div>
@@ -497,7 +494,7 @@ export default function UserProfileModal({
                 type="email"
                 disabled
                 value={user.email || ''}
-                className="input-field text-sm bg-slate-900/50 text-slate-500 cursor-not-allowed border-slate-800"
+                className="input-field px-3.5 py-2.5 text-sm bg-[#12151E] text-slate-500 cursor-not-allowed border-[#252A36]"
               />
             </div>
 
@@ -531,21 +528,21 @@ export default function UserProfileModal({
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">Mật khẩu hiện tại</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 <input
                   type={showPwd ? 'text' : 'password'}
                   required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="input-field pl-9 pr-10 text-sm"
+                  className="input-field pl-10 pr-10 py-2.5 text-sm"
                   placeholder="Nhập mật khẩu đang sử dụng"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPwd((v) => !v)}
-                  className="absolute right-3 top-2.5 text-slate-400 hover:text-white cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
                 >
-                  {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPwd ? <EyeSlash className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -553,14 +550,14 @@ export default function UserProfileModal({
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">Mật khẩu mới</label>
               <div className="relative">
-                <KeyRound className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 <input
                   type={showPwd ? 'text' : 'password'}
                   required
                   minLength={6}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="input-field pl-9 text-sm"
+                  className="input-field pl-10 pr-3.5 py-2.5 text-sm"
                   placeholder="Tối thiểu 6 ký tự"
                 />
               </div>
@@ -582,14 +579,14 @@ export default function UserProfileModal({
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1">Xác nhận mật khẩu mới</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 <input
                   type={showPwd ? 'text' : 'password'}
                   required
                   minLength={6}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="input-field pl-9 text-sm"
+                  className="input-field pl-10 pr-3.5 py-2.5 text-sm"
                   placeholder="Nhập lại mật khẩu mới"
                 />
               </div>
@@ -606,7 +603,7 @@ export default function UserProfileModal({
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-sm transition shadow-lg shadow-indigo-500/20 disabled:opacity-50 cursor-pointer"
+                className="flex-1 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {loading ? 'Đang cập nhật...' : 'Cập Nhật Mật Khẩu'}
               </button>

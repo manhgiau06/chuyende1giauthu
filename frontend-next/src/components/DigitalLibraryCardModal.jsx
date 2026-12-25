@@ -1,9 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import {
-  X, Printer, Copy, Check, ShieldCheck, Sparkles, BookOpen,
-  RotateCw, Gem, Wifi, Award, QrCode
-} from 'lucide-react';
+import { X, Printer, Copy, Check, ShieldCheck, BookOpenText, ArrowClockwise, Diamond, WifiHigh, Medal, QrCode } from '@phosphor-icons/react';
 import { QRCodeSVG } from 'qrcode.react';
 import { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
@@ -16,7 +13,7 @@ function getVipCardTier(user) {
       key: 'supreme',
       name: 'CHÍ TÔN',
       engName: 'SUPREME VIP',
-      icon: '👑',
+      icon: '',
       borrowLimit: '10 cuốn / 30 ngày',
       renewLimit: '03 lần (+7 ngày/lần)',
       perk: 'Ưu tiên giữ sách 72h & Freeship toàn quốc',
@@ -32,10 +29,10 @@ function getVipCardTier(user) {
       key: 'gold',
       name: 'HOÀNG KIM',
       engName: 'GOLD MEMBER',
-      icon: '🥇',
+      icon: '',
       borrowLimit: '7 cuốn / 21 ngày',
       renewLimit: '02 lần (+7 ngày/lần)',
-      perk: 'Ưu tiên đặt trước sách hot & Quà sinh nhật 💎',
+      perk: 'Ưu tiên đặt trước sách hot & Quà sinh nhật LT',
       frontBg: 'from-[#422006] via-[#854d0e] to-[#713f12]',
       backBg: 'from-[#2e1705] via-[#5c360a] to-[#1c1004]',
       borderClass: 'border-yellow-400/60 shadow-[0_0_35px_rgba(234,179,8,0.25)]',
@@ -48,7 +45,7 @@ function getVipCardTier(user) {
       key: 'silver',
       name: 'BẠC',
       engName: 'SILVER ELITE',
-      icon: '🥈',
+      icon: '',
       borrowLimit: '5 cuốn / 14 ngày',
       renewLimit: '02 lần (+7 ngày/lần)',
       perk: 'Tích điểm +10% EXP khi đọc thử & đánh giá',
@@ -63,7 +60,7 @@ function getVipCardTier(user) {
     key: 'bronze',
     name: 'ĐỒNG',
     engName: 'BRONZE READER',
-    icon: '🥉',
+    icon: '',
     borrowLimit: '3 cuốn / 14 ngày',
     renewLimit: '01 lần (+7 ngày)',
     perk: 'Mượn miễn phí & Đọc thử Sách Lật 3D không giới hạn',
@@ -120,19 +117,19 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
       <div className="glass-panel w-full max-w-xl p-6 relative bg-[#0F172A] border border-slate-700/80 shadow-2xl text-slate-100 max-h-[92vh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-white bg-[#161F30] hover:bg-slate-800 p-1.5 rounded-full transition-all cursor-pointer print:hidden"
-        >
+         aria-label="Đóng">
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Title */}
         <div className="text-center mb-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-950/80 text-indigo-300 border border-indigo-600/50 rounded-full text-xs font-bold mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" /> THẺ TỪ 3D HOLOGRAM VIP
+             THẺ TỪ 3D HOLOGRAM VIP
           </div>
           <h2 className="text-2xl font-black text-white tracking-tight">Thẻ Thư Viện Số 4.0</h2>
           <p className="text-xs text-slate-400">Di chuột để nghiêng ánh hologram · Bấm trực tiếp vào thẻ để lật 2 mặt</p>
@@ -182,7 +179,7 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
               <div className="relative z-10 flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-inner">
-                    <BookOpen className="w-5 h-5 text-white" />
+                    <BookOpenText className="w-5 h-5 text-white" />
                   </div>
                   <div>
                     <div className="text-[11px] font-black tracking-wider uppercase text-white">
@@ -200,7 +197,7 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
                   >
                     {tier.icon} HẠNG {tier.name}
                   </span>
-                  <Wifi className="w-4 h-4 text-white/60 rotate-90" />
+                  <WifiHigh className="w-4 h-4 text-white/60 rotate-90" />
                 </div>
               </div>
 
@@ -225,7 +222,7 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
                   {/* Active Glowing Title Badge */}
                   {user.active_title_name ? (
                     <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-black/45 border border-amber-400/50 text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.3)]">
-                      <span>{user.active_title_icon || '✨'}</span>
+                      {user.active_title_icon && <span>{user.active_title_icon}</span>}
                       <span className={user.active_title_color || 'text-amber-300'}>{user.active_title_name}</span>
                     </div>
                   ) : (
@@ -268,7 +265,7 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
                     <div className="text-right">
                       <div className="text-[9px] uppercase text-white/60 font-mono">LINH THẠCH</div>
                       <div className="text-xs font-black text-cyan-300 flex items-center justify-end gap-1">
-                        <Gem className="w-3 h-3" /> {(user.spirit_stones || 0).toLocaleString('vi-VN')}
+                        <Diamond className="w-3 h-3" /> {(user.spirit_stones || 0).toLocaleString('vi-VN')}
                       </div>
                     </div>
                   ) : (
@@ -317,7 +314,7 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
 
                 <div className="flex-1 min-w-0 space-y-2 text-[11px]">
                   <div className="font-extrabold text-amber-300 uppercase tracking-wider flex items-center gap-1 text-xs">
-                    <Award className="w-3.5 h-3.5" /> Đặc Quyền Hạng {tier.name}
+                    <Medal className="w-3.5 h-3.5" /> Đặc Quyền Hạng {tier.name}
                   </div>
                   <ul className="space-y-1 text-slate-200 leading-snug">
                     <li>• Hạn mức mượn: <strong className="text-white">{tier.borrowLimit}</strong></li>
@@ -352,7 +349,7 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
             onClick={() => setIsFlipped((f) => !f)}
             className="px-4 py-1.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-indigo-300 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
           >
-            <RotateCw className={`w-3.5 h-3.5 transition-transform duration-500 ${isFlipped ? 'rotate-180' : ''}`} />
+            <ArrowClockwise className={`w-3.5 h-3.5 transition-transform duration-500 ${isFlipped ? 'rotate-180' : ''}`} />
             {isFlipped ? 'Lật Về Mặt Trước (Avatar & Hạng VIP)' : 'Lật Mặt Sau (Mã QR Quét Quầy & Đặc Quyền)'}
           </button>
         </div>
@@ -368,7 +365,7 @@ export default function DigitalLibraryCardModal({ isOpen, onClose, user }) {
           <div className="flex items-center justify-between">
             <span className="font-semibold text-slate-400">Trạng thái thẻ:</span>
             <span className="text-emerald-400 font-bold flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Đang hoạt động
+              <span className="w-2 h-2 rounded-full bg-emerald-500" /> Đang hoạt động
             </span>
           </div>
           <div className="flex items-center justify-between">

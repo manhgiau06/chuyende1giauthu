@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Sparkles, Check, Flame, Gift, ScrollText, Gem, RefreshCw } from 'lucide-react';
+import { X, Check, Flame, Gift, Scroll, Diamond, ArrowsClockwise } from '@phosphor-icons/react';
 import api from '../api';
 import { calculateLevelProgress } from '../utils/gamification';
 
@@ -102,13 +102,13 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
   const claimableCount = quests.filter((q) => q.completed && !q.claimed).length;
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="relative w-full max-w-xl bg-[#0F172A] border border-amber-500/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-amber-600/30 via-slate-900 to-indigo-950/60 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-slate-950 text-xl font-black shadow-lg shadow-amber-500/30">
-              ⚡
+              
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -125,7 +125,7 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
-          >
+           aria-label="Đóng">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -146,9 +146,9 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
               activeTab === 'quests' ? 'border-cyan-400 text-cyan-300' : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
-            <ScrollText className="w-3.5 h-3.5 text-cyan-400" /> Nhiệm Vụ Ngày
+            <Scroll className="w-3.5 h-3.5 text-cyan-400" /> Nhiệm Vụ Ngày
             {claimableCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black animate-pulse">
+              <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black">
                 {claimableCount}
               </span>
             )}
@@ -165,8 +165,8 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
                 <span className="text-slate-400">({progress.title})</span>
               </div>
               <div className="flex items-center gap-1.5 font-mono text-xs text-amber-300 font-bold">
-                <Gem className="w-3.5 h-3.5 text-cyan-400" />
-                <span>{(user?.spirit_stones || 0).toLocaleString('vi-VN')} 💎</span>
+                <Diamond className="w-3.5 h-3.5 text-cyan-400" />
+                <span>{(user?.spirit_stones || 0).toLocaleString('vi-VN')} LT</span>
               </div>
             </div>
 
@@ -236,7 +236,7 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
                             <Gift className={`w-4 h-4 ${item.special ? 'text-rose-400' : 'text-amber-400'}`} />
                           )}
                         </div>
-                        <span className="text-[9px] font-mono font-bold text-amber-300">+{item.stones}💎</span>
+                        <span className="text-[9px] font-mono font-bold text-amber-300">+{item.stones} LT</span>
                       </div>
                     );
                   })}
@@ -257,11 +257,11 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
                   'Đang hấp thụ linh khí...'
                 ) : isCheckedInToday ? (
                   <>
-                    <Check className="w-5 h-5" /> Đã Báo Danh Hôm Nay — Xem Tab Nhiệm Vụ Để Nhận Thêm 💎!
+                    <Check className="w-5 h-5" /> Đã Báo Danh Hôm Nay — Xem Tab Nhiệm Vụ Để Nhận Thêm LT!
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-5 h-5" /> Báo Danh Nhận Tu Vi & Linh Thạch Ngay
+                     Báo Danh Nhận Tu Vi & Linh Thạch Ngay
                   </>
                 )}
               </button>
@@ -271,7 +271,7 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
             <div className="space-y-2.5">
               {loadingQuests ? (
                 <div className="py-10 flex flex-col items-center justify-center text-slate-400 gap-2">
-                  <RefreshCw className="w-6 h-6 text-cyan-400 animate-spin" />
+                  <ArrowsClockwise className="w-6 h-6 text-cyan-400 animate-spin" />
                   <span className="text-xs">Đang kiểm tra tiến độ tu luyện...</span>
                 </div>
               ) : (
@@ -294,7 +294,7 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
                         <div className="font-bold text-xs sm:text-sm text-white truncate">{q.title}</div>
                         <p className="text-[11px] text-slate-400 line-clamp-1">{q.desc}</p>
                         <div className="flex items-center gap-2 mt-1 text-[10px] font-mono font-bold">
-                          <span className="text-amber-300">+{q.reward_stones} 💎</span>
+                          <span className="text-amber-300">+{q.reward_stones} LT</span>
                           <span className="text-indigo-300">+{q.reward_exp} EXP</span>
                         </div>
                       </div>

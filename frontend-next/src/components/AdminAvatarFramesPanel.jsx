@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Check, X, Sparkles, Upload, Eye, Image as ImageIcon, RefreshCw, Gem } from 'lucide-react';
+import { Plus, PencilSimple, Trash, Check, X, UploadSimple, Eye, Image, ArrowsClockwise, Diamond } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 
@@ -158,7 +158,7 @@ export default function AdminAvatarFramesPanel() {
       await api.put(`/avatar-frames/${frame.id}`, {
         price_stones: newPrice
       });
-      showFeedback('success', `Đã đổi giá Khung "${frame.name}" thành ${newPrice} 💎!`);
+      showFeedback('success', `Đã đổi giá Khung "${frame.name}" thành ${newPrice} LT!`);
       setQuickEditId(null);
       fetchFrames();
     } catch (err) {
@@ -191,7 +191,7 @@ export default function AdminAvatarFramesPanel() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 bg-[#131B2E] border border-slate-700/80 rounded-2xl">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center text-slate-950 font-bold shadow-md">
-            <Sparkles className="w-5 h-5" />
+            
           </div>
           <div>
             <h3 className="font-bold text-white text-base">Quản Lý Khung Viền Avatar</h3>
@@ -206,8 +206,8 @@ export default function AdminAvatarFramesPanel() {
             onClick={fetchFrames}
             className="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 transition-colors cursor-pointer"
             title="Làm mới"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+           aria-label="Làm mới">
+            <ArrowsClockwise className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             onClick={handleOpenCreate}
@@ -300,7 +300,7 @@ export default function AdminAvatarFramesPanel() {
                             step="10"
                             value={quickEditPrice}
                             onChange={(e) => setQuickEditPrice(e.target.value)}
-                            className="w-20 px-2 py-0.5 rounded bg-slate-950 border border-amber-400 text-xs font-bold text-amber-300 focus:outline-none"
+                            className="w-20 px-2 py-0.5 rounded bg-slate-950 border border-amber-400 text-xs font-bold text-amber-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                             autoFocus
                           />
                           <button
@@ -321,8 +321,8 @@ export default function AdminAvatarFramesPanel() {
                       ) : (
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1">
-                            <Gem className="w-3.5 h-3.5 text-cyan-400" />
-                            {Number(frame.price_stones) === 0 ? 'Miễn phí (0 💎)' : `${frame.price_stones} 💎`}
+                            <Diamond className="w-3.5 h-3.5 text-cyan-400" />
+                            {Number(frame.price_stones) === 0 ? 'Miễn phí (0 LT)' : `${frame.price_stones} LT`}
                           </span>
                           <button
                             onClick={() => {
@@ -347,13 +347,13 @@ export default function AdminAvatarFramesPanel() {
                       onClick={() => handleOpenEdit(frame)}
                       className="px-2.5 py-1.5 bg-slate-800 hover:bg-blue-900/50 text-slate-300 hover:text-blue-300 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                     >
-                      <Edit2 className="w-3.5 h-3.5" /> Sửa
+                      <PencilSimple className="w-3.5 h-3.5" /> Sửa
                     </button>
                     <button
                       onClick={() => handleDelete(frame)}
                       className="px-2.5 py-1.5 bg-slate-800 hover:bg-rose-950/80 text-slate-400 hover:text-rose-400 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> Xóa
+                      <Trash className="w-3.5 h-3.5" /> Xóa
                     </button>
                   </div>
                 </div>
@@ -370,7 +370,7 @@ export default function AdminAvatarFramesPanel() {
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-[#131B2E]">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+                
                 <h3 className="font-bold text-white text-base">
                   {editingFrame ? `Chỉnh Sửa Khung: ${editingFrame.name}` : 'Thêm Khung Viền Avatar Mới'}
                 </h3>
@@ -427,7 +427,7 @@ export default function AdminAvatarFramesPanel() {
                 {/* File Upload Button */}
                 <div className="flex items-center gap-2">
                   <label className="flex-1 px-3 py-2 bg-slate-900 border border-dashed border-slate-600 hover:border-blue-500 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors text-slate-300 hover:text-white">
-                    <Upload className="w-4 h-4 text-blue-400" />
+                    <UploadSimple className="w-4 h-4 text-blue-400" />
                     <span>{imageFile ? `Đã chọn: ${imageFile.name}` : 'Tải lên tệp ảnh từ máy tính'}</span>
                     <input
                       type="file"
@@ -468,7 +468,7 @@ export default function AdminAvatarFramesPanel() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-amber-300 font-bold mb-1">
-                    Giá Bán Linh Thạch (💎)
+                    Giá Bán Linh Thạch
                   </label>
                   <input
                     type="number"
