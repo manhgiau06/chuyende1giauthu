@@ -97,6 +97,25 @@ export default function App() {
   const [isChatGroupsOpen, setIsChatGroupsOpen] = useState(false);
   const [isVirtualCharacterOpen, setIsVirtualCharacterOpen] = useState(false);
   const [characterRefreshKey, setCharacterRefreshKey] = useState(0);
+  const [companionEnabled, setCompanionEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('virtual_companion_enabled');
+      if (saved !== null) return saved !== '0';
+      return localStorage.getItem('virtual_companion_collapsed') !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const handleToggleCompanion = () => {
+    setCompanionEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('virtual_companion_enabled', next ? '1' : '0');
+        localStorage.removeItem('virtual_companion_collapsed');
+      } catch {}
+      return next;
+    });
+  };
   const [flipbookBook, setFlipbookBook] = useState(null);
 
   const handleOpenFlipbook = async (bookOrPartial) => {
@@ -561,12 +580,19 @@ export default function App() {
           onOpenDigitalCard={() => requireLogin('Vui lòng đăng nhập để xem Thẻ Thư Viện Số QR của bạn!', () => setIsDigitalCardOpen(true))}
           onOpenFindBook={() => requireLogin('Vui lòng đăng nhập để gửi yêu cầu nhờ Thủ thư tìm sách!', () => setIsFindBookOpen(true))}
           onOpenAvatarFrames={() => requireLogin('Vui lòng đăng nhập để mở Tủ Đồ Khung Viền & Danh Hiệu!', () => setIsAvatarFrameOpen(true))}
+          onOpenVirtualCharacter={() =>
+            requireLogin('Vui lòng đăng nhập để thay đồ & tùy biến Nhân Vật Ảo của bạn!', () =>
+              setIsVirtualCharacterOpen(true)
+            )
+          }
+          companionEnabled={companionEnabled}
+          onToggleCompanion={handleToggleCompanion}
           onOpenDailyCheckin={() => requireLogin('Vui lòng đăng nhập để điểm danh hàng ngày nhận Linh Thạch!', () => {
             if (user && user.role !== 'reader') return;
             setIsDailyCheckinOpen(true);
           })}
           onOpenReleaseSchedule={() => setIsReleaseScheduleOpen(true)}
-          onOpenShop={() => requireLogin('Vui lòng đăng nhập để vào Tiệm Linh Thạch đổi bảo vật & voucher!', () => {
+          onOpenShop={() => requireLogin('Vui lòng đăng nhập để vào Tiệm Linh Thạch đổi Khung Viền & Danh Hiệu!', () => {
             if (user && user.role !== 'reader') {
               setIsAvatarFrameOpen(true);
               showToast('Tài khoản Quản trị/Thủ thư đã mở khóa miễn phí 100% Khung & Danh Hiệu!');
@@ -1022,7 +1048,6 @@ export default function App() {
             onRemoveFromCart={handleRemoveFromCart}
             onClearCart={() => setCart([])}
             onOpenPayment={handleOpenPayment}
-            onOpenShop={() => setIsShopOpen(true)}
             user={user}
           />
         )}
@@ -1063,6 +1088,8 @@ export default function App() {
             onClose={() => setIsProfileOpen(false)}
             user={user}
             characterRefreshKey={characterRefreshKey}
+            companionEnabled={companionEnabled}
+            onToggleCompanion={handleToggleCompanion}
             onOpenAvatarFrames={() => setIsAvatarFrameOpen(true)}
             onOpenVirtualCharacter={() => setIsVirtualCharacterOpen(true)}
             onOpenShop={() => {
@@ -1277,17 +1304,12 @@ export default function App() {
 
       <ContinueReadingBar onSelectBook={handleOpenFlipbook} />
 
-      {/* Walking Virtual Chibi Companion (bottom-right patrol) */}
+      {/* Walking Virtual Chibi Companion (bottom-right patrol — pure interaction outside) */}
       <Suspense fallback={null}>
         <VirtualCompanionWalker
           user={user}
           characterRefreshKey={characterRefreshKey}
-          isHidden={Boolean(flipbookBook || isVirtualCharacterOpen)}
-          onOpenVirtualCharacter={() =>
-            requireLogin('Vui lòng đăng nhập để tùy biến và mua đồ cho Nhân Vật Ảo của bạn!', () =>
-              setIsVirtualCharacterOpen(true)
-            )
-          }
+          isHidden={Boolean(!companionEnabled || flipbookBook || isVirtualCharacterOpen)}
         />
       </Suspense>
 

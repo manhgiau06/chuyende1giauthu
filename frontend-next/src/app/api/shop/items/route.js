@@ -6,25 +6,22 @@ export async function GET(request) {
   try {
     const user = await getAuthUser(request);
 
-    const [frames, titles, shopVouchers] = await Promise.all([
+    const [frames, titles] = await Promise.all([
       query('SELECT * FROM avatar_frames WHERE is_active = 1 ORDER BY price_stones ASC'),
       query('SELECT * FROM title_badges WHERE is_active = 1 ORDER BY price_stones ASC, id ASC'),
-      query('SELECT * FROM shop_vouchers WHERE is_active = 1 ORDER BY price_stones ASC, id ASC'),
     ]);
 
     let unlockedFrames = [];
     let unlockedTitles = [];
-    let myVouchers = [];
 
     if (user) {
-      const [unlocked, vouchersRows] = await Promise.all([
-        query('SELECT item_type, item_id FROM user_unlocked_items WHERE user_id = ?', [user.id]),
-        query('SELECT * FROM user_vouchers WHERE user_id = ? ORDER BY is_used ASC, id DESC', [user.id]),
-      ]);
+      const unlocked = await query(
+        'SELECT item_type, item_id FROM user_unlocked_items WHERE user_id = ?',
+        [user.id]
+      );
 
       unlockedFrames = unlocked.filter((u) => u.item_type === 'frame').map((u) => u.item_id);
       unlockedTitles = unlocked.filter((u) => u.item_type === 'title').map((u) => u.item_id);
-      myVouchers = vouchersRows.map((uv) => ({ ...uv, is_used: Boolean(uv.is_used) }));
 
       frames.forEach((f) => {
         if (Number(f.price_stones) === 0 && !unlockedFrames.includes(f.id)) unlockedFrames.push(f.id);
@@ -50,13 +47,6 @@ export async function GET(request) {
         is_active: Boolean(t.is_active),
         price_stones: Number(t.price_stones || 0),
       })),
-      shop_vouchers: shopVouchers.map((v) => ({
-        ...v,
-        price_stones: Number(v.price_stones || 0),
-        discount_value: Number(v.discount_value || 0),
-        min_order_amount: Number(v.min_order_amount || 0),
-      })),
-      my_vouchers: myVouchers,
       unlocked_frame_ids: unlockedFrames,
       unlocked_title_ids: unlockedTitles,
       is_staff_unlocked_all: Boolean(user && ['admin', 'librarian'].includes(user.role)),

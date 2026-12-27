@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, BookmarkSimple, CalendarBlank, Clock, ArrowsClockwise, CreditCard, Warning, EnvelopeSimple, Bell, Printer, Trash, ShoppingBag, Truck, CheckCircle, Prohibit, MapPin, Ticket } from '@phosphor-icons/react';
+import { X, BookmarkSimple, CalendarBlank, Clock, ArrowsClockwise, CreditCard, Warning, EnvelopeSimple, Bell, Printer, Trash, ShoppingBag, Truck, CheckCircle, Prohibit, MapPin } from '@phosphor-icons/react';
 import api from '../api';
 import PrintReceiptModal from './PrintReceiptModal';
 
@@ -29,7 +29,6 @@ export default function MyBorrowsModal({
   const [orders, setOrders] = useState([]);
   const [emails, setEmails] = useState([]);
   const [reservations, setReservations] = useState([]);
-  const [extendVouchers, setExtendVouchers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [msg, setMsg] = useState('');
@@ -46,20 +45,16 @@ export default function MyBorrowsModal({
   const fetchMyBorrows = async () => {
     setLoading(true);
     try {
-      const [resT, resO, resE, resR, resV] = await Promise.all([
+      const [resT, resO, resE, resR] = await Promise.all([
         api.get('/borrow-tickets'),
         api.get('/orders', { params: { mine: 1, per_page: 30 } }).catch(() => ({ data: { data: [] } })),
         api.get('/notifications/my-emails'),
         api.get('/reservations'),
-        api.get('/user/vouchers').catch(() => ({ data: { my_vouchers: [] } })),
       ]);
       setTickets(resT.data.data || []);
       setOrders(resO.data.data || []);
       setEmails(resE.data.emails || []);
       setReservations(resR.data.reservations || []);
-      setExtendVouchers(
-        (resV.data?.my_vouchers || []).filter((v) => !v.is_used && v.voucher_type === 'extend_borrow')
-      );
     } catch (err) {
       console.error(err);
     } finally {
@@ -74,21 +69,6 @@ export default function MyBorrowsModal({
       fetchMyBorrows();
     }
   }, [isOpen, initialTab]);
-
-  const handleUseExtendToken = async (ticketId) => {
-    if (extendVouchers.length === 0) return;
-    try {
-      const res = await api.post('/user/vouchers', {
-        action: 'extend_borrow',
-        user_voucher_id: extendVouchers[0].id,
-        ticket_id: ticketId,
-      });
-      showNotice(res.data.message, 'success');
-      fetchMyBorrows();
-    } catch (err) {
-      showNotice(err.response?.data?.message || 'Không thể sử dụng Lệnh Bài gia hạn!', 'error');
-    }
-  };
 
   const handleRenew = async (ticketId) => {
     try {
@@ -114,7 +94,7 @@ export default function MyBorrowsModal({
   const handleCancelOrder = async (order) => {
     if (
       !window.confirm(
-        `Bạn có chắc muốn hủy đơn hàng ${order.order_number}?\n(Hệ thống sẽ tự động hoàn kho và hoàn lại Voucher nếu đơn có dùng mã giảm giá)`
+        `Bạn có chắc muốn hủy đơn hàng ${order.order_number}?\n(Hệ thống sẽ tự động hoàn lại số lượng tồn kho)`
       )
     ) {
       return;
@@ -312,15 +292,6 @@ export default function MyBorrowsModal({
                         <ArrowsClockwise className="w-3.5 h-3.5 text-teal-400" /> Gia Hạn (+7 Ngày)
                       </button>
                     )}
-
-                    {['borrowed', 'pending'].includes(t.status) && extendVouchers.length > 0 && (
-                      <button
-                        onClick={() => handleUseExtendToken(t.id)}
-                        className="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-extrabold text-xs w-full flex items-center justify-center gap-1 cursor-pointer shadow"
-                      >
-                         Dùng Lệnh Bài (+7 Ngày · Còn {extendVouchers.length})
-                      </button>
-                    )}
                   </div>
                 </div>
               ))}
@@ -428,8 +399,7 @@ export default function MyBorrowsModal({
                           </div>
                           {Number(o.discount_amount || 0) > 0 && (
                             <div className="text-emerald-400 flex sm:justify-end items-center gap-1">
-                              <Ticket className="w-3.5 h-3.5" />
-                              Voucher ({o.voucher_code}): <strong>-{formatVnd(o.discount_amount)}</strong>
+                              Giảm giá ưu đãi: <strong>-{formatVnd(o.discount_amount)}</strong>
                             </div>
                           )}
                           <div className="text-sm font-black text-white pt-0.5">

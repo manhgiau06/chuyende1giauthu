@@ -1,6 +1,5 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
-import { MagicWand, Pause, Play, EyeSlash } from '@phosphor-icons/react';
 import api from '../api';
 import VirtualCharacterStage from './VirtualCharacterStage';
 
@@ -51,19 +50,9 @@ export default function VirtualCompanionWalker({
   user,
   characterRefreshKey = 0,
   isHidden = false,
-  onOpenVirtualCharacter,
 }) {
   const [character, setCharacter] = useState(GUEST_MASCOT);
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem('virtual_companion_collapsed') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const [walkPaused, setWalkPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [showControls, setShowControls] = useState(false);
   const [hasContinueBar, setHasContinueBar] = useState(false);
 
   // Lift Linh Bảo cleanly above ContinueReadingBar on mobile (< sm) so they NEVER collide!
@@ -165,7 +154,7 @@ export default function VirtualCompanionWalker({
 
   // Unified 60fps Physics + Patrol Loop (handles gravity falling/bouncing AND back-and-forth walking)
   useEffect(() => {
-    if (collapsed || isHidden) return;
+    if (isHidden) return;
 
     let rafId = null;
     let lastTs = performance.now();
@@ -238,7 +227,7 @@ export default function VirtualCompanionWalker({
 
           posRef.current = { x: nextX, y: nextY };
           setPos({ x: nextX, y: nextY });
-        } else if (!walkPaused && !isHovered) {
+        } else if (!isHovered) {
           // 2. Ground Patrol: Walk smoothly back and forth in bottom-right corner
           if (now < restUntilRef.current) {
             setIsResting(true);
@@ -282,7 +271,7 @@ export default function VirtualCompanionWalker({
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [collapsed, walkPaused, isHovered, isHidden]);
+  }, [isHovered, isHidden]);
 
   // Global Pointer Move / Up listeners while dragging (Linh Bảo Pick-Up & Toss!)
   useEffect(() => {
@@ -351,7 +340,6 @@ export default function VirtualCompanionWalker({
 
       if (!wasDragged) {
         // Quick Tap / Pat Head Interaction!
-        setShowControls(true);
         setMood('happy');
         spawnBurst(['+', '*', '+']);
         say(pickRandom(TAP_BUBBLES), 3000);
@@ -393,13 +381,6 @@ export default function VirtualCompanionWalker({
 
   if (isHidden) return null;
 
-  const toggleCollapse = (next) => {
-    setCollapsed(next);
-    try {
-      localStorage.setItem('virtual_companion_collapsed', next ? '1' : '0');
-    } catch {}
-  };
-
   const handlePointerDown = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
@@ -422,27 +403,7 @@ export default function VirtualCompanionWalker({
     setIsDragging(true);
   };
 
-  if (collapsed) {
-    return (
-      <div
-        className={`fixed right-2.5 sm:bottom-4 sm:right-4 z-40 transition-[bottom] duration-300 ${
-          hasContinueBar ? 'bottom-[78px]' : 'bottom-[max(0.75rem,env(safe-area-inset-bottom))]'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => toggleCollapse(false)}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#151821] hover:bg-slate-800 text-slate-100 text-[11px] sm:text-xs font-semibold shadow-lg border border-[#252A36] transition-colors cursor-pointer"
-          title="Hiện nhân vật ảo Linh Bảo"
-        >
-          <MagicWand className="w-3.5 h-3.5 text-amber-400" />
-          <span><span className="hidden sm:inline">Hiện </span>Nhân Vật</span>
-        </button>
-      </div>
-    );
-  }
-
-  const isWalkingNow = !walkPaused && !isHovered && !isResting && !isDragging && !isFalling;
+  const isWalkingNow = !isHovered && !isResting && !isDragging && !isFalling;
   const liftHeight = Math.max(0, -pos.y);
 
   return (
@@ -453,21 +414,15 @@ export default function VirtualCompanionWalker({
       }`}
       style={{ width: '1px', height: '1px' }}
     >
-      {/* Free-Moving Linh Bảo Anchor (can be dragged anywhere across screen!) */}
+      {/* Free-Moving Linh Bảo Anchor (pure direct interaction: tap, lift, shake & toss!) */}
       <div
         className="absolute bottom-0 right-0 flex flex-col items-end sm:items-center pointer-events-auto"
         style={{
           transform: `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0)`,
           willChange: 'transform',
         }}
-        onMouseEnter={() => {
-          setIsHovered(true);
-          setShowControls(true);
-        }}
-        onMouseLeave={() => {
-          setIsHovered(false);
-          if (!isDragging) setShowControls(false);
-        }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
       >
         {/* Floating Hearts / Stars Burst Particles */}
         {particles.map((pt) => (
@@ -493,17 +448,13 @@ export default function VirtualCompanionWalker({
         {/* Draggable Chibi Figure (hold & drag up like Linh Bảo!) */}
         <div
           onPointerDown={handlePointerDown}
-          onDoubleClick={(e) => {
-            e.stopPropagation();
-            onOpenVirtualCharacter?.();
-          }}
           className={`w-[80px] h-[98px] sm:w-[116px] sm:h-[142px] touch-none drop-shadow-[0_12px_16px_rgba(15,23,42,0.45)] transition-transform ${
             isDragging ? 'cursor-grabbing duration-75 scale-105' : 'cursor-grab duration-200 hover:scale-105'
           }`}
           style={{
             transform: `rotate(${tiltDeg.toFixed(1)}deg) scaleX(${facingRight ? -1 : 1})`,
           }}
-          title="Chạm để vuốt ve • Giữ & kéo lên không trung như Linh Bảo • Nhấp đúp để thay đồ"
+          title="Chạm để vuốt ve • Giữ & kéo lên không trung để tương tác với Linh Bảo"
         >
           <VirtualCharacterStage
             character={character}
@@ -518,53 +469,6 @@ export default function VirtualCompanionWalker({
             className="w-full h-full"
           />
         </div>
-
-        {/* Compact Action Pill Bar (Hidden while mid-air dragging so it feels weightless!) */}
-        {!isDragging && !isFalling && (
-          <div
-            data-keep-dark="true"
-            className={`-mt-2 flex items-center gap-1 px-1.5 py-1 rounded-full bg-slate-950/90 border border-violet-400/50 shadow-xl backdrop-blur-md transition-all duration-200 ${
-              showControls ? 'opacity-100 translate-y-0' : 'opacity-80 sm:opacity-0 sm:translate-y-1'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenVirtualCharacter?.();
-              }}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white text-[10px] font-extrabold cursor-pointer whitespace-nowrap"
-              title="Mở Phòng Thử Đồ & Mua Đồ Nhân Vật (105 món)"
-            >
-              <MagicWand className="w-2.5 h-2.5" />
-              <span>Thay đồ</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setWalkPaused((p) => !p);
-              }}
-              className="p-1 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-300 cursor-pointer"
-              title={walkPaused ? 'Tiếp tục đi qua đi lại' : 'Cho nhân vật đứng yên'}
-            >
-              {walkPaused ? <Play className="w-2.5 h-2.5" /> : <Pause className="w-2.5 h-2.5" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleCollapse(true);
-              }}
-              className="p-1 rounded-full bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white cursor-pointer"
-              title="Thu gọn nhân vật vào góc"
-            >
-              <EyeSlash className="w-2.5 h-2.5" />
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

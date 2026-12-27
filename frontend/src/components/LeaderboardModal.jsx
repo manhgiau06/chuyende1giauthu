@@ -61,7 +61,6 @@ export default function LeaderboardModal({ isOpen, onClose, onSelectBook, onOpen
       <div className="w-full max-w-4xl max-h-[95dvh] sm:max-h-[92vh] bg-[#0F172A] border border-amber-500/40 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col text-slate-100">
         {/* Header */}
         <div
-          data-keep-dark="true"
           className="px-3.5 sm:px-6 py-3 sm:py-4 bg-gradient-to-r from-slate-950 via-amber-950/40 to-indigo-950/60 border-b border-slate-800 flex items-center justify-between gap-2"
         >
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">

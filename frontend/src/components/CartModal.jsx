@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, ShoppingBag, Trash, MapPin, User, Phone, CreditCard, ArrowRight, Gift, ShieldCheck, Check, Plus, Minus, Truck, Ticket } from '@phosphor-icons/react';
+import { X, ShoppingBag, Trash, MapPin, User, Phone, CreditCard, ArrowRight, Gift, ShieldCheck, Check, Plus, Minus, Truck } from '@phosphor-icons/react';
 import api from '../api';
 
 const FREESHIP_THRESHOLD = 200000; // 200.000 VND for Free Shipping
@@ -12,7 +12,6 @@ export default function CartModal({
   onRemoveFromCart, 
   onClearCart, 
   onOpenPayment, 
-  onOpenShop,
   user 
 }) {
   const [shippingAddress, setShippingAddress] = useState(user?.address || '');
@@ -21,10 +20,6 @@ export default function CartModal({
   const [paymentMethod, setPaymentMethod] = useState('bank_transfer');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
-  // Voucher states
-  const [myVouchers, setMyVouchers] = useState([]);
-  const [selectedVoucherCode, setSelectedVoucherCode] = useState('');
 
   // 5. Tùy chọn dịch vụ đi kèm ngành sách
   const [wrapPlastic, setWrapPlastic] = useState(false); // +5.000đ / cuốn
@@ -37,16 +32,6 @@ export default function CartModal({
       setRecipientPhone(user?.phone || '');
       setShippingAddress(user?.address || '');
       setError('');
-    }
-    if (isOpen && user) {
-      api.get('/user/vouchers')
-        .then((res) => {
-          const available = (res.data.my_vouchers || []).filter(
-            (v) => !v.is_used && ['discount_fixed', 'discount_percent'].includes(v.voucher_type)
-          );
-          setMyVouchers(available);
-        })
-        .catch(() => {});
     }
   }, [isOpen, user?.id, user?.name, user?.phone, user?.address]);
 
@@ -65,19 +50,7 @@ export default function CartModal({
   const remainingForFreeShip = Math.max(0, FREESHIP_THRESHOLD - subtotal);
   const freeShipPercent = Math.min(100, Math.round((subtotal / FREESHIP_THRESHOLD) * 100));
 
-  // Calculate active voucher discount
-  const selectedVoucher = myVouchers.find((v) => v.code === selectedVoucherCode);
-  let voucherDiscount = 0;
-  if (selectedVoucher && subtotal >= Number(selectedVoucher.min_order_amount || 0)) {
-    if (selectedVoucher.voucher_type === 'discount_fixed') {
-      voucherDiscount = Number(selectedVoucher.discount_value || 0);
-    } else if (selectedVoucher.voucher_type === 'discount_percent') {
-      const raw = Math.round((subtotal * Number(selectedVoucher.discount_value || 0)) / 100);
-      voucherDiscount = selectedVoucher.max_discount > 0 ? Math.min(selectedVoucher.max_discount, raw) : raw;
-    }
-  }
-
-  const total = Math.max(0, subtotal + plasticFee + giftFee + shippingFee - voucherDiscount);
+  const total = Math.max(0, subtotal + plasticFee + giftFee + shippingFee);
 
   const isStaff = Boolean(user && user.role !== 'reader');
 
@@ -111,7 +84,6 @@ export default function CartModal({
         shipping_address: shippingAddress + (noteDetails ? ` — ${noteDetails}` : ''),
         recipient_name: recipientName,
         recipient_phone: recipientPhone,
-        voucher_code: voucherDiscount > 0 ? selectedVoucherCode : null,
       });
 
       const orderId = res.data.order.id;
@@ -391,48 +363,6 @@ export default function CartModal({
           {/* Footer Summary & Checkout */}
           {!isStaff && cart.length > 0 && (
             <div className="p-4 sm:p-5 bg-[#161F30] border-t border-slate-700/80 space-y-3">
-              {/* Voucher Selector from Spirit Stones */}
-              <div className="p-2.5 rounded-xl bg-[#0F172A] border border-amber-500/30 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-amber-300 flex items-center gap-1">
-                    <Ticket className="w-3.5 h-3.5 text-amber-400" /> Voucher Đổi Từ Linh Thạch
-                  </span>
-                  {onOpenShop && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onOpenShop();
-                      }}
-                      className="text-[10px] text-cyan-400 hover:underline font-semibold cursor-pointer"
-                    >
-                      Đổi thêm bằng LT →
-                    </button>
-                  )}
-                </div>
-                {myVouchers.length > 0 ? (
-                  <select
-                    value={selectedVoucherCode}
-                    onChange={(e) => setSelectedVoucherCode(e.target.value)}
-                    className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-[#161F30] border border-slate-700 text-slate-100"
-                  >
-                    <option value="">-- Chọn Voucher giảm giá ({myVouchers.length} khả dụng) --</option>
-                    {myVouchers.map((v) => {
-                      const eligible = subtotal >= Number(v.min_order_amount || 0);
-                      return (
-                        <option key={v.id} value={v.code} disabled={!eligible}>
-                          {v.name} [{v.code}] {!eligible ? `(Đơn tối thiểu ${Number(v.min_order_amount).toLocaleString('vi-VN')}đ)` : ''}
-                        </option>
-                      );
-                    })}
-                  </select>
-                ) : (
-                  <div className="text-[11px] text-slate-400">
-                    Chưa có Voucher khả dụng. Vào Tiệm Linh Thạch để đổi mã giảm giá!
-                  </div>
-                )}
-              </div>
-
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between text-slate-400">
                   <span>Tiền sách ({totalBookCount} cuốn):</span>
@@ -460,12 +390,6 @@ export default function CartModal({
                     )}
                   </span>
                 </div>
-                {voucherDiscount > 0 && (
-                  <div className="flex justify-between text-emerald-400 font-bold">
-                    <span>Ưu đãi Voucher ({selectedVoucherCode}):</span>
-                    <span>-{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(voucherDiscount)}</span>
-                  </div>
-                )}
                 <div className="flex justify-between text-base font-extrabold text-slate-100 pt-2 border-t border-slate-700">
                   <span>Tổng thanh toán:</span>
                   <span className="text-rose-400">

@@ -6,9 +6,9 @@ const DEFAULT_SEGMENTS = [
   { key: 'stones_15', label: '+15 Linh Thạch', shortLabel: '+15 LT', icon: 'LT', weight: 25, color: '#0284c7', accent: '#38bdf8' },
   { key: 'exp_80', label: '+80 Tu Vi EXP', shortLabel: '+80 EXP', icon: 'XP', weight: 20, color: '#4f46e5', accent: '#818cf8' },
   { key: 'stones_50', label: '+50 Linh Thạch', shortLabel: '+50 LT', icon: 'LT', weight: 14, color: '#0d9488', accent: '#2dd4bf' },
-  { key: 'extend_7d', label: 'Lệnh Bài Gia Hạn +7 Ngày', shortLabel: 'Gia Hạn +7N', icon: '+7N', weight: 11, color: '#d97706', accent: '#fbbf24' },
+  { key: 'stones_75', label: '+75 Linh Thạch', shortLabel: '+75 LT', icon: 'LT', weight: 11, color: '#d97706', accent: '#fbbf24' },
   { key: 'stones_25', label: '+25 Linh Thạch', shortLabel: '+25 LT', icon: 'LT', weight: 12, color: '#7c3aed', accent: '#a78bfa' },
-  { key: 'voucher_15k', label: 'Voucher Giảm 15.000đ', shortLabel: 'Voucher 15K', icon: 'VC', weight: 9, color: '#db2777', accent: '#f472b6' },
+  { key: 'exp_120', label: '+120 Tu Vi EXP', shortLabel: '+120 EXP', icon: 'XP', weight: 9, color: '#db2777', accent: '#f472b6' },
   { key: 'exp_150', label: '+150 Tu Vi EXP', shortLabel: '+150 EXP', icon: 'XP', weight: 6, color: '#059669', accent: '#34d399' },
   { key: 'jackpot_200', label: 'GIẢI ĐẶC BIỆT +200 Linh Thạch', shortLabel: 'MAX +200', icon: 'VIP', weight: 3, color: '#b45309', accent: '#fde047' },
 ];
@@ -113,7 +113,7 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
     setSpinning(true);
     try {
       const res = await api.post('/user/wheel');
-      const { prize_index, prize, message, voucher_code, user: updatedUser, recent_spins } = res.data;
+      const { prize_index, prize, message, user: updatedUser, recent_spins } = res.data;
 
       // Calculate exact target angle so segment center aligns under 12 o'clock pointer
       const count = segments.length || 8;
@@ -136,7 +136,7 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
       spinTimerRef.current = setTimeout(() => {
         setSpinning(false);
         setFreeSpinsLeft(0);
-        setWinResult({ prize, message, voucher_code });
+        setWinResult({ prize, message });
         if (updatedUser) {
           setStones(Number(updatedUser.spirit_stones || 0));
           if (onUpdateUser) onUpdateUser(updatedUser);
@@ -184,7 +184,7 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
               Vòng Quay Bảo Khố Linh Thạch
             </h2>
             <p className="text-xs text-slate-400">
-              Mỗi ngày tặng 1 lượt quay MIỄN PHÍ · Cơ hội trúng +200 Linh Thạch, Voucher 15K & Lệnh Bài Gia Hạn!
+              Mỗi ngày tặng 1 lượt quay MIỄN PHÍ · Cơ hội trúng tới +200 Linh Thạch & +150 Tu Vi EXP!
             </p>
           </div>
           <div className="ml-auto px-3.5 py-1.5 rounded-xl bg-slate-900 border border-cyan-500/30 flex items-center gap-1.5 text-sm font-black text-cyan-300">
@@ -207,11 +207,6 @@ export default function LuckyWheelModal({ isOpen, onClose, user, onUpdateUser })
               </div>
               <div>
                 <div className="text-sm font-black text-amber-200">{winResult.message}</div>
-                {winResult.voucher_code && (
-                  <div className="text-xs text-emerald-300 font-mono mt-0.5">
-                    Mã ưu đãi đã thêm vào túi: <strong>{winResult.voucher_code}</strong>
-                  </div>
-                )}
               </div>
             </div>
             <span className="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs shrink-0">

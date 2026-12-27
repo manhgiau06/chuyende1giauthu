@@ -109,7 +109,7 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
         <div className="px-6 py-4 bg-gradient-to-r from-amber-600/30 via-slate-900 to-indigo-950/60 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-slate-950 text-xl font-black shadow-lg shadow-amber-500/30">
-              
+              <Flame weight="fill" className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">

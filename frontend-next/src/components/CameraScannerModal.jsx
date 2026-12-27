@@ -157,7 +157,7 @@ export default function CameraScannerModal({ isOpen, onClose, onScanSuccess }) {
                 {/* Animated Red Laser Scan Line */}
                 <div className="absolute inset-x-0 h-0.5 bg-red-500 shadow-[0_0_12px_#ef4444] animate-pulse top-1/2 -translate-y-1/2" />
               </div>
-              <span className="mt-4 text-xs font-semibold text-slate-300 bg-slate-900/80 px-3 py-1 rounded-full border border-white/10 backdrop-blur-sm">
+              <span data-keep-dark="true" className="mt-4 text-xs font-semibold text-slate-300 bg-slate-900/80 px-3 py-1 rounded-full border border-white/10 backdrop-blur-sm">
                 Đang nhận diện mã vạch & QR...
               </span>
             </div>
@@ -165,7 +165,7 @@ export default function CameraScannerModal({ isOpen, onClose, onScanSuccess }) {
 
           {/* Success Overlay */}
           {scannedResult && (
-            <div className="absolute inset-0 bg-emerald-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center text-white">
+            <div data-keep-dark="true" className="absolute inset-0 bg-emerald-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center text-white">
               <CheckCircle className="w-16 h-16 text-emerald-400 mb-2" />
               <div className="text-base font-black text-white">Đã Quét Thành Công!</div>
               <div className="text-xs font-mono bg-black/40 px-3 py-1.5 rounded-lg border border-emerald-400/30 mt-2 max-w-full break-all text-emerald-200">

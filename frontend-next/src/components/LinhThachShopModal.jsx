@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { X, Diamond, Check, ShieldCheck, ShoppingBag, Flame, WarningCircle, ArrowsClockwise, Crown, Ticket, MagicWand } from '@phosphor-icons/react';
+import { X, Diamond, Check, ShieldCheck, ShoppingBag, Flame, WarningCircle, ArrowsClockwise, Crown, MagicWand } from '@phosphor-icons/react';
 import AvatarFrame from './AvatarFrame';
 import api, { getImageUrl } from '../api';
 
@@ -13,7 +13,7 @@ export default function LinhThachShopModal({
   onOpenLuckyWheel,
   onOpenVirtualCharacter,
 }) {
-  const [activeTab, setActiveTab] = useState('frames'); // 'frames' | 'titles' | 'vouchers'
+  const [activeTab, setActiveTab] = useState('frames'); // 'frames' | 'titles'
   const [rarityFilter, setRarityFilter] = useState('all');
   const [loading, setLoading] = useState(false);
   const [buyingId, setBuyingId] = useState(null);
@@ -23,8 +23,6 @@ export default function LinhThachShopModal({
 
   const [frames, setFrames] = useState([]);
   const [titles, setTitles] = useState([]);
-  const [shopVouchers, setShopVouchers] = useState([]);
-  const [myVouchers, setMyVouchers] = useState([]);
 
   const [unlockedFrames, setUnlockedFrames] = useState([]);
   const [unlockedTitles, setUnlockedTitles] = useState([]);
@@ -70,8 +68,6 @@ export default function LinhThachShopModal({
       const data = res.data;
       setFrames(data.frames || []);
       setTitles(data.titles || []);
-      setShopVouchers(data.shop_vouchers || []);
-      setMyVouchers(data.my_vouchers || []);
       setUnlockedFrames(data.unlocked_frame_ids || []);
       setUnlockedTitles(data.unlocked_title_ids || []);
       if (data.user_spirit_stones !== undefined) {
@@ -171,27 +167,6 @@ export default function LinhThachShopModal({
     }
   };
 
-  const handleRedeemVoucher = async (sv) => {
-    if (spiritStones < sv.price_stones) {
-      setError(`Linh Thạch không đủ! Cần ${sv.price_stones} LT mà bạn chỉ có ${spiritStones} LT.`);
-      return;
-    }
-    setBuyingId(`voucher_${sv.id}`);
-    setError(null);
-    setMessage(null);
-    try {
-      const res = await api.post('/user/vouchers', { action: 'redeem', voucher_id: sv.id });
-      setMessage(res.data.message);
-      setSpiritStones(res.data.spirit_stones);
-      setMyVouchers(res.data.my_vouchers || []);
-      if (onUpdateUser && res.data.user) onUpdateUser(res.data.user);
-    } catch (err) {
-      setError(err.response?.data?.message || err.message);
-    } finally {
-      setBuyingId(null);
-    }
-  };
-
   const getRarityBadge = (rarity) => {
     switch (rarity) {
       case 'mythic':
@@ -222,7 +197,7 @@ export default function LinhThachShopModal({
                 
               </h2>
               <p className="text-xs text-slate-400">
-                Đổi Linh Thạch lấy Khung Viền, Danh Hiệu Phát Sáng & Voucher Mua/Mượn Truyện
+                Đổi Linh Thạch lấy Khung Viền & Danh Hiệu Phát Sáng
               </p>
             </div>
           </div>
@@ -325,7 +300,7 @@ export default function LinhThachShopModal({
           </div>
         )}
 
-        {/* 3 Tabs + Rarity Filter */}
+        {/* 2 Tabs + Rarity Filter */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-6 bg-slate-900/50 mt-1">
           <div className="flex overflow-x-auto no-scrollbar">
             <button
@@ -344,38 +319,28 @@ export default function LinhThachShopModal({
             >
               <Crown className="w-4 h-4 text-purple-400" /> Danh Hiệu Phát Sáng ({titles.length})
             </button>
-            <button
-              onClick={() => setActiveTab('vouchers')}
-              className={`py-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
-                activeTab === 'vouchers' ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10' : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Ticket className="w-4 h-4 text-emerald-400" /> Đổi Voucher & Lệnh Bài ({shopVouchers.length})
-            </button>
           </div>
-          {(activeTab === 'frames' || activeTab === 'titles') && (
-            <div className="flex items-center gap-1 py-2 overflow-x-auto no-scrollbar">
-              {[
-                { id: 'all', label: 'Tất cả' },
-                { id: 'mythic', label: 'Thần Thoại' },
-                { id: 'legendary', label: 'Huyền Thoại' },
-                { id: 'epic', label: 'Cực Phẩm' },
-                { id: 'rare', label: 'Hiếm' },
-              ].map((rf) => (
-                <button
-                  key={rf.id}
-                  onClick={() => setRarityFilter(rf.id)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
-                    rarityFilter === rf.id
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-                  }`}
-                >
-                  {rf.label}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="flex items-center gap-1 py-2 overflow-x-auto no-scrollbar">
+            {[
+              { id: 'all', label: 'Tất cả' },
+              { id: 'mythic', label: 'Thần Thoại' },
+              { id: 'legendary', label: 'Huyền Thoại' },
+              { id: 'epic', label: 'Cực Phẩm' },
+              { id: 'rare', label: 'Hiếm' },
+            ].map((rf) => (
+              <button
+                key={rf.id}
+                onClick={() => setRarityFilter(rf.id)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  rarityFilter === rf.id
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+                {rf.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Scrollable Content */}
@@ -446,8 +411,8 @@ export default function LinhThachShopModal({
                 );
               })}
             </div>
-          ) : activeTab === 'titles' ? (
-            /* TAB 3: GLOWING TITLE BADGES */
+          ) : (
+            /* TAB 2: GLOWING TITLE BADGES */
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {titles.filter((t) => rarityFilter === 'all' || t.rarity === rarityFilter).map((t) => {
                 const isOwned = unlockedTitles.includes(t.id) || Number(t.price_stones) === 0;
@@ -507,70 +472,6 @@ export default function LinhThachShopModal({
                   </div>
                 );
               })}
-            </div>
-          ) : (
-            /* TAB 4: REDEEM VOUCHERS & BORROW EXTENSION TOKENS */
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {shopVouchers.map((sv) => (
-                  <div
-                    key={sv.id}
-                    className="p-4 rounded-2xl bg-gradient-to-r from-slate-950 via-[#131B2E] to-emerald-950/30 border border-emerald-500/30 flex items-center justify-between gap-4"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
-                          {sv.voucher_type === 'extend_borrow' ? 'LỆNH BÀI MƯỢN SÁCH' : 'VOUCHER MUA TRUYỆN'}
-                        </span>
-                      </div>
-                      <h4 className="font-extrabold text-sm text-white">{sv.name}</h4>
-                      <p className="text-xs text-slate-400">{sv.description}</p>
-                    </div>
-
-                    <div className="text-right shrink-0 space-y-2">
-                      <div className="font-black text-amber-300 text-sm font-mono">{sv.price_stones} LT</div>
-                      <button
-                        disabled={buyingId === `voucher_${sv.id}`}
-                        onClick={() => handleRedeemVoucher(sv)}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs shadow-md cursor-pointer active:scale-95"
-                      >
-                        {buyingId === `voucher_${sv.id}` ? 'Đang đổi...' : 'Đổi Ngay'}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* User's Owned Vouchers Wallet */}
-              <div className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <Ticket className="w-4 h-4 text-amber-400" /> Túi Voucher & Lệnh Bài Đã Đổi ({myVouchers.length})
-                </h4>
-                {myVouchers.length === 0 ? (
-                  <p className="text-xs text-slate-500">Bạn chưa đổi Voucher nào. Hãy dùng Linh Thạch đổi ưu đãi phía trên!</p>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {myVouchers.map((uv) => (
-                      <div
-                        key={uv.id}
-                        className={`p-3 rounded-xl border flex items-center justify-between text-xs ${
-                          uv.is_used ? 'bg-slate-900/40 border-slate-800 opacity-50' : 'bg-[#131B2E] border-amber-500/40'
-                        }`}
-                      >
-                        <div>
-                          <div className="font-bold text-slate-100">{uv.name}</div>
-                          <div className="font-mono text-[11px] text-amber-300 mt-0.5">Mã: {uv.code}</div>
-                        </div>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          uv.is_used ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/20 text-emerald-300'
-                        }`}>
-                          {uv.is_used ? 'Đã dùng' : 'Chưa dùng'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
             </div>
           )}
         </div>

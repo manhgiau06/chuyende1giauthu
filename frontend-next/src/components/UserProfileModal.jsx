@@ -15,6 +15,8 @@ export default function UserProfileModal({
   onOpenShop,
   onOpenVirtualCharacter,
   characterRefreshKey = 0,
+  companionEnabled = true,
+  onToggleCompanion,
 }) {
   const [activeTab, setActiveTab] = useState('profile'); // 'profile' | 'security'
   const [name, setName] = useState(user?.name || '');
@@ -429,19 +431,35 @@ export default function UserProfileModal({
                   <p className="text-[11px] text-slate-300 leading-relaxed">
                     Phối đồ tóc, trang phục, mũ, vũ khí, thú cưng, hào quang & nền trưng bày trên Hồ Sơ và Bục Top 1–2–3 Bảng Phong Thần!
                   </p>
-                  {onOpenVirtualCharacter && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose?.();
-                        onOpenVirtualCharacter();
-                      }}
-                      className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      <MagicWand className="w-3.5 h-3.5" />
-                      <span>{isReader ? 'Phòng Thử Đồ & Mua Đồ' : 'Thay Đồ Nhân Vật (Mở Khóa 100%)'}</span>
-                    </button>
-                  )}
+                  <div className="mt-1.5 flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                    {onOpenVirtualCharacter && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose?.();
+                          onOpenVirtualCharacter();
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        <MagicWand className="w-3.5 h-3.5" />
+                        <span>{isReader ? 'Thay Đồ & Mua Đồ' : 'Thay Đồ Nhân Vật (Mở Khóa 100%)'}</span>
+                      </button>
+                    )}
+                    {onToggleCompanion && (
+                      <button
+                        type="button"
+                        onClick={onToggleCompanion}
+                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
+                          companionEnabled
+                            ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/40'
+                            : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+                        }`}
+                      >
+                        {companionEnabled ? <Eye className="w-3.5 h-3.5" /> : <EyeSlash className="w-3.5 h-3.5" />}
+                        <span>{companionEnabled ? 'Hiện ngoài trang: Bật' : 'Hiện ngoài trang: Tắt'}</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useRef, useEffect } from 'react';
-import { BookOpenText, ShoppingBag, BookmarkSimple, User, SignOut, Truck, Bell, Heart, CaretDown, MagnifyingGlass, X, EnvelopeSimple, CalendarBlank, Flame, QrCode, FolderPlus, BookBookmark, Diamond, Trophy, Gift, Crown, ChatCircle, Sun, Moon, ArrowsLeftRight, Package } from '@phosphor-icons/react';
+import { BookOpenText, ShoppingBag, BookmarkSimple, User, SignOut, Truck, Bell, Heart, CaretDown, MagnifyingGlass, X, EnvelopeSimple, CalendarBlank, Flame, QrCode, FolderPlus, BookBookmark, Diamond, Trophy, Gift, Crown, ChatCircle, Sun, Moon, ArrowsLeftRight, Package, MagicWand, Eye, EyeSlash } from '@phosphor-icons/react';
 import { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 import { getCultivationRealm } from '../utils/gamification';
@@ -42,6 +42,9 @@ export default function Navbar({
   onOpenDigitalCard,
   onOpenFindBook,
   onOpenAvatarFrames,
+  onOpenVirtualCharacter,
+  companionEnabled = true,
+  onToggleCompanion,
   onOpenReleaseSchedule,
   onOpenDailyCheckin,
   onOpenShop,
@@ -370,7 +373,7 @@ export default function Navbar({
                 }
               }}
               className="hidden lg:flex h-9 px-2.5 rounded-lg text-xs font-bold bg-[#1B1F2B] hover:bg-slate-800 text-amber-300 border border-[#252A36] items-center gap-1.5 cursor-pointer transition-colors shrink-0"
-              title="Tiệm Linh Thạch: Đổi Khung Viền, Danh Hiệu & Voucher"
+              title="Tiệm Linh Thạch: Đổi Khung Viền & Danh Hiệu"
             >
               <Diamond weight="fill" className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               {user ? (
@@ -733,6 +736,27 @@ export default function Navbar({
                       </button>
                     )}
 
+                    {/* Thay Đồ Nhân Vật Ảo */}
+                    {onOpenVirtualCharacter && (
+                      <button
+                        type="button"
+                        data-testid="menu-virtual-character-btn"
+                        onClick={() => {
+                          setIsUserMenuOpen(false);
+                          onOpenVirtualCharacter();
+                        }}
+                        className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 flex items-center gap-2.5 text-left text-slate-200 hover:text-violet-300 transition-colors cursor-pointer"
+                      >
+                        <MagicWand className="w-4 h-4 text-violet-400 shrink-0" />
+                        <div>
+                          <div className="font-bold">Thay Đồ Nhân Vật Ảo</div>
+                          <div className="text-[10px] text-slate-400">
+                            {isStaff ? 'Mở khóa 100% trang phục Chibi 7 lớp' : 'Phối đồ & mua vật phẩm cho Chibi'}
+                          </div>
+                        </div>
+                      </button>
+                    )}
+
                     {/* Xem Hồ Sơ Cá Nhân */}
                     <button
                       onClick={() => {
@@ -822,39 +846,74 @@ export default function Navbar({
                     </div>
                   )}
 
-                  {/* Theme Switcher inside User Dropdown */}
-                  {onToggleTheme && (
-                    <div className="border-t border-slate-800 mt-2 pt-2 px-1">
-                      <button
-                        type="button"
-                        onClick={onToggleTheme}
-                        data-testid="theme-toggle-btn"
-                        aria-label={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
-                        className="w-full px-2.5 py-2 rounded-xl hover:bg-slate-800 flex items-center justify-between gap-2 text-left text-slate-200 transition-colors cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          {theme === 'dark' ? (
-                            <Sun className="w-4 h-4 text-amber-400 shrink-0" />
-                          ) : (
-                            <Moon className="w-4 h-4 text-indigo-500 shrink-0" />
-                          )}
-                          <div className="min-w-0">
-                            <div className="font-bold">Giao Diện {theme === 'dark' ? 'Tối' : 'Sáng'}</div>
-                            <div className="text-[10px] text-slate-400">
-                              Bấm để chuyển sang chế độ {theme === 'dark' ? 'Sáng' : 'Tối'}
+                  {/* Companion & Theme Toggles inside User Dropdown */}
+                  {(onToggleCompanion || onToggleTheme) && (
+                    <div className="border-t border-slate-800 mt-2 pt-2 px-1 space-y-1">
+                      {onToggleCompanion && (
+                        <button
+                          type="button"
+                          onClick={onToggleCompanion}
+                          data-testid="companion-toggle-btn"
+                          aria-label={companionEnabled ? 'Tắt nhân vật ảo đi dạo' : 'Bật nhân vật ảo đi dạo'}
+                          className="w-full px-2.5 py-2 rounded-xl hover:bg-slate-800 flex items-center justify-between gap-2 text-left text-slate-200 transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            {companionEnabled ? (
+                              <Eye className="w-4 h-4 text-emerald-400 shrink-0" />
+                            ) : (
+                              <EyeSlash className="w-4 h-4 text-slate-400 shrink-0" />
+                            )}
+                            <div className="min-w-0">
+                              <div className="font-bold">Nhân Vật Ảo</div>
+                              <div className="text-[10px] text-slate-400">
+                                {companionEnabled ? 'Đang hiện góc màn hình — Bấm để tắt' : 'Đang ẩn — Bấm để bật đi dạo'}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0 ${
-                            theme === 'light'
-                              ? 'bg-amber-100 text-amber-800 border-amber-300'
-                              : 'bg-slate-800 text-amber-300 border-slate-600'
-                          }`}
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0 ${
+                              companionEnabled
+                                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                : 'bg-slate-800 text-slate-400 border-slate-600'
+                            }`}
+                          >
+                            {companionEnabled ? 'Bật' : 'Tắt'}
+                          </span>
+                        </button>
+                      )}
+
+                      {onToggleTheme && (
+                        <button
+                          type="button"
+                          onClick={onToggleTheme}
+                          data-testid="theme-toggle-btn"
+                          aria-label={theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+                          className="w-full px-2.5 py-2 rounded-xl hover:bg-slate-800 flex items-center justify-between gap-2 text-left text-slate-200 transition-colors cursor-pointer"
                         >
-                          {theme === 'light' ? 'Sáng' : 'Tối'}
-                        </span>
-                      </button>
+                          <div className="flex items-center gap-2 min-w-0">
+                            {theme === 'dark' ? (
+                              <Sun className="w-4 h-4 text-amber-400 shrink-0" />
+                            ) : (
+                              <Moon className="w-4 h-4 text-indigo-500 shrink-0" />
+                            )}
+                            <div className="min-w-0">
+                              <div className="font-bold">Giao Diện {theme === 'dark' ? 'Tối' : 'Sáng'}</div>
+                              <div className="text-[10px] text-slate-400">
+                                Bấm để chuyển sang chế độ {theme === 'dark' ? 'Sáng' : 'Tối'}
+                              </div>
+                            </div>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0 ${
+                              theme === 'light'
+                                ? 'bg-amber-100 text-amber-800 border-amber-300'
+                                : 'bg-slate-800 text-amber-300 border-slate-600'
+                            }`}
+                          >
+                            {theme === 'light' ? 'Sáng' : 'Tối'}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   )}
 

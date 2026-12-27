@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { X, Printer, BookOpenText, QrCode, Truck, MapPin, Ticket } from '@phosphor-icons/react';
+import { X, Printer, BookOpenText, QrCode, Truck, MapPin } from '@phosphor-icons/react';
 import { QRCodeSVG } from 'qrcode.react';
 
 const formatVnd = (v) =>
@@ -166,9 +166,7 @@ export default function PrintReceiptModal({ isOpen, onClose, data, type }) {
               </div>
               {Number(data.discount_amount || 0) > 0 && (
                 <div className="flex justify-between text-emerald-700 font-semibold">
-                  <span className="flex items-center gap-1">
-                    <Ticket className="w-3.5 h-3.5" /> Giảm giá Voucher ({data.voucher_code}):
-                  </span>
+                  <span>Giảm giá ưu đãi:</span>
                   <span>-{formatVnd(data.discount_amount)}</span>
                 </div>
               )}

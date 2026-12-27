@@ -829,7 +829,7 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
       )}
 
       {/* ========================================================================= */}
-      {/* TAB: TRUNG TÂM QUẢN LÝ TIỆM LINH THẠCH (KHUNG VIỀN, DANH HIỆU & VOUCHER) */}
+      {/* TAB: TRUNG TÂM QUẢN LÝ TIỆM LINH THẠCH (KHUNG VIỀN, DANH HIỆU & ĐỒ NHÂN VẬT ẢO) */}
       {/* ========================================================================= */}
       {activeAdminTab === 'shop' && (
         <AdminShopPanel defaultTab="frames" />

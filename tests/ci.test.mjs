@@ -321,3 +321,35 @@ test('Chat Cộng Đồng: bấm xem trang cá nhân người khác & nhắn tin
   assert.match(publicProfileModal, /VirtualCharacterStage/, 'PublicUserProfileModal phải hiển thị nhân vật ảo của người dùng');
   assert.match(publicProfileModal, /start-direct-message-btn/, 'PublicUserProfileModal phải có nút Nhắn Tin Riêng');
 });
+
+test('Gỡ bỏ phần đổi Voucher: không còn panel/tab/API voucher trong giao diện và backend', () => {
+  assert.equal(
+    fs.existsSync(path.join(rootDir, 'frontend', 'src', 'components', 'AdminVouchersPanel.jsx')),
+    false,
+    'AdminVouchersPanel.jsx phải được xóa'
+  );
+  assert.equal(
+    fs.existsSync(path.join(rootDir, 'frontend-next', 'src', 'components', 'AdminVouchersPanel.jsx')),
+    false,
+    'Mirror frontend-next/src/components/AdminVouchersPanel.jsx phải được dọn sạch'
+  );
+  assert.equal(
+    fs.existsSync(path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'user', 'vouchers')),
+    false,
+    'API /api/user/vouchers phải được xóa'
+  );
+  assert.equal(
+    fs.existsSync(path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'admin', 'vouchers')),
+    false,
+    'API /api/admin/vouchers phải được xóa'
+  );
+
+  const shopModal = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'LinhThachShopModal.jsx'), 'utf8');
+  assert.doesNotMatch(shopModal, /handleRedeemVoucher|shopVouchers|Đổi Voucher/i, 'LinhThachShopModal không còn tab đổi Voucher');
+
+  const cartModal = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CartModal.jsx'), 'utf8');
+  assert.doesNotMatch(cartModal, /\/user\/vouchers|selectedVoucherCode/i, 'CartModal không còn khung chọn Voucher');
+
+  const adminShop = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'AdminShopPanel.jsx'), 'utf8');
+  assert.doesNotMatch(adminShop, /AdminVouchersPanel|Kho Voucher/i, 'AdminShopPanel không còn tab Kho Voucher');
+});

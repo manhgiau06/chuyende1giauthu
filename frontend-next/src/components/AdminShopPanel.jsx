@@ -1,13 +1,12 @@
 'use client';
 import React, { useState } from 'react';
-import { ShoppingBag, Crown, Ticket, MagicWand } from '@phosphor-icons/react';
+import { ShoppingBag, Crown, MagicWand } from '@phosphor-icons/react';
 import AdminAvatarFramesPanel from './AdminAvatarFramesPanel';
 import AdminTitlesPanel from './AdminTitlesPanel';
-import AdminVouchersPanel from './AdminVouchersPanel';
 import AdminCharacterItemsPanel from './AdminCharacterItemsPanel';
 
 export default function AdminShopPanel({ defaultTab = 'frames' }) {
-  const [shopSubTab, setShopSubTab] = useState(defaultTab); // 'frames' | 'titles' | 'vouchers' | 'character'
+  const [shopSubTab, setShopSubTab] = useState(defaultTab === 'vouchers' ? 'frames' : defaultTab); // 'frames' | 'titles' | 'character'
 
   return (
     <div className="space-y-6 animate-fadeIn">
@@ -23,11 +22,11 @@ export default function AdminShopPanel({ defaultTab = 'frames' }) {
             </h2>
           </div>
           <p className="text-xs text-slate-400">
-            Quản lý Thêm, Sửa, Xóa & định giá Linh Thạch cho Khung Viền, Danh Hiệu Phát Sáng & Kho Voucher (dành cho Độc giả).
+            Quản lý Thêm, Sửa, Xóa & định giá Linh Thạch cho Khung Viền, Danh Hiệu Phát Sáng & Đồ Nhân Vật Ảo (dành cho Độc giả).
           </p>
         </div>
 
-        {/* 3 Subtabs Switcher (Không bán Avatar — người dùng tự chỉnh ảnh đại diện) */}
+        {/* 3 Subtabs Switcher */}
         <div className="flex items-center flex-wrap gap-1 p-1 bg-slate-900/90 border border-slate-700/80 rounded-xl">
           <button
             onClick={() => setShopSubTab('frames')}
@@ -37,7 +36,6 @@ export default function AdminShopPanel({ defaultTab = 'frames' }) {
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
             }`}
           >
-            
             Khung Viền Avatar
           </button>
 
@@ -51,18 +49,6 @@ export default function AdminShopPanel({ defaultTab = 'frames' }) {
           >
             <Crown className="w-3.5 h-3.5" />
             Danh Hiệu
-          </button>
-
-          <button
-            onClick={() => setShopSubTab('vouchers')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-              shopSubTab === 'vouchers'
-                ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-            }`}
-          >
-            <Ticket className="w-3.5 h-3.5" />
-            Kho Voucher
           </button>
 
           <button
@@ -83,7 +69,6 @@ export default function AdminShopPanel({ defaultTab = 'frames' }) {
       <div>
         {shopSubTab === 'frames' && <AdminAvatarFramesPanel />}
         {shopSubTab === 'titles' && <AdminTitlesPanel />}
-        {shopSubTab === 'vouchers' && <AdminVouchersPanel />}
         {shopSubTab === 'character' && <AdminCharacterItemsPanel />}
       </div>
     </div>

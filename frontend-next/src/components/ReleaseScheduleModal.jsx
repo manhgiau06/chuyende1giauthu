@@ -154,7 +154,7 @@ export default function ReleaseScheduleModal({ isOpen, onClose, onSelectBook, on
               >
                 <div>{day.day_name}</div>
                 {isToday && (
-                  <span className="text-[9px] font-normal block opacity-90 text-amber-300">
+                  <span className={`text-[9px] font-semibold block ${isSelected ? 'text-amber-200' : 'text-amber-300 opacity-90'}`}>
                     Hôm nay
                   </span>
                 )}

@@ -38,12 +38,12 @@ export const WHEEL_SEGMENTS = [
     accent: '#2dd4bf',
   },
   {
-    key: 'extend_7d',
-    label: 'Lệnh Bài Gia Hạn +7 Ngày',
-    shortLabel: 'Gia Hạn +7N',
-    icon: '📜',
-    type: 'extend_voucher',
-    amount: 7,
+    key: 'stones_75',
+    label: '+75 💎 Linh Thạch',
+    shortLabel: '+75 💎',
+    icon: '🌟',
+    type: 'stones',
+    amount: 75,
     weight: 11,
     color: '#d97706',
     accent: '#fbbf24',
@@ -60,12 +60,12 @@ export const WHEEL_SEGMENTS = [
     accent: '#a78bfa',
   },
   {
-    key: 'voucher_15k',
-    label: 'Voucher Giảm 15.000đ',
-    shortLabel: 'Voucher 15K',
-    icon: '🎫',
-    type: 'discount_voucher',
-    amount: 15000,
+    key: 'exp_120',
+    label: '+120 Tu Vi EXP',
+    shortLabel: '+120 EXP',
+    icon: '⚡',
+    type: 'exp',
+    amount: 120,
     weight: 9,
     color: '#db2777',
     accent: '#f472b6',
@@ -167,7 +167,6 @@ export async function POST(request) {
     const prize = WHEEL_SEGMENTS[prizeIndex];
     let isFree = false;
     let costStones = 0;
-    let generatedVoucherCode = null;
     let leveledUp = false;
 
     await withTransaction(async (tx) => {
@@ -200,22 +199,6 @@ export async function POST(request) {
         nextStones += prize.amount;
       } else if (prize.type === 'exp') {
         nextExp += prize.amount;
-      } else if (prize.type === 'extend_voucher') {
-        const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
-        generatedVoucherCode = `WHEEL-EXT-${rand}`;
-        await tx.query(
-          `INSERT INTO user_vouchers (user_id, voucher_id, code, name, voucher_type, discount_value, max_discount, min_order_amount, is_used, created_at)
-           VALUES (?, 0, ?, ?, 'extend_borrow', ?, 0, 0, 0, ?)`,
-          [user.id, generatedVoucherCode, 'Lệnh Bài Gia Hạn +7 Ngày (Vòng Quay)', prize.amount, now]
-        );
-      } else if (prize.type === 'discount_voucher') {
-        const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
-        generatedVoucherCode = `WHEEL15K-${rand}`;
-        await tx.query(
-          `INSERT INTO user_vouchers (user_id, voucher_id, code, name, voucher_type, discount_value, max_discount, min_order_amount, is_used, created_at)
-           VALUES (?, 0, ?, ?, 'discount_fixed', ?, 0, 80000, 0, ?)`,
-          [user.id, generatedVoucherCode, 'Voucher Giảm 15.000đ (Vòng Quay Bảo Khố)', prize.amount, now]
-        );
       }
 
       const nextLevel = Math.max(currentLevel, Math.floor(nextExp / 100) + 1);
@@ -239,9 +222,6 @@ export async function POST(request) {
     ]);
 
     let message = `🎉 Chúc mừng! Bạn đã quay trúng [${prize.label}]!`;
-    if (generatedVoucherCode) {
-      message += ` (Mã đã lưu vào kho Voucher: ${generatedVoucherCode})`;
-    }
     if (leveledUp) {
       message += ` ⚡ Đột phá lên Cấp ${freshUser.level}!`;
     }
@@ -252,7 +232,6 @@ export async function POST(request) {
       prize,
       is_free: isFree,
       cost_stones: costStones,
-      voucher_code: generatedVoucherCode,
       leveled_up: leveledUp,
       free_spins_left: 0,
       message,

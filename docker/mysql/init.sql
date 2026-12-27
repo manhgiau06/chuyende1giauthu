@@ -965,7 +965,7 @@ CREATE TABLE `user_virtual_characters` (
 
 LOCK TABLES `user_virtual_characters` WRITE;
 /*!40000 ALTER TABLE `user_virtual_characters` DISABLE KEYS */;
-INSERT INTO `user_virtual_characters` VALUES (1,3,'Trần Thị Độc Giả','female','#FDE2C8',4,9,13,19,25,28,35,'2026-12-21 02:20:09','2026-12-21 02:21:12'),(2,1,'Chí Tôn Quản Trị','male','#FDE2C8',41,46,51,20,58,66,33,'2026-12-21 02:20:09','2026-12-21 03:59:33'),(3,2,'Thủ thư Nguyễn Văn A','male','#FFF1E6',1,6,12,18,22,27,34,'2026-12-21 02:20:09','2026-12-22 09:43:24'),(5,4,'Lê Minh Tuấn','male','#FDE2C8',3,8,12,18,22,27,34,'2026-12-21 02:21:12','2026-12-21 02:21:12'),(6,5,'Phạm Hoàng Nam','cat','#FDE2C8',2,7,14,17,23,30,33,'2026-12-21 02:28:41','2026-12-21 02:28:41'),(7,7,'Phạm Phúc Mạnh Giàu','male','#FDE2C8',1,6,11,16,21,26,31,'2026-12-23 06:49:32','2026-12-23 06:49:32');
+INSERT INTO `user_virtual_characters` VALUES (1,3,'Trần Thị Độc Giả','female','#FDE2C8',4,9,13,19,25,28,35,'2026-12-21 02:20:09','2026-12-21 02:21:12'),(2,1,'Chí Tôn Quản Trị','male','#FDE2C8',41,46,51,20,58,66,33,'2026-12-21 02:20:09','2026-12-21 03:59:33'),(3,2,'Thủ thư Nguyễn Văn A','male','#FFF1E6',1,6,12,18,22,27,34,'2026-12-21 02:20:09','2026-12-22 09:43:24'),(5,4,'Lê Minh Tuấn','male','#FDE2C8',3,8,12,18,22,27,34,'2026-12-21 02:21:12','2026-12-21 02:21:12'),(6,5,'Phạm Hoàng Nam','female','#FDE2C8',2,7,14,17,23,30,33,'2026-12-21 02:28:41','2026-12-21 02:28:41'),(7,7,'Phạm Phúc Mạnh Giàu','male','#FDE2C8',1,6,11,16,21,26,31,'2026-12-23 06:49:32','2026-12-23 06:49:32');
 /*!40000 ALTER TABLE `user_virtual_characters` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `user_vouchers`;

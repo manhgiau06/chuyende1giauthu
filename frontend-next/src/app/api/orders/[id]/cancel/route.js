@@ -14,8 +14,6 @@ export async function POST(request, { params }) {
       return NextResponse.json({ message: 'Mã đơn hàng không hợp lệ.' }, { status: 400 });
     }
 
-    let voucherRestored = false;
-
     await withTransaction(async (tx) => {
       const order = await tx.queryOne('SELECT * FROM orders WHERE id = ? LIMIT 1 FOR UPDATE', [orderId]);
       if (!order) {
@@ -53,18 +51,6 @@ export async function POST(request, { params }) {
         }
       }
 
-      // Restore voucher if this order used one
-      if (order.voucher_code) {
-        const vRow = await tx.queryOne(
-          'SELECT id FROM user_vouchers WHERE user_id = ? AND code = ? AND is_used = 1 LIMIT 1',
-          [order.reader_id, order.voucher_code]
-        );
-        if (vRow) {
-          await tx.query('UPDATE user_vouchers SET is_used = 0, used_at = NULL WHERE id = ?', [vRow.id]);
-          voucherRestored = true;
-        }
-      }
-
       await tx.query(
         `UPDATE orders SET order_status = 'cancelled', updated_at = ? WHERE id = ?`,
         [now, orderId]
@@ -88,10 +74,7 @@ export async function POST(request, { params }) {
     const [hydrated] = await hydrateOrders([updatedRaw]);
 
     return NextResponse.json({
-      message: voucherRestored
-        ? 'Đã hủy đơn hàng, hoàn trả số lượng tồn kho và hoàn lại Voucher vào túi đồ của bạn!'
-        : 'Đã hủy đơn hàng và hoàn trả tồn kho thành công!',
-      voucher_restored: voucherRestored,
+      message: 'Đã hủy đơn hàng và hoàn trả tồn kho thành công!',
       order: hydrated,
     });
   } catch (err) {
