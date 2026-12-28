@@ -1082,6 +1082,57 @@ LOCK TABLES `wishlists` WRITE;
 INSERT INTO `wishlists` VALUES (1,3,2,'2026-09-21 09:47:04','2026-09-21 09:47:04'),(3,4,1,'2026-09-21 09:47:04','2026-09-21 09:47:04'),(6,3,11,'2026-09-23 08:18:10','2026-09-23 08:18:10'),(7,3,10,'2026-09-23 08:18:12','2026-09-23 08:18:12'),(8,3,35,'2026-11-10 08:57:06','2026-11-10 08:57:06'),(9,2,59,'2026-12-23 07:23:17','2026-12-23 07:23:17');
 /*!40000 ALTER TABLE `wishlists` ENABLE KEYS */;
 UNLOCK TABLES;
+
+-- P1 Features Schema (A1 Bookshelf, B1 Chat Book Cards / Follows / Stone Gifts, C2 Achievements)
+ALTER TABLE `chat_messages` ADD COLUMN `attached_book_id` bigint unsigned DEFAULT NULL AFTER `content`;
+
+CREATE TABLE IF NOT EXISTS `user_bookshelf` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `book_id` bigint unsigned NOT NULL,
+  `status` varchar(32) NOT NULL DEFAULT 'reading',
+  `note` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_user_bookshelf` (`user_id`, `book_id`),
+  KEY `idx_user_bookshelf_status` (`user_id`, `status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `user_follows` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `follower_id` bigint unsigned NOT NULL,
+  `following_id` bigint unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_user_follow` (`follower_id`, `following_id`),
+  KEY `idx_following_id` (`following_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `stone_gifts` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `sender_id` bigint unsigned NOT NULL,
+  `recipient_id` bigint unsigned NOT NULL,
+  `amount` int NOT NULL,
+  `message` varchar(255) DEFAULT NULL,
+  `gift_date` date NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_stone_gifts_sender_date` (`sender_id`, `gift_date`),
+  KEY `idx_stone_gifts_recipient` (`recipient_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `user_achievements` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `achievement_key` varchar(64) NOT NULL,
+  `unlocked_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `reward_claimed` tinyint(1) NOT NULL DEFAULT '0',
+  `claimed_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_user_achievement` (`user_id`, `achievement_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

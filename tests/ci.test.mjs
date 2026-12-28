@@ -353,3 +353,64 @@ test('Gỡ bỏ phần đổi Voucher: không còn panel/tab/API voucher trong g
   const adminShop = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'AdminShopPanel.jsx'), 'utf8');
   assert.doesNotMatch(adminShop, /AdminVouchersPanel|Kho Voucher/i, 'AdminShopPanel không còn tab Kho Voucher');
 });
+
+test('Gói P1 (A1): Kệ Sách Cá Nhân & Đồng Bộ Lịch Sử Đọc DB hoạt động xuyên suốt API và UI', () => {
+  const shelfRoutePath = path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'user', 'bookshelf', 'route.js');
+  assert.ok(fs.existsSync(shelfRoutePath), 'Phải có API /api/user/bookshelf');
+  const shelfRoute = fs.readFileSync(shelfRoutePath, 'utf8');
+  assert.match(shelfRoute, /user_bookshelf/, 'API bookshelf phải thao tác bảng user_bookshelf');
+  assert.match(shelfRoute, /user_reading_progress/, 'API bookshelf phải đồng bộ bảng user_reading_progress');
+
+  const bookDetail = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'BookDetailModal.jsx'), 'utf8');
+  assert.match(bookDetail, /book-shelf-picker/, 'BookDetailModal phải có bộ chọn Xếp vào Kệ Truyện Cá Nhân');
+  assert.match(bookDetail, /\/user\/bookshelf/, 'BookDetailModal phải gọi API /user/bookshelf');
+
+  const myBorrows = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'MyBorrowsModal.jsx'), 'utf8');
+  assert.match(myBorrows, /tab-bookshelf/, 'MyBorrowsModal phải có tab Kệ & Lịch Sử');
+  assert.match(myBorrows, /readingHistory/, 'MyBorrowsModal phải hiển thị lịch sử đọc đồng bộ');
+
+  const continueBar = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'ContinueReadingBar.jsx'), 'utf8');
+  assert.match(continueBar, /\/user\/bookshelf/, 'ContinueReadingBar phải đồng bộ tiến độ đọc từ Cloud DB');
+});
+
+test('Gói P1 (B1): Chia sẻ Thẻ Truyện trong Chat, Theo dõi/Bạn bè & Tặng Linh Thạch chuẩn phân quyền', () => {
+  const msgRoute = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'chat', 'rooms', '[id]', 'messages', 'route.js'),
+    'utf8'
+  );
+  assert.match(msgRoute, /attached_book_id/, 'Chat messages API phải hỗ trợ đính kèm attached_book_id');
+
+  const friendsRoutePath = path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'social', 'friends', 'route.js');
+  const giftRoutePath = path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'social', 'gift-stones', 'route.js');
+  assert.ok(fs.existsSync(friendsRoutePath), 'Phải có API /api/social/friends');
+  assert.ok(fs.existsSync(giftRoutePath), 'Phải có API /api/social/gift-stones');
+
+  const giftRoute = fs.readFileSync(giftRoutePath, 'utf8');
+  assert.match(giftRoute, /user\.role !== 'reader'/, 'API tặng Linh Thạch chỉ cho phép Độc giả');
+  assert.match(giftRoute, /MAX_DAILY_GIFTS/, 'API tặng Linh Thạch phải giới hạn số lượt/ngày');
+  assert.match(giftRoute, /withTransaction/, 'API tặng Linh Thạch phải chạy transaction atomic');
+
+  const chatModal = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'ChatGroupsModal.jsx'), 'utf8');
+  assert.match(chatModal, /chat-attach-book-btn/, 'ChatGroupsModal phải có nút đính kèm thẻ truyện');
+  assert.match(chatModal, /chat-attached-book-card/, 'ChatGroupsModal phải render Manga Card bấm mở được');
+
+  const pubProfile = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'PublicUserProfileModal.jsx'), 'utf8');
+  assert.match(pubProfile, /toggle-follow-btn/, 'PublicUserProfileModal phải có nút Theo dõi / Bạn bè');
+  assert.match(pubProfile, /open-gift-stones-btn/, 'PublicUserProfileModal phải có nút Tặng Linh Thạch cho Độc giả');
+});
+
+test('Gói P1 (C2): Hồ Sơ 12 Thành Tựu & Biểu Đồ Gu Đọc SVG tích hợp đầy đủ', () => {
+  const p1Lib = fs.readFileSync(path.join(rootDir, 'frontend-next', 'src', 'lib', 'p1Features.js'), 'utf8');
+  const catalogBlock = p1Lib.split('export const ACHIEVEMENT_CATALOG = [')[1]?.split('];')[0] || '';
+  const achMatches = catalogBlock.match(/key:\s*'[a-z0-9_]+'/g) || [];
+  assert.equal(achMatches.length, 12, 'ACHIEVEMENT_CATALOG phải có đủ 12 huy hiệu thành tựu');
+
+  const achRoutePath = path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'user', 'achievements', 'route.js');
+  assert.ok(fs.existsSync(achRoutePath), 'Phải có API /api/user/achievements');
+  const achRoute = fs.readFileSync(achRoutePath, 'utf8');
+  assert.match(achRoute, /reward_claimed/, 'API achievements phải chống nhận trùng phần thưởng');
+
+  const profileModal = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'UserProfileModal.jsx'), 'utf8');
+  assert.match(profileModal, /profile-tab-achievements/, 'UserProfileModal phải có tab Thành Tựu');
+  assert.match(profileModal, /genre-donut-svg/, 'UserProfileModal phải có biểu đồ SVG Gu Đọc Cá Nhân');
+});

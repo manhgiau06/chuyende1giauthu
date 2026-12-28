@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { X, ChatCircle, Plus, PaperPlaneTilt, Users, GearSix, Lock, LockOpen, Shield, Globe, Key, PushPin, Trash, SpeakerHigh, SpeakerSlash, Eye, UserPlus, UserMinus, MagnifyingGlass, Crown, Check, WarningCircle, ArrowsClockwise, CaretLeft, User } from '@phosphor-icons/react';
+import { X, ChatCircle, Plus, PaperPlaneTilt, Users, GearSix, Lock, LockOpen, Shield, Globe, Key, PushPin, Trash, SpeakerHigh, SpeakerSlash, Eye, UserPlus, UserMinus, MagnifyingGlass, Crown, Check, WarningCircle, ArrowsClockwise, CaretLeft, User, BookOpenText } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 import PublicUserProfileModal from './PublicUserProfileModal';
@@ -51,7 +51,15 @@ function formatTime(dt) {
   }
 }
 
-export default function ChatGroupsModal({ isOpen, onClose, user }) {
+export default function ChatGroupsModal({
+  isOpen,
+  onClose,
+  user,
+  allBooks = [],
+  onSelectBook,
+  onOpenFlipbook,
+  onUpdateUser,
+}) {
   const [rooms, setRooms] = useState([]);
   const [canCreateRoom, setCanCreateRoom] = useState(false);
   const [selectedRoomId, setSelectedRoomId] = useState(null);
@@ -69,6 +77,33 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState(null); // { type: 'success' | 'error', text }
+
+  // Attach Manga Card (B1) state
+  const [isBookPickerOpen, setIsBookPickerOpen] = useState(false);
+  const [bookPickerQuery, setBookPickerQuery] = useState('');
+  const [attachedBook, setAttachedBook] = useState(null);
+  const [fallbackBooks, setFallbackBooks] = useState([]);
+
+  const pickerBooksSource = allBooks && allBooks.length > 0 ? allBooks : fallbackBooks;
+  const filteredPickerBooks = pickerBooksSource
+    .filter((b) => {
+      const q = bookPickerQuery.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        String(b.title || '').toLowerCase().includes(q) ||
+        String(b.author || '').toLowerCase().includes(q)
+      );
+    })
+    .slice(0, 12);
+
+  useEffect(() => {
+    if (isBookPickerOpen && (!allBooks || allBooks.length === 0) && fallbackBooks.length === 0) {
+      api
+        .get('/books', { params: { per_page: 40 } })
+        .then((res) => setFallbackBooks(res.data?.data || []))
+        .catch(() => {});
+    }
+  }, [isBookPickerOpen, allBooks, fallbackBooks.length]);
 
   // Sub-modals: 'none' | 'create' | 'edit' | 'members'
   const [subPanel, setSubPanel] = useState('none');
@@ -212,11 +247,18 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
   const handleSendMessage = async (e) => {
     if (e) e.preventDefault();
     const content = draft.trim();
-    if (!content || !selectedRoomId || sending) return;
+    if ((!content && !attachedBook) || !selectedRoomId || sending) return;
     setSending(true);
     try {
-      const res = await api.post(`/chat/rooms/${selectedRoomId}/messages`, { content });
+      const payload = { content };
+      if (attachedBook?.id) {
+        payload.attached_book_id = attachedBook.id;
+      }
+      const res = await api.post(`/chat/rooms/${selectedRoomId}/messages`, payload);
       setDraft('');
+      setAttachedBook(null);
+      setIsBookPickerOpen(false);
+      setBookPickerQuery('');
       if (res.data.message_item) {
         setMessages((prev) => [...prev, res.data.message_item]);
       }
@@ -1153,14 +1195,16 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
               /* ACTIVE CHAT ROOM VIEW */
               <>
                 {/* Room Header */}
-                <div className="px-3 sm:px-5 py-2.5 sm:py-3 bg-[#131B2E] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                  <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                <div className="px-2.5 sm:px-5 py-2.5 sm:py-3 bg-[#131B2E] border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                  <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                     <button
+                      type="button"
                       onClick={() => setMobileShowChat(false)}
-                      className="sm:hidden p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0 cursor-pointer"
+                      className="sm:hidden w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0 cursor-pointer"
                       title="Quay lại danh sách nhóm"
+                      aria-label="Quay lại danh sách nhóm"
                     >
-                      <CaretLeft className="w-4 h-4" />
+                      <CaretLeft className="w-5 h-5" />
                     </button>
                     {activeRoom.room_type === 'direct' && activeRoom.peer_user ? (
                       <button
@@ -1205,7 +1249,7 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                         {activeRoom.room_type === 'direct' && activeRoom.peer_user ? (
                           roleBadge(activeRoom.peer_user.role, null)
                         ) : (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold">
+                          <span className="hidden sm:inline-flex text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold">
                             {WHO_SEND_LABELS[activeRoom.who_can_send] || 'Mọi thành viên'}
                           </span>
                         )}
@@ -1374,13 +1418,82 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                               )}
 
                               <div
-                                className={`px-3.5 py-2.5 rounded-2xl text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap break-words shadow-sm ${
+                                className={`px-3.5 py-2.5 rounded-2xl text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap break-words shadow-sm space-y-2 ${
                                   isMe
                                     ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-tr-sm'
                                     : 'bg-[#161F30] text-slate-100 border border-slate-700/80 rounded-tl-sm'
                                 } ${msg.is_pinned ? 'ring-1 ring-amber-400/70' : ''}`}
                               >
-                                {msg.content}
+                                {msg.content && <div>{msg.content}</div>}
+                                {msg.attached_book && (
+                                  <div
+                                    data-testid="chat-attached-book-card"
+                                    data-keep-dark={isMe ? 'true' : undefined}
+                                    className={`p-2 rounded-xl border flex items-center gap-2.5 text-left ${
+                                      isMe
+                                        ? 'bg-slate-950/35 border-white/25'
+                                        : 'bg-slate-900/80 border-slate-700/90'
+                                    }`}
+                                  >
+                                    {msg.attached_book.cover_image && (
+                                      <img
+                                        src={getImageUrl(msg.attached_book.cover_image)}
+                                        alt={msg.attached_book.title}
+                                        className="w-11 h-16 object-cover rounded-lg border border-white/15 shrink-0 shadow"
+                                      />
+                                    )}
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                      <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300 truncate">
+                                        {msg.attached_book.category_name || 'Manga'}
+                                      </div>
+                                      <div className="text-xs font-extrabold text-white line-clamp-2 leading-snug">
+                                        {msg.attached_book.title}
+                                      </div>
+                                      <div className="text-[10px] text-slate-300 truncate">
+                                        {msg.attached_book.author}
+                                        {msg.attached_book.sale_price > 0
+                                          ? ` • ${Number(msg.attached_book.sale_price).toLocaleString('vi-VN')}đ`
+                                          : ''}
+                                      </div>
+                                      <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
+                                        {onSelectBook && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              onSelectBook({
+                                                id: msg.attached_book.id,
+                                                title: msg.attached_book.title,
+                                                author: msg.attached_book.author,
+                                                cover_image: msg.attached_book.cover_image,
+                                                sale_price: msg.attached_book.sale_price,
+                                                category: { name: msg.attached_book.category_name },
+                                              })
+                                            }
+                                            className="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold cursor-pointer transition"
+                                          >
+                                            Chi tiết
+                                          </button>
+                                        )}
+                                        {onOpenFlipbook && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              onOpenFlipbook({
+                                                id: msg.attached_book.id,
+                                                title: msg.attached_book.title,
+                                                author: msg.attached_book.author,
+                                                cover_image: msg.attached_book.cover_image,
+                                              })
+                                            }
+                                            className="px-2 py-0.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center gap-1 cursor-pointer transition"
+                                          >
+                                            <BookOpenText className="w-3 h-3" /> Đọc thử 20T
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
 
                               {!isMe && (
@@ -1427,31 +1540,137 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
                 </div>
 
                 {/* Message Composer */}
-                <div className="p-3.5 bg-[#131B2E] border-t border-slate-800 shrink-0">
+                <div className="p-3 sm:p-3.5 bg-[#131B2E] border-t border-slate-800 shrink-0 relative">
                   {myPerms?.can_send ? (
-                    <form onSubmit={handleSendMessage} className="flex items-center gap-2">
-                      <input
-                        ref={messageInputRef}
-                        type="text"
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        placeholder={
-                          activeRoom.room_type === 'direct'
-                            ? `Nhắn tin riêng cho ${activeRoom.name}...`
-                            : `Nhập tin nhắn vào "${activeRoom.name}"...`
-                        }
-                        maxLength={2000}
-                        className="flex-1 px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                      />
-                      <button
-                        type="submit"
-                        disabled={sending || !draft.trim()}
-                        className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-40 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md cursor-pointer shrink-0"
-                      >
-                        <PaperPlaneTilt className="w-4 h-4" />
-                        <span className="hidden sm:inline">Gửi</span>
-                      </button>
-                    </form>
+                    <div className="space-y-2">
+                      {/* Searchable Manga Picker Popover (B1) */}
+                      {isBookPickerOpen && (
+                        <div
+                          data-testid="chat-book-picker-popover"
+                          className="absolute bottom-full left-3 right-3 mb-2 bg-[#0F172A] border border-blue-500/40 rounded-2xl shadow-2xl p-3 z-30 space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-extrabold text-blue-300 flex items-center gap-1.5">
+                              <BookOpenText className="w-4 h-4" /> Chọn Truyện Để Chia Sẻ Vào Chat
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setIsBookPickerOpen(false)}
+                              className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                          <div className="relative">
+                            <MagnifyingGlass className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                            <input
+                              type="text"
+                              value={bookPickerQuery}
+                              onChange={(e) => setBookPickerQuery(e.target.value)}
+                              placeholder="Tìm tên truyện hoặc tác giả..."
+                              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                            />
+                          </div>
+                          <div className="max-h-48 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            {filteredPickerBooks.length === 0 ? (
+                              <div className="col-span-full py-4 text-center text-[11px] text-slate-400">
+                                Không tìm thấy truyện phù hợp.
+                              </div>
+                            ) : (
+                              filteredPickerBooks.map((bk) => (
+                                <button
+                                  key={bk.id}
+                                  type="button"
+                                  data-testid={`chat-pick-book-${bk.id}`}
+                                  onClick={() => {
+                                    setAttachedBook(bk);
+                                    setIsBookPickerOpen(false);
+                                    messageInputRef.current?.focus();
+                                  }}
+                                  className="p-1.5 rounded-xl bg-slate-900/80 hover:bg-blue-600/20 border border-slate-800 hover:border-blue-500/50 flex items-center gap-2 text-left transition cursor-pointer"
+                                >
+                                  <img
+                                    src={getImageUrl(bk.cover_image)}
+                                    alt={bk.title}
+                                    className="w-8 h-11 object-cover rounded-md shrink-0 border border-slate-700"
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="text-[11px] font-bold text-white truncate">{bk.title}</div>
+                                    <div className="text-[10px] text-slate-400 truncate">{bk.author}</div>
+                                  </div>
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Attached Book Preview Chip */}
+                      {attachedBook && (
+                        <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-blue-950/60 border border-blue-500/40 text-xs">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <img
+                              src={getImageUrl(attachedBook.cover_image)}
+                              alt={attachedBook.title}
+                              className="w-7 h-9 object-cover rounded border border-white/15 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-[10px] font-bold text-blue-300">Thẻ truyện đính kèm</div>
+                              <div className="text-xs font-bold text-white truncate">{attachedBook.title}</div>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setAttachedBook(null)}
+                            className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer shrink-0"
+                            title="Bỏ đính kèm truyện"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+
+                      <form onSubmit={handleSendMessage} className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          data-testid="chat-attach-book-btn"
+                          onClick={() => setIsBookPickerOpen((v) => !v)}
+                          className={`p-2.5 rounded-2xl border transition cursor-pointer shrink-0 ${
+                            isBookPickerOpen || attachedBook
+                              ? 'bg-blue-600/25 border-blue-400 text-blue-300'
+                              : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-blue-300 hover:border-blue-500/60'
+                          }`}
+                          title="Đính kèm thẻ truyện vào tin nhắn"
+                          aria-label="Đính kèm thẻ truyện"
+                        >
+                          <BookOpenText className="w-4 h-4" />
+                        </button>
+                        <input
+                          ref={messageInputRef}
+                          type="text"
+                          value={draft}
+                          onChange={(e) => setDraft(e.target.value)}
+                          placeholder={
+                            attachedBook
+                              ? `Viết lời giới thiệu cho "${attachedBook.title}" (tùy chọn)...`
+                              : activeRoom.room_type === 'direct'
+                              ? `Nhắn tin riêng cho ${activeRoom.name}...`
+                              : `Nhập tin nhắn vào "${activeRoom.name}"...`
+                          }
+                          maxLength={2000}
+                          className="flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                        />
+                        <button
+                          type="submit"
+                          data-testid="chat-send-btn"
+                          disabled={sending || (!draft.trim() && !attachedBook)}
+                          className="px-3.5 sm:px-4 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-40 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md cursor-pointer shrink-0"
+                        >
+                          <PaperPlaneTilt className="w-4 h-4" />
+                          <span className="hidden sm:inline">Gửi</span>
+                        </button>
+                      </form>
+                    </div>
                   ) : (
                     <div className="px-4 py-2.5 rounded-2xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-xs font-semibold flex items-center justify-center gap-2">
                       <Lock className="w-4 h-4 text-amber-400 shrink-0" />
@@ -1470,6 +1689,7 @@ export default function ChatGroupsModal({ isOpen, onClose, user }) {
         userId={profileUserId}
         onClose={() => setProfileUserId(null)}
         onStartDirectMessage={handleStartDirectMessage}
+        onUpdateUser={onUpdateUser}
         startingDm={startingDm}
       />
     </div>

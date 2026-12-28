@@ -3,11 +3,13 @@ import { query, queryOne } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
 import { formatAssetUrl } from '@/lib/chat';
 import { hydrateCharactersForUsers } from '@/lib/characterDefaults';
+import { ensureP1Schema, computeUserAchievementsAndStats } from '@/lib/p1Features';
 
 export async function GET(request, { params }) {
   try {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
+    await ensureP1Schema();
 
     const { id } = await params;
     const targetId = Number(id);
@@ -38,7 +40,7 @@ export async function GET(request, { params }) {
       return NextResponse.json({ message: 'Không tìm thấy tài khoản người dùng này.' }, { status: 404 });
     }
 
-    const [recentReviews, charMap] = await Promise.all([
+    const [recentReviews, charMap, followRelRows, achData] = await Promise.all([
       query(
         `SELECT br.id, br.book_id, br.rating, br.comment, br.created_at,
                 b.title AS book_title, b.cover_image AS book_cover
@@ -50,10 +52,26 @@ export async function GET(request, { params }) {
         [targetId]
       ).catch(() => []),
       hydrateCharactersForUsers([target]).catch(() => ({})),
+      Promise.all([
+        queryOne('SELECT id FROM user_follows WHERE follower_id = ? AND following_id = ? LIMIT 1', [user.id, targetId]),
+        queryOne('SELECT id FROM user_follows WHERE follower_id = ? AND following_id = ? LIMIT 1', [targetId, user.id]),
+        queryOne('SELECT COUNT(*) AS cnt FROM user_follows WHERE following_id = ?', [targetId]),
+        queryOne('SELECT COUNT(*) AS cnt FROM user_follows WHERE follower_id = ?', [targetId]),
+      ]).catch(() => [null, null, { cnt: 0 }, { cnt: 0 }]),
+      computeUserAchievementsAndStats(targetId, false).catch(() => ({ achievements: [], summary: {} })),
     ]);
+
+    const [iFollowRow, followsMeRow, followersCntRow, followingCntRow] = followRelRows;
+    const isFollowing = Boolean(iFollowRow);
+    const followsMe = Boolean(followsMeRow);
 
     const isSelf = Number(target.id) === Number(user.id);
     const isViewerStaff = ['admin', 'librarian'].includes(user.role);
+    const canGiftStones = !isSelf && user.role === 'reader' && target.role === 'reader';
+    const unlockedAchievements = (achData.achievements || [])
+      .filter((a) => a.unlocked)
+      .slice(0, 6)
+      .map((a) => ({ key: a.key, title: a.title, rarity: a.rarity, category: a.category }));
 
     return NextResponse.json({
       profile: {
@@ -86,6 +104,14 @@ export async function GET(request, { params }) {
         })),
         is_self: isSelf,
         can_direct_message: !isSelf,
+        is_following: isFollowing,
+        follows_me: followsMe,
+        is_mutual_friend: isFollowing && followsMe,
+        followers_count: Number(followersCntRow?.cnt || 0),
+        following_count: Number(followingCntRow?.cnt || 0),
+        can_gift_stones: canGiftStones,
+        unlocked_achievements: unlockedAchievements,
+        unlocked_achievements_count: Number(achData.summary?.unlocked_count || unlockedAchievements.length),
       },
     });
   } catch (err) {

@@ -268,26 +268,26 @@ export default function HomepageHighlights({
       {/* 2. GỢI Ý RIÊNG THEO GU ĐỌC CỦA BẠN */}
       {/* ================================================================ */}
       {recommendedBooks.length > 0 && (
-        <section className="rounded-2xl bg-[#151821] border border-[#252A36] p-5 sm:p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <section className="rounded-2xl bg-[#151821] border border-[#252A36] p-3.5 sm:p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
             <div>
               <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
                 Gợi Ý Theo Gu Đọc Của Bạn
               </h2>
               <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
-                <Heart weight="fill" className="w-3.5 h-3.5 text-amber-500" /> {reasonLabel}
+                <Heart weight="fill" className="w-3.5 h-3.5 text-amber-500 shrink-0" /> {reasonLabel}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
             {recommendedBooks.map((b) => (
               <div
                 key={b.id}
                 role="button"
                 tabIndex={0}
                 aria-label={`Xem chi tiết ${b.title}`}
-                className="group bg-[#1B1F2B] rounded-xl border border-[#252A36] hover:border-amber-500/40 hover:shadow-md p-3 flex items-center gap-3 transition-all duration-200 cursor-pointer"
+                className="group bg-[#1B1F2B] rounded-xl border border-[#252A36] hover:border-amber-500/40 hover:shadow-md p-2.5 sm:p-3 flex items-center gap-3 transition-all duration-200 cursor-pointer overflow-hidden"
                 onClick={() => onSelectBook && onSelectBook(b)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -308,8 +308,8 @@ export default function HomepageHighlights({
                   <h3 className="text-xs font-bold text-white line-clamp-2 group-hover:text-amber-300 transition-colors">
                     {b.title}
                   </h3>
-                  <div className="flex items-center justify-between pt-0.5">
-                    <span className="text-[11px] font-bold text-rose-400">
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <span className="text-xs font-bold text-rose-400 truncate">
                       {Number(b.sale_price || 0).toLocaleString('vi-VN')}đ
                     </span>
                     <button
@@ -319,9 +319,9 @@ export default function HomepageHighlights({
                         e.stopPropagation();
                         if (onOpenFlipbook) onOpenFlipbook(b);
                       }}
-                      className="px-2 py-0.5 rounded-md bg-[#151821] hover:bg-slate-800 border border-[#252A36] text-slate-300 text-[10px] font-semibold flex items-center gap-0.5 cursor-pointer transition-colors"
+                      className="px-2.5 py-1 rounded-lg bg-[#151821] hover:bg-slate-800 border border-[#252A36] text-slate-300 text-[10px] font-semibold flex items-center gap-0.5 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
                     >
-                      3D <CaretRight className="w-3 h-3" />
+                      Đọc 3D <CaretRight className="w-3 h-3" />
                     </button>
                   </div>
                 </div>

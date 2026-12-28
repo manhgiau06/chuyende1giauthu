@@ -183,98 +183,113 @@ export default function LinhThachShopModal({
   };
 
   return (
-    <div onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-slate-900 border border-amber-500/30 rounded-3xl shadow-2xl overflow-hidden text-slate-100">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950/40">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/20">
-              <ShoppingBag className="w-5 h-5" />
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+      <div className="relative w-full max-w-5xl h-[94dvh] sm:h-auto sm:max-h-[92vh] flex flex-col bg-slate-900 border-t sm:border border-amber-500/30 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden text-slate-100">
+        {/* Header (Mobile-first stacked rows, desktop single row) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-800 bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950/40 shrink-0">
+          <div className="flex items-center justify-between gap-2.5 min-w-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/20 shrink-0">
+                <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-base sm:text-xl font-bold bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent truncate">
+                  Cát Duyên Các · Tiệm Linh Thạch
+                </h2>
+                <p className="text-[11px] sm:text-xs text-slate-400 truncate">
+                  Đổi Linh Thạch lấy Khung Viền & Danh Hiệu Phát Sáng
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-xl font-bold bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent flex items-center gap-2">
-                Cát Duyên Các · Tiệm Linh Thạch & Đổi Thưởng
-                
-              </h2>
-              <p className="text-xs text-slate-400">
-                Đổi Linh Thạch lấy Khung Viền & Danh Hiệu Phát Sáng
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/80 border border-amber-500/40 shadow-inner">
-              <Diamond weight="fill" className="w-4 h-4 text-amber-400" />
-              <span className="text-xs text-slate-400 hidden sm:inline">Số dư:</span>
-              <span className="text-sm font-extrabold text-amber-300 font-mono">{spiritStones.toLocaleString('vi-VN')}</span>
-              <span className="text-xs text-amber-400 font-semibold">LT</span>
-            </div>
-
-            {onOpenVirtualCharacter && (
-              <button
-                onClick={onOpenVirtualCharacter}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white shadow-md transition-all cursor-pointer"
-              >
-                <MagicWand className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Đồ Nhân Vật Ảo</span>
-                <span className="sm:hidden">Nhân Vật</span>
-              </button>
-            )}
-
-            {onOpenLuckyWheel && (
-              <button
-                onClick={onOpenLuckyWheel}
-                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white shadow-md transition-all cursor-pointer"
-              >
-                 Vòng Quay Bảo Khố
-              </button>
-            )}
-
-            {onOpenCheckin && (
-              <button
-                onClick={onOpenCheckin}
-                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-slate-950 shadow-md transition-all cursor-pointer"
-              >
-                <Flame className="w-3.5 h-3.5" />
-                Nhiệm Vụ Kiếm LT
-              </button>
-            )}
-
             <button
+              type="button"
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition cursor-pointer"
-             aria-label="Đóng">
+              className="sm:hidden w-9 h-9 shrink-0 flex items-center justify-center text-slate-400 hover:text-white rounded-xl bg-slate-800/70 hover:bg-slate-800 transition cursor-pointer"
+              aria-label="Đóng"
+            >
               <X className="w-5 h-5" />
             </button>
+          </div>
+
+          <div className="flex items-center justify-between sm:justify-end gap-2 flex-wrap shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-full bg-slate-950/80 border border-amber-500/40 shadow-inner shrink-0">
+              <Diamond weight="fill" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
+              <span className="text-xs text-slate-400 hidden sm:inline">Số dư:</span>
+              <span className="text-xs sm:text-sm font-extrabold text-amber-300 font-mono">{spiritStones.toLocaleString('vi-VN')}</span>
+              <span className="text-[11px] sm:text-xs text-amber-400 font-semibold">LT</span>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {onOpenVirtualCharacter && (
+                <button
+                  type="button"
+                  onClick={onOpenVirtualCharacter}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white shadow-md transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <MagicWand className="w-3.5 h-3.5 shrink-0" />
+                  <span>Đồ Nhân Vật</span>
+                </button>
+              )}
+
+              {onOpenLuckyWheel && (
+                <button
+                  type="button"
+                  onClick={onOpenLuckyWheel}
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white shadow-md transition-all cursor-pointer whitespace-nowrap"
+                >
+                  Vòng Quay Bảo Khố
+                </button>
+              )}
+
+              {onOpenCheckin && (
+                <button
+                  type="button"
+                  onClick={onOpenCheckin}
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-slate-950 shadow-md transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Flame className="w-3.5 h-3.5" />
+                  Nhiệm Vụ Kiếm LT
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="hidden sm:flex w-9 h-9 items-center justify-center text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition cursor-pointer shrink-0"
+                aria-label="Đóng"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Live Preview Strip */}
-        <div className="px-6 py-3 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="relative flex items-center justify-center p-1">
+        <div className="px-4 sm:px-6 py-2.5 sm:py-3 bg-slate-950/60 border-b border-slate-800/80 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="relative flex items-center justify-center p-0.5 sm:p-1 shrink-0 scale-90 sm:scale-100">
               <AvatarFrame
                 src={getImageUrl(currentUser?.avatar_url)}
                 frameUrl={getImageUrl(previewFrameUrl)}
                 alt={currentUser?.name || 'Độc Giả'}
-                size="lg"
+                size="md"
               />
             </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-bold text-slate-100">{currentUser?.name || 'Độc Giả'}</span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <span className="text-xs sm:text-sm font-bold text-slate-100 truncate">{currentUser?.name || 'Độc Giả'}</span>
                 {previewTitle && (
-                  <span className={`text-[10px] px-2.5 py-0.5 rounded-full border font-bold inline-flex items-center gap-1 ${previewTitle.color_class}`}>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full border font-bold inline-flex items-center gap-1 ${previewTitle.color_class}`}>
                     <span>{previewTitle.icon}</span>
                     <span>{previewTitle.name}</span>
                   </span>
                 )}
-                <span className="text-[10px] px-2 py-0.5 rounded bg-indigo-950/80 text-indigo-300 border border-indigo-500/30 font-medium">
+                <span className="hidden sm:inline text-[10px] px-2 py-0.5 rounded bg-indigo-950/80 text-indigo-300 border border-indigo-500/30 font-medium">
                   Xem Trước Trực Tiếp
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Bấm vào bất kỳ Khung Viền hoặc Danh Hiệu nào bên dưới để ướm thử ngay! (Bạn có thể tự đổi ảnh đại diện miễn phí trong Hồ Sơ Cá Nhân)
+              <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 line-clamp-1">
+                Chạm vào Khung Viền hoặc Danh Hiệu bên dưới để ướm thử ngay!
               </p>
             </div>
           </div>
@@ -301,7 +316,7 @@ export default function LinhThachShopModal({
         )}
 
         {/* 2 Tabs + Rarity Filter */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-6 bg-slate-900/50 mt-1">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 border-b border-slate-800 px-3.5 sm:px-6 bg-slate-900/50 shrink-0">
           <div className="flex overflow-x-auto no-scrollbar">
             <button
               onClick={() => { setActiveTab('frames'); setRarityFilter('all'); }}
@@ -344,7 +359,7 @@ export default function LinhThachShopModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 min-h-0 overflow-y-auto relative z-0 p-3.5 sm:p-6">
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center text-slate-400 gap-3">
               <ArrowsClockwise className="w-8 h-8 text-amber-400 animate-spin" />
@@ -477,12 +492,20 @@ export default function LinhThachShopModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between text-xs text-slate-400">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Cày Nhiệm Vụ Ngày, Đọc Chương Mới & Bình Luận để nhận Linh Thạch miễn phí mỗi ngày!</span>
+        <div className="relative z-20 px-4 sm:px-6 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:py-3 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between gap-3 text-xs text-slate-400 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="truncate sm:whitespace-normal">Làm Nhiệm Vụ Ngày & Đọc Truyện để nhận Linh Thạch miễn phí!</span>
           </div>
-          <button onClick={onClose} className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+          <button
+            type="button"
+            data-testid="close-shop-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose?.();
+            }}
+            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer whitespace-nowrap shrink-0"
+          >
             Đóng Tiệm
           </button>
         </div>

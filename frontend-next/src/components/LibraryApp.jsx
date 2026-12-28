@@ -762,9 +762,9 @@ export default function App() {
                       <span className="hidden sm:inline">Tình trạng:</span>
                     </span>
                     {[
-                      { id: 'all', label: 'Tất cả sách' },
-                      { id: 'borrowable', label: 'Còn bản sao mượn' },
-                      { id: 'salable', label: 'Còn hàng mua ngay' },
+                      { id: 'all', label: 'Tất cả sách', shortLabel: 'Tất cả' },
+                      { id: 'borrowable', label: 'Còn bản sao mượn', shortLabel: 'Còn mượn' },
+                      { id: 'salable', label: 'Còn hàng mua ngay', shortLabel: 'Còn mua' },
                     ].map((f) => (
                       <button
                         key={f.id}
@@ -776,7 +776,8 @@ export default function App() {
                             : 'bg-[#161F30] text-slate-300 hover:bg-[#1E293B] hover:text-white border border-slate-700/60'
                         }`}
                       >
-                        {f.label}
+                        <span className="sm:hidden">{f.shortLabel}</span>
+                        <span className="hidden sm:inline">{f.label}</span>
                       </button>
                     ))}
                   </div>
@@ -972,8 +973,8 @@ export default function App() {
         )}
       </div>
 
-      {/* Editorial Footer */}
-      <footer className="border-t border-[#252A36] py-8 bg-[#0E1015] text-center text-xs text-slate-400">
+      {/* Editorial Footer (Extra bottom padding on mobile so ContinueReadingBar never covers footer copy) */}
+      <footer className="border-t border-[#252A36] pt-6 pb-24 sm:py-8 bg-[#0E1015] text-center text-xs text-slate-400">
         <div className="max-w-7xl mx-auto px-4 space-y-1.5">
           <p className="font-serif-book font-bold text-sm text-slate-200">
             © 2026 Tri Thức Số — Thư viện trực tuyến & Cửa hàng sách Manga
@@ -1031,6 +1032,14 @@ export default function App() {
             onUpdateUser={(updatedUser) => {
               setUser(updatedUser);
               showToast('Đã nhận thưởng +25 EXP & +15 Linh Thạch!');
+            }}
+            onOpenFlipbook={(b) => {
+              setIsMyBorrowsOpen(false);
+              handleOpenFlipbook(b);
+            }}
+            onSelectBook={(b) => {
+              setIsMyBorrowsOpen(false);
+              handleSelectBook(b);
             }}
             onTrackDelivery={(code) => {
               setIsMyBorrowsOpen(false);
@@ -1299,11 +1308,21 @@ export default function App() {
             isOpen={isChatGroupsOpen}
             onClose={() => setIsChatGroupsOpen(false)}
             user={user}
+            allBooks={allCatalogBooks}
+            onUpdateUser={setUser}
+            onSelectBook={(b) => {
+              setIsChatGroupsOpen(false);
+              handleSelectBook(b);
+            }}
+            onOpenFlipbook={(b) => {
+              setIsChatGroupsOpen(false);
+              handleOpenFlipbook(b);
+            }}
           />
         )}
       </Suspense>
 
-      <ContinueReadingBar onSelectBook={handleOpenFlipbook} />
+      <ContinueReadingBar onSelectBook={handleOpenFlipbook} user={user} />
 
       {/* Walking Virtual Chibi Companion (bottom-right patrol — pure interaction outside) */}
       <Suspense fallback={null}>

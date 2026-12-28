@@ -1,7 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { X, BookmarkSimple, CalendarBlank, Clock, ArrowsClockwise, CreditCard, Warning, EnvelopeSimple, Bell, Printer, Trash, ShoppingBag, Truck, CheckCircle, Prohibit, MapPin } from '@phosphor-icons/react';
-import api from '../api';
+import { X, BookmarkSimple, Books, BookOpenText, ClockCounterClockwise, CalendarBlank, Clock, ArrowsClockwise, CreditCard, Warning, EnvelopeSimple, Bell, Printer, Trash, ShoppingBag, Truck, CheckCircle, Prohibit, MapPin } from '@phosphor-icons/react';
+import api, { getImageUrl } from '../api';
 import PrintReceiptModal from './PrintReceiptModal';
+
+const SHELF_META = {
+  reading: { label: 'Đang đọc', badgeCls: 'bg-sky-500/20 text-sky-300 border border-sky-500/30' },
+  plan_to_read: { label: 'Muốn đọc', badgeCls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30' },
+  completed: { label: 'Đã đọc xong', badgeCls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' },
+  favorite_collect: { label: 'Sưu tầm VIP', badgeCls: 'bg-purple-500/20 text-purple-300 border border-purple-500/30' },
+};
 
 const formatVnd = (v) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(v || 0));
@@ -20,15 +27,21 @@ export default function MyBorrowsModal({
   onOpenPayment,
   onTrackDelivery,
   onUpdateUser,
+  onOpenFlipbook,
+  onSelectBook,
   user = null,
   initialTab = 'tickets',
 }) {
   const isReader = !user || user.role === 'reader';
-  const [activeTab, setActiveTab] = useState(initialTab); // 'tickets', 'orders', 'reservations', 'emails'
+  const [activeTab, setActiveTab] = useState(initialTab); // 'tickets', 'bookshelf', 'orders', 'reservations', 'emails'
   const [tickets, setTickets] = useState([]);
   const [orders, setOrders] = useState([]);
   const [emails, setEmails] = useState([]);
   const [reservations, setReservations] = useState([]);
+  const [shelfItems, setShelfItems] = useState([]);
+  const [readingHistory, setReadingHistory] = useState([]);
+  const [shelfCounts, setShelfCounts] = useState({ all: 0, reading: 0, plan_to_read: 0, completed: 0, favorite_collect: 0 });
+  const [shelfFilter, setShelfFilter] = useState('all');
   const [loading, setLoading] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [msg, setMsg] = useState('');
@@ -45,20 +58,52 @@ export default function MyBorrowsModal({
   const fetchMyBorrows = async () => {
     setLoading(true);
     try {
-      const [resT, resO, resE, resR] = await Promise.all([
+      const [resT, resO, resE, resR, resShelf] = await Promise.all([
         api.get('/borrow-tickets'),
         api.get('/orders', { params: { mine: 1, per_page: 30 } }).catch(() => ({ data: { data: [] } })),
         api.get('/notifications/my-emails'),
         api.get('/reservations'),
+        api.get('/user/bookshelf').catch(() => ({ data: { shelf_items: [], reading_history: [], counts: { all: 0, reading: 0, plan_to_read: 0, completed: 0, favorite_collect: 0 } } })),
       ]);
       setTickets(resT.data.data || []);
       setOrders(resO.data.data || []);
       setEmails(resE.data.emails || []);
       setReservations(resR.data.reservations || []);
+      setShelfItems(resShelf.data.shelf_items || []);
+      setReadingHistory(resShelf.data.reading_history || []);
+      setShelfCounts(
+        resShelf.data.counts || { all: 0, reading: 0, plan_to_read: 0, completed: 0, favorite_collect: 0 }
+      );
     } catch (err) {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleChangeShelfStatus = async (bookId, nextStatus) => {
+    setActionLoadingId(`shelf-${bookId}`);
+    try {
+      const res = await api.post('/user/bookshelf', { book_id: bookId, status: nextStatus });
+      showNotice(res.data.message || 'Đã cập nhật kệ truyện!', 'success');
+      fetchMyBorrows();
+    } catch (err) {
+      showNotice(err.response?.data?.message || 'Không thể cập nhật kệ truyện!', 'error');
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleDeleteReadingHistory = async (bookId) => {
+    setActionLoadingId(`hist-${bookId}`);
+    try {
+      await api.delete('/user/bookshelf', { params: { history_book_id: bookId } });
+      showNotice('Đã xóa mục khỏi lịch sử đọc đồng bộ.', 'success');
+      fetchMyBorrows();
+    } catch (err) {
+      showNotice(err.response?.data?.message || 'Không thể xóa lịch sử đọc!', 'error');
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
@@ -163,6 +208,15 @@ export default function MyBorrowsModal({
             >
               Phiếu Mượn ({tickets.length})
             </button>
+            <button
+              data-testid="tab-bookshelf"
+              onClick={() => setActiveTab('bookshelf')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                activeTab === 'bookshelf' ? 'bg-sky-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Books className="w-3.5 h-3.5" /> Kệ & Lịch Sử ({shelfItems.length})
+            </button>
             {isReader && (
               <button
                 onClick={() => setActiveTab('orders')}
@@ -208,6 +262,242 @@ export default function MyBorrowsModal({
 
         {loading ? (
           <div className="text-center py-8 text-slate-400">Đang tải dữ liệu...</div>
+        ) : activeTab === 'bookshelf' ? (
+          /* PERSONAL BOOKSHELF & CLOUD READING HISTORY TAB (A1) */
+          <div data-testid="bookshelf-tab-panel" className="space-y-6">
+            {/* Section 1: Categorized Bookshelf */}
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <Books className="w-4 h-4 text-sky-400" /> Kệ Truyện Cá Nhân ({shelfItems.length})
+                </h3>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {[
+                    { key: 'all', label: `Tất cả (${shelfCounts.all || 0})` },
+                    { key: 'reading', label: `Đang đọc (${shelfCounts.reading || 0})` },
+                    { key: 'plan_to_read', label: `Muốn đọc (${shelfCounts.plan_to_read || 0})` },
+                    { key: 'completed', label: `Đã xong (${shelfCounts.completed || 0})` },
+                    { key: 'favorite_collect', label: `Sưu tầm VIP (${shelfCounts.favorite_collect || 0})` },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => setShelfFilter(f.key)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+                        shelfFilter === f.key
+                          ? 'bg-sky-600 text-white border-sky-400'
+                          : 'bg-slate-900/60 text-slate-400 border-white/10 hover:text-white'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {shelfItems.filter((item) => shelfFilter === 'all' || item.status === shelfFilter).length === 0 ? (
+                <div className="text-center py-8 px-4 text-slate-400 bg-slate-900/40 rounded-2xl border border-white/5 text-xs">
+                  Chưa có đầu truyện nào trong ngăn kệ này. Mở chi tiết bất kỳ bộ truyện nào và bấm chọn ngăn kệ để lưu lại!
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {shelfItems
+                    .filter((item) => shelfFilter === 'all' || item.status === shelfFilter)
+                    .map((item) => {
+                      const meta = SHELF_META[item.status] || SHELF_META.reading;
+                      return (
+                        <div
+                          key={item.book_id}
+                          className="p-3 bg-slate-900/60 rounded-xl border border-white/10 flex gap-3 items-start"
+                        >
+                          <img
+                            src={getImageUrl(item.cover_image)}
+                            alt={item.title}
+                            className="w-14 h-20 object-cover rounded-lg border border-white/10 shrink-0 cursor-pointer"
+                            onClick={() =>
+                              onSelectBook?.({
+                                id: item.book_id,
+                                title: item.title,
+                                author: item.author,
+                                cover_image: item.cover_image,
+                                sale_price: item.sale_price,
+                                category: { name: item.category_name },
+                              })
+                            }
+                          />
+                          <div className="flex-1 min-w-0 space-y-1.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <h4
+                                className="text-sm font-bold text-white truncate cursor-pointer hover:text-sky-300"
+                                title={item.title}
+                                onClick={() =>
+                                  onSelectBook?.({
+                                    id: item.book_id,
+                                    title: item.title,
+                                    author: item.author,
+                                    cover_image: item.cover_image,
+                                    sale_price: item.sale_price,
+                                    category: { name: item.category_name },
+                                  })
+                                }
+                              >
+                                {item.title}
+                              </h4>
+                              <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${meta.badgeCls}`}>
+                                {meta.label}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 truncate">
+                              {item.author} • {item.category_name}
+                            </p>
+                            {item.page_index !== null && (
+                              <div className="space-y-1">
+                                <div className="flex justify-between text-[10px] text-slate-400">
+                                  <span>Tiến độ: Ch.{item.chapter_number} · Tr.{item.page_index + 1}/20</span>
+                                  <span className="text-sky-400 font-bold">{item.progress_percent}%</span>
+                                </div>
+                                <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                  <div
+                                    className="h-full bg-gradient-to-r from-sky-500 to-indigo-400 rounded-full"
+                                    style={{ width: `${item.progress_percent}%` }}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                            <div className="flex items-center gap-1.5 pt-1 flex-wrap">
+                              <select
+                                value={item.status}
+                                disabled={actionLoadingId === `shelf-${item.book_id}`}
+                                onChange={(e) => handleChangeShelfStatus(item.book_id, e.target.value)}
+                                className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"
+                              >
+                                <option value="reading">Đang đọc</option>
+                                <option value="plan_to_read">Muốn đọc</option>
+                                <option value="completed">Đã đọc xong</option>
+                                <option value="favorite_collect">Sưu tầm VIP</option>
+                              </select>
+                              {onOpenFlipbook && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onOpenFlipbook({
+                                      id: item.book_id,
+                                      title: item.title,
+                                      author: item.author,
+                                      cover_image: item.cover_image,
+                                      resumeChapter: item.chapter_number || 1,
+                                      resumePage: item.page_index ?? 0,
+                                    })
+                                  }
+                                  className="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                                >
+                                  <BookOpenText className="w-3.5 h-3.5" /> Đọc tiếp
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                disabled={actionLoadingId === `shelf-${item.book_id}`}
+                                onClick={() => handleChangeShelfStatus(item.book_id, 'none')}
+                                className="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-400 hover:bg-rose-500/15 border border-rose-500/20 cursor-pointer"
+                                title="Gỡ khỏi kệ"
+                              >
+                                <Trash className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </div>
+
+            {/* Section 2: Multi-book Cloud Reading History */}
+            <div className="space-y-3 pt-4 border-t border-white/10">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <ClockCounterClockwise className="w-4 h-4 text-emerald-400" /> Lịch Sử Đọc Đồng Bộ Cloud ({readingHistory.length})
+                </h3>
+                <span className="text-[11px] text-slate-400">Tự động lưu vị trí trang trên mọi thiết bị</span>
+              </div>
+
+              {readingHistory.length === 0 ? (
+                <div className="text-center py-8 px-4 text-slate-400 bg-slate-900/40 rounded-2xl border border-white/5 text-xs">
+                  Chưa có lịch sử đọc được đồng bộ. Mở sách lật 3D bất kỳ và lật trang để hệ thống tự động ghi nhớ!
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {readingHistory.map((h) => (
+                    <div
+                      key={h.book_id}
+                      className="p-3 bg-slate-900/60 rounded-xl border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <img
+                          src={getImageUrl(h.cover_image)}
+                          alt={h.title}
+                          className="w-11 h-16 object-cover rounded-lg border border-white/10 shrink-0"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h4 className="text-sm font-bold text-white truncate">{h.title}</h4>
+                            {h.shelf_status && SHELF_META[h.shelf_status] && (
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${SHELF_META[h.shelf_status].badgeCls}`}>
+                                {SHELF_META[h.shelf_status].label}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center justify-between text-[11px] text-slate-400 gap-2">
+                            <span>
+                              Ch.{h.chapter_number} · Trang <strong className="text-emerald-400">{h.page_index + 1}</strong>/{h.total_pages}
+                            </span>
+                            <span className="text-[10px]">
+                              {h.updated_at ? new Date(h.updated_at).toLocaleString('vi-VN') : ''}
+                            </span>
+                          </div>
+                          <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+                              style={{ width: `${h.progress_percent}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0 justify-end">
+                        {onOpenFlipbook && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onOpenFlipbook({
+                                id: h.book_id,
+                                title: h.title,
+                                author: h.author,
+                                cover_image: h.cover_image,
+                                resumeChapter: h.chapter_number,
+                                resumePage: h.page_index,
+                              })
+                            }
+                            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <BookOpenText className="w-3.5 h-3.5" /> Đọc tiếp Tr.{h.page_index + 1}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={actionLoadingId === `hist-${h.book_id}`}
+                          onClick={() => handleDeleteReadingHistory(h.book_id)}
+                          className="p-1.5 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-white/10 cursor-pointer"
+                          title="Xóa khỏi lịch sử đọc"
+                        >
+                          <Trash className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         ) : activeTab === 'tickets' ? (
           /* TICKETS TAB */
           tickets.length === 0 ? (

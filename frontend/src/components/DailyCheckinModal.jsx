@@ -102,47 +102,51 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
   const claimableCount = quests.filter((q) => q.completed && !q.claimed).length;
 
   return (
-    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-[#0F172A] border border-amber-500/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-xl bg-[#0F172A] border border-amber-500/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] sm:max-h-[90vh]">
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-amber-600/30 via-slate-900 to-indigo-950/60 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-slate-950 text-xl font-black shadow-lg shadow-amber-500/30">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-gradient-to-r from-amber-600/30 via-slate-900 to-indigo-950/60 border-b border-slate-800 flex items-start sm:items-center justify-between gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-amber-500/30 shrink-0">
               <Flame weight="fill" className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-bold text-white text-base">Tu Luyện Đường · Báo Danh & Nhiệm Vụ</h3>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${progress.badgeClass}`}>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h3 className="font-bold text-white text-sm sm:text-base leading-snug">Tu Luyện Đường · Báo Danh</h3>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${progress.badgeClass}`}>
                   {progress.title}
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
-                Hoàn thành báo danh và nhiệm vụ mỗi ngày để tích lũy Tu Vi & Linh Thạch
+              <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 line-clamp-1">
+                Báo danh & hoàn thành nhiệm vụ mỗi ngày để nhận Tu Vi & Linh Thạch
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
-           aria-label="Đóng">
-            <X className="w-4 h-4" />
+            className="w-9 h-9 rounded-xl text-slate-400 hover:text-white bg-slate-800/70 sm:bg-transparent hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            aria-label="Đóng"
+          >
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Subtabs */}
-        <div className="flex px-6 bg-[#131B2E] border-b border-slate-800">
+        <div className="flex px-4 sm:px-6 bg-[#131B2E] border-b border-slate-800 shrink-0">
           <button
+            type="button"
             onClick={() => setActiveTab('checkin')}
-            className={`py-3 px-4 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer ${
+            className={`py-2.5 sm:py-3 px-3 sm:px-4 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'checkin' ? 'border-amber-400 text-amber-300' : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
             <Flame className="w-3.5 h-3.5 text-orange-400" /> Điểm Danh 7 Ngày
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('quests')}
-            className={`py-3 px-4 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer ${
+            className={`py-2.5 sm:py-3 px-3 sm:px-4 text-xs font-bold border-b-2 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === 'quests' ? 'border-cyan-400 text-cyan-300' : 'border-transparent text-slate-400 hover:text-white'
             }`}
           >
@@ -155,7 +159,7 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
           </button>
         </div>
 
-        <div className="p-6 space-y-5 overflow-y-auto flex-1">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto flex-1">
           {/* User Cultivation Status Card */}
           <div className="p-4 bg-[#131B2E] rounded-2xl border border-slate-700/80 space-y-3">
             <div className="flex items-center justify-between text-xs">
@@ -201,12 +205,12 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
           {activeTab === 'checkin' ? (
             <>
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-300">
-                  <span className="flex items-center gap-1.5">
-                    <Flame className="w-4 h-4 text-orange-400" />
-                    Chuỗi Báo Danh Liên Tiếp: <span className="text-amber-400">{streakDays} ngày</span>
+                <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold text-slate-300">
+                  <span className="flex items-center gap-1.5 whitespace-nowrap">
+                    <Flame className="w-4 h-4 text-orange-400 shrink-0" />
+                    Chuỗi Báo Danh: <span className="text-amber-400">{streakDays} ngày</span>
                   </span>
-                  <span className="text-[11px] text-slate-400">Không đứt quãng để nhận Đại Lễ</span>
+                  <span className="text-[11px] text-slate-400 font-medium">Giữ chuỗi nhận Đại Lễ</span>
                 </div>
 
                 <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
@@ -278,7 +282,7 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
                 quests.map((q) => (
                   <div
                     key={q.key}
-                    className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
+                    className={`p-3 sm:p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 transition-all ${
                       q.claimed
                         ? 'bg-slate-900/50 border-slate-800 opacity-75'
                         : q.completed
@@ -286,13 +290,13 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
                         : 'bg-[#131B2E] border-slate-800'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-lg shrink-0">
+                    <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-base sm:text-lg shrink-0">
                         {q.icon}
                       </div>
-                      <div className="min-w-0">
-                        <div className="font-bold text-xs sm:text-sm text-white truncate">{q.title}</div>
-                        <p className="text-[11px] text-slate-400 line-clamp-1">{q.desc}</p>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-xs sm:text-sm text-white leading-snug">{q.title}</div>
+                        <p className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{q.desc}</p>
                         <div className="flex items-center gap-2 mt-1 text-[10px] font-mono font-bold">
                           <span className="text-amber-300">+{q.reward_stones} LT</span>
                           <span className="text-indigo-300">+{q.reward_exp} EXP</span>
@@ -300,7 +304,7 @@ export default function DailyCheckinModal({ isOpen, onClose, user, onUpdateUser 
                       </div>
                     </div>
 
-                    <div className="shrink-0">
+                    <div className="shrink-0 flex justify-end sm:block">
                       {q.claimed ? (
                         <span className="px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold flex items-center gap-1">
                           <Check className="w-3.5 h-3.5" /> Đã nhận

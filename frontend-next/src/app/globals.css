@@ -472,12 +472,12 @@ textarea:focus {
 }
 
 @keyframes heroSlideInRight {
-  0% { opacity: 0; transform: translate3d(28px, 0, 0); }
+  0% { opacity: 0.45; transform: translate3d(16px, 0, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes heroSlideInLeft {
-  0% { opacity: 0; transform: translate3d(-28px, 0, 0); }
+  0% { opacity: 0.45; transform: translate3d(-16px, 0, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 

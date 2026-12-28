@@ -1,31 +1,49 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { X, ChatCircle, Flame, Diamond, Star, BookOpenText, CalendarBlank, Shield, Crown, SpinnerGap, WarningCircle } from '@phosphor-icons/react';
+import { X, ChatCircle, Flame, Diamond, Star, BookOpenText, CalendarBlank, Shield, Crown, SpinnerGap, WarningCircle, UserPlus, UserCheck, Users, Gift, Trophy, Medal } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 import VirtualCharacterStage from './VirtualCharacterStage';
 import { getCultivationRealm } from '../utils/gamification';
 
+const RARITY_BADGE_CLS = {
+  legendary: 'bg-amber-500/20 text-amber-200 border-amber-400/50',
+  epic: 'bg-purple-500/20 text-purple-200 border-purple-400/50',
+  rare: 'bg-sky-500/20 text-sky-200 border-sky-400/50',
+  common: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50',
+};
+
 export default function PublicUserProfileModal({
   userId,
   onClose,
   onStartDirectMessage,
+  onUpdateUser,
   startingDm = false,
 }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [followBusy, setFollowBusy] = useState(false);
+  const [giftOpen, setGiftOpen] = useState(false);
+  const [giftAmount, setGiftAmount] = useState(10);
+  const [giftMessage, setGiftMessage] = useState('');
+  const [giftBusy, setGiftBusy] = useState(false);
+  const [actionToast, setActionToast] = useState(null); // { type: 'success'|'error', text }
 
   useEffect(() => {
     if (!userId) {
       setProfile(null);
       setError('');
+      setGiftOpen(false);
+      setActionToast(null);
       return;
     }
 
     let active = true;
     setLoading(true);
     setError('');
+    setGiftOpen(false);
+    setActionToast(null);
 
     api
       .get(`/chat/users/${userId}/profile`)
@@ -45,6 +63,54 @@ export default function PublicUserProfileModal({
       active = false;
     };
   }, [userId]);
+
+  const handleToggleFollow = async () => {
+    if (!profile || profile.is_self || followBusy) return;
+    setFollowBusy(true);
+    setActionToast(null);
+    try {
+      const res = await api.post('/social/friends', { target_user_id: profile.id });
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              is_following: Boolean(res.data.is_following),
+              is_mutual_friend: Boolean(res.data.is_mutual_friend),
+              followers_count: Number(res.data.followers_count ?? prev.followers_count),
+            }
+          : prev
+      );
+      setActionToast({ type: 'success', text: res.data.message || 'Đã cập nhật theo dõi!' });
+    } catch (err) {
+      setActionToast({ type: 'error', text: err.response?.data?.message || 'Không thể cập nhật theo dõi.' });
+    } finally {
+      setFollowBusy(false);
+    }
+  };
+
+  const handleSendGift = async (e) => {
+    e.preventDefault();
+    if (!profile || !profile.can_gift_stones || giftBusy) return;
+    setGiftBusy(true);
+    setActionToast(null);
+    try {
+      const res = await api.post('/social/gift-stones', {
+        recipient_id: profile.id,
+        amount: giftAmount,
+        message: giftMessage.trim(),
+      });
+      if (res.data?.user && onUpdateUser) {
+        onUpdateUser(res.data.user);
+      }
+      setGiftMessage('');
+      setGiftOpen(false);
+      setActionToast({ type: 'success', text: res.data.message || `Đã tặng ${giftAmount} Linh Thạch!` });
+    } catch (err) {
+      setActionToast({ type: 'error', text: err.response?.data?.message || 'Không thể gửi tặng Linh Thạch.' });
+    } finally {
+      setGiftBusy(false);
+    }
+  };
 
   if (!userId) return null;
 
@@ -169,6 +235,135 @@ export default function PublicUserProfileModal({
         {/* Body */}
         {!loading && !error && profile && (
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+            {/* Social Strip: Followers / Following + Follow & Gift Stones Actions (B1) */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-2xl bg-[#131B2E] border border-slate-800">
+              <div className="flex items-center gap-3 text-xs">
+                <div className="flex items-center gap-1 text-slate-300">
+                  <Users className="w-3.5 h-3.5 text-violet-400" />
+                  <strong className="text-white">{profile.followers_count || 0}</strong>
+                  <span className="text-slate-400">người theo dõi</span>
+                </div>
+                <span className="text-slate-600">•</span>
+                <div className="text-slate-300">
+                  <strong className="text-white">{profile.following_count || 0}</strong>{' '}
+                  <span className="text-slate-400">đang theo dõi</span>
+                </div>
+              </div>
+
+              {!profile.is_self && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    data-testid="toggle-follow-btn"
+                    disabled={followBusy}
+                    onClick={handleToggleFollow}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition cursor-pointer disabled:opacity-50 ${
+                      profile.is_mutual_friend
+                        ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-600/30'
+                        : profile.is_following
+                        ? 'bg-slate-800 text-slate-200 border-slate-600 hover:border-rose-400 hover:text-rose-300'
+                        : 'bg-violet-600 hover:bg-violet-500 text-white border-violet-400/60'
+                    }`}
+                  >
+                    {profile.is_mutual_friend ? (
+                      <>
+                        <Users className="w-3.5 h-3.5" /> Bạn bè
+                      </>
+                    ) : profile.is_following ? (
+                      <>
+                        <UserCheck className="w-3.5 h-3.5" /> Đang theo dõi
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="w-3.5 h-3.5" /> Theo dõi
+                      </>
+                    )}
+                  </button>
+
+                  {profile.can_gift_stones && (
+                    <button
+                      type="button"
+                      data-testid="open-gift-stones-btn"
+                      onClick={() => setGiftOpen((v) => !v)}
+                      className="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 transition cursor-pointer"
+                    >
+                      <Gift className="w-3.5 h-3.5" /> Tặng Linh Thạch
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {actionToast && (
+              <div
+                data-testid="public-profile-toast"
+                className={`px-3 py-2 rounded-xl text-xs font-semibold border ${
+                  actionToast.type === 'error'
+                    ? 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+                    : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+                }`}
+              >
+                {actionToast.text}
+              </div>
+            )}
+
+            {/* Gift Spirit Stones Form (Reader -> Reader only) */}
+            {giftOpen && profile.can_gift_stones && (
+              <form
+                onSubmit={handleSendGift}
+                data-testid="gift-stones-form"
+                className="p-3.5 rounded-2xl bg-amber-950/30 border border-amber-500/40 space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+                    <Diamond className="w-4 h-4" /> Gửi Tặng Linh Thạch Cho {profile.name}
+                  </span>
+                  <span className="text-[10px] text-slate-400">Tối đa 3 lần · 100 LT/ngày</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {[10, 25, 50].map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => setGiftAmount(amt)}
+                      className={`py-1.5 rounded-xl text-xs font-black border transition cursor-pointer ${
+                        giftAmount === amt
+                          ? 'bg-amber-500 text-slate-950 border-amber-300 shadow'
+                          : 'bg-slate-900/70 text-amber-200 border-amber-500/30 hover:border-amber-400'
+                      }`}
+                    >
+                      {amt} LT
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="text"
+                  value={giftMessage}
+                  onChange={(e) => setGiftMessage(e.target.value)}
+                  maxLength={120}
+                  placeholder="Lời nhắn chúc đọc truyện vui vẻ (tùy chọn)..."
+                  className="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                />
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setGiftOpen(false)}
+                    className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="submit"
+                    data-testid="confirm-gift-stones-btn"
+                    disabled={giftBusy}
+                    className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs font-extrabold cursor-pointer flex items-center gap-1"
+                  >
+                    <Gift className="w-3.5 h-3.5" /> {giftBusy ? 'Đang gửi...' : `Xác nhận tặng ${giftAmount} LT`}
+                  </button>
+                </div>
+              </form>
+            )}
+
             {/* Character Stage + Key Stats */}
             <div className="flex flex-col sm:flex-row items-center gap-4 bg-[#131B2E] border border-slate-800 rounded-2xl p-3.5">
               {profile.virtual_character && (
@@ -221,6 +416,31 @@ export default function PublicUserProfileModal({
                 </div>
               </div>
             </div>
+
+            {/* Unlocked Achievements Showcase (C2) */}
+            {profile.unlocked_achievements && profile.unlocked_achievements.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-xs font-extrabold text-slate-300 flex items-center justify-between gap-1.5">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Trophy weight="fill" className="w-3.5 h-3.5 text-amber-400" />
+                    Huy Hiệu Thành Tựu ({profile.unlocked_achievements_count || profile.unlocked_achievements.length}/12)
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {profile.unlocked_achievements.map((ach) => (
+                    <span
+                      key={ach.key}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                        RARITY_BADGE_CLS[ach.rarity] || RARITY_BADGE_CLS.common
+                      }`}
+                    >
+                      <Medal weight="fill" className="w-3 h-3 shrink-0" />
+                      <span>{ach.title}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Recent Book Reviews */}
             {profile.recent_reviews && profile.recent_reviews.length > 0 && (

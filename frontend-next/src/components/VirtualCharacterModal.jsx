@@ -498,37 +498,37 @@ export default function VirtualCharacterModal({
             )}
 
             {/* Mode Switcher: Shop vs Wardrobe */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex p-1 rounded-xl bg-slate-900 border border-slate-800 gap-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2">
+              <div className="grid grid-cols-2 sm:flex p-1 rounded-xl bg-slate-900 border border-slate-800 gap-1 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setViewMode('shop')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
                     viewMode === 'shop'
                       ? 'bg-violet-600 text-white shadow'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
                   Tiệm Đồ ({items.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode('wardrobe')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
                     viewMode === 'wardrobe'
                       ? 'bg-emerald-600 text-white shadow'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <Check className="w-3.5 h-3.5" />
-                  Tủ Đồ Của Tôi ({items.filter(isOwned).length})
+                  <Check className="w-3.5 h-3.5 shrink-0" />
+                  Tủ Đồ ({items.filter(isOwned).length})
                 </button>
               </div>
 
-              {/* Search + Rarity Filter */}
-              <div className="flex items-center gap-1.5 flex-1 sm:flex-initial justify-end">
-                <div className="relative flex-1 sm:w-44">
+              {/* Search + Rarity Filter (never overflows on 360-390px!) */}
+              <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
+                <div className="relative flex-1 min-w-0 sm:w-44">
                   <MagnifyingGlass className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
@@ -541,7 +541,7 @@ export default function VirtualCharacterModal({
                 <select
                   value={rarityFilter}
                   onChange={(e) => setRarityFilter(e.target.value)}
-                  className="input-control px-2.5 py-1.5 text-xs font-bold shrink-0"
+                  className="w-[126px] sm:w-36 shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold"
                 >
                   <option value="all">Mọi độ hiếm</option>
                   <option value="common">Thường</option>

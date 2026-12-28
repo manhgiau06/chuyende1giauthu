@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, BookmarkSimple, ShoppingCart, Star, ShieldCheck, ChatCircle, PaperPlaneTilt, Clock, CheckCircle, WarningCircle, BookOpenText, CaretLeft, CaretRight, Sun, Moon, TextT, Stack, UserCheck, Eye, EyeSlash, Plus, Check, Gift, Heart } from '@phosphor-icons/react';
+import { X, BookmarkSimple, Books, ShoppingCart, Star, ShieldCheck, ChatCircle, PaperPlaneTilt, Clock, CheckCircle, WarningCircle, BookOpenText, CaretLeft, CaretRight, Sun, Moon, TextT, Stack, UserCheck, Eye, EyeSlash, Plus, Check, Gift, Heart } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 import ChapterPagesManagerModal from './ChapterPagesManagerModal';
@@ -132,6 +132,41 @@ export default function BookDetailModal({
   const [reserveMsg, setReserveMsg] = useState('');
   const [reserveError, setReserveError] = useState('');
 
+  // Personal Bookshelf (A1) state
+  const [shelfStatus, setShelfStatus] = useState(null);
+  const [shelfLoading, setShelfLoading] = useState(false);
+  const [shelfNotice, setShelfNotice] = useState('');
+
+  const SHELF_OPTIONS = [
+    { key: 'reading', label: 'Đang đọc', activeCls: 'bg-sky-600 text-white border-sky-400 shadow-sm' },
+    { key: 'plan_to_read', label: 'Muốn đọc', activeCls: 'bg-amber-600 text-white border-amber-400 shadow-sm' },
+    { key: 'completed', label: 'Đã đọc xong', activeCls: 'bg-emerald-600 text-white border-emerald-400 shadow-sm' },
+    { key: 'favorite_collect', label: 'Sưu tầm VIP', activeCls: 'bg-purple-600 text-white border-purple-400 shadow-sm' },
+  ];
+
+  const handleToggleShelf = async (nextStatus) => {
+    if (!user) {
+      onRequireLogin?.('Vui lòng đăng nhập để xếp truyện vào Kệ Cá Nhân của bạn!');
+      return;
+    }
+    if (!book?.id || shelfLoading) return;
+    const targetStatus = shelfStatus === nextStatus ? 'none' : nextStatus;
+    setShelfLoading(true);
+    setShelfNotice('');
+    try {
+      const res = await api.post('/user/bookshelf', {
+        book_id: book.id,
+        status: targetStatus,
+      });
+      setShelfStatus(res.data.status || null);
+      setShelfNotice(res.data.message || '');
+    } catch (err) {
+      setShelfNotice(err.response?.data?.message || 'Không thể cập nhật kệ truyện!');
+    } finally {
+      setShelfLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (book) {
       fetchReviews();
@@ -149,8 +184,17 @@ export default function BookDetailModal({
       setReserveMsg('');
       setReserveError('');
       setChapterRewardToast('');
+      setShelfNotice('');
+      if (user) {
+        api
+          .get('/user/bookshelf', { params: { book_id: book.id } })
+          .then((res) => setShelfStatus(res.data?.status || null))
+          .catch(() => setShelfStatus(null));
+      } else {
+        setShelfStatus(null);
+      }
     }
-  }, [book]);
+  }, [book, user?.id]);
 
   useEffect(() => {
     if (!book) return;
@@ -323,7 +367,7 @@ export default function BookDetailModal({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 md:gap-8 pt-9 sm:pt-0">
           
           {/* Left Column: Aspect Ratio Book Cover & Badges (md: 5 cols) */}
           <div className="md:col-span-5 flex flex-col items-center">
@@ -450,6 +494,45 @@ export default function BookDetailModal({
                 <div>Bản mượn sẵn sàng: <strong className="text-blue-400">{borrowCount} bản</strong></div>
                 <div>Tồn kho bán mới: <strong className="text-emerald-400">{stockCount} cuốn</strong></div>
               </div>
+            </div>
+
+            {/* Personal Bookshelf Quick Picker (A1) */}
+            <div data-testid="book-shelf-picker" className="p-3 bg-[#161F30] rounded-2xl border border-slate-700 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                  <Books className="w-4 h-4 text-sky-400" /> Xếp vào Kệ Truyện Cá Nhân
+                </span>
+                {shelfStatus && (
+                  <span className="text-[10px] font-semibold text-emerald-400">
+                    Bấm lại để gỡ
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {SHELF_OPTIONS.map((opt) => {
+                  const active = shelfStatus === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      disabled={shelfLoading}
+                      data-testid={`shelf-btn-${opt.key}`}
+                      onClick={() => handleToggleShelf(opt.key)}
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer flex items-center justify-center gap-1 disabled:opacity-50 ${
+                        active
+                          ? opt.activeCls
+                          : 'bg-slate-900/70 text-slate-300 border-slate-700 hover:border-sky-500/60 hover:text-white'
+                      }`}
+                    >
+                      {active && <Check className="w-3 h-3 shrink-0" />}
+                      <span className="truncate">{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {shelfNotice && (
+                <div className="text-[11px] font-medium text-emerald-300">{shelfNotice}</div>
+              )}
             </div>
 
             {/* 3. Bảng Thông số Xuất bản (Metadata Table - 2 Cột) */}

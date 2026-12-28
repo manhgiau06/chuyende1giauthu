@@ -1,9 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, User, Phone, MapPin, CheckCircle, Diamond, ShoppingBag, Lock, Key, Eye, EyeSlash, ShieldCheck, Camera, LinkSimple, Trash, Crown, MagicWand, Package } from '@phosphor-icons/react';
+import { X, User, Phone, MapPin, CheckCircle, Diamond, ShoppingBag, Lock, Key, Eye, EyeSlash, ShieldCheck, Camera, LinkSimple, Trash, Crown, MagicWand, Package, Trophy, Medal, ChartPieSlice, Users, Gift, Books, BookOpenText } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AvatarFrame from './AvatarFrame';
 import VirtualCharacterStage from './VirtualCharacterStage';
 import { calculateLevelProgress } from '../utils/gamification';
+
+const ACH_RARITY_META = {
+  legendary: { label: 'Huyền Thoại', cls: 'bg-amber-500/20 text-amber-300 border-amber-400/50' },
+  epic: { label: 'Sử Thi', cls: 'bg-purple-500/20 text-purple-300 border-purple-400/50' },
+  rare: { label: 'Hiếm', cls: 'bg-sky-500/20 text-sky-300 border-sky-400/50' },
+  common: { label: 'Khởi Đầu', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50' },
+};
 
 export default function UserProfileModal({
   isOpen,
@@ -17,13 +24,19 @@ export default function UserProfileModal({
   companionEnabled = true,
   onToggleCompanion,
 }) {
-  const [activeTab, setActiveTab] = useState('profile'); // 'profile' | 'security'
+  const [activeTab, setActiveTab] = useState('profile'); // 'profile' | 'achievements' | 'security'
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [address, setAddress] = useState(user?.address || '');
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
+
+  // C2: Achievements, Reading Analytics & Friends summary
+  const [achData, setAchData] = useState(null);
+  const [achLoading, setAchLoading] = useState(false);
+  const [claimingKey, setClaimingKey] = useState(null);
+  const [friendsData, setFriendsData] = useState(null);
 
   // Custom Avatar Edit States
   const [avatarFile, setAvatarFile] = useState(null);
@@ -40,6 +53,20 @@ export default function UserProfileModal({
   const [showPwd, setShowPwd] = useState(false);
   const [virtualChar, setVirtualChar] = useState(null);
 
+  const fetchAchievementsAndFriends = async () => {
+    setAchLoading(true);
+    try {
+      const [resAch, resFriends] = await Promise.all([
+        api.get('/user/achievements').catch(() => ({ data: null })),
+        api.get('/social/friends').catch(() => ({ data: null })),
+      ]);
+      if (resAch.data) setAchData(resAch.data);
+      if (resFriends.data) setFriendsData(resFriends.data);
+    } finally {
+      setAchLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (user && isOpen) {
       api
@@ -48,6 +75,7 @@ export default function UserProfileModal({
           if (res.data?.character) setVirtualChar(res.data.character);
         })
         .catch(() => {});
+      fetchAchievementsAndFriends();
     }
   }, [user?.id, isOpen, characterRefreshKey]);
 
@@ -68,7 +96,7 @@ export default function UserProfileModal({
       setError('');
       setMsg('');
     }
-  }, [user, isOpen]);
+  }, [user?.id, isOpen]);
 
   useEffect(() => {
     return () => {
@@ -202,16 +230,43 @@ export default function UserProfileModal({
     }
   };
 
+  const handleClaimAchievement = async (achKey) => {
+    if (!achKey || claimingKey) return;
+    setClaimingKey(achKey);
+    setMsg('');
+    setError('');
+    try {
+      const res = await api.post('/user/achievements', { achievement_key: achKey });
+      setMsg(res.data.message || 'Đã nhận thưởng thành tựu!');
+      setAchData({
+        is_reader: isReader,
+        metrics: res.data.metrics,
+        summary: res.data.summary,
+        top_genres: res.data.top_genres,
+        achievements: res.data.achievements,
+      });
+      if (res.data.user && onUpdateSuccess) {
+        onUpdateSuccess(res.data.user);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Không thể nhận thưởng thành tựu!');
+    } finally {
+      setClaimingKey(null);
+    }
+  };
+
+  const unclaimedCount = Number(achData?.summary?.unclaimed_count || 0);
+
   return (
     <div role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="modal-overlay">
-      <div className="glass-panel w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
+      <div className={`glass-panel w-full ${activeTab === 'achievements' ? 'max-w-2xl' : 'max-w-md'} p-5 sm:p-6 relative max-h-[90vh] overflow-y-auto transition-all`}>
         <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-white cursor-pointer" aria-label="Đóng">
           <X className="w-6 h-6" />
         </button>
 
         <div className="text-center mb-4">
-          <h2 className="text-2xl font-bold text-white">Hồ Sơ & Bảo Mật</h2>
-          <p className="text-xs text-slate-400">Chỉnh sửa ảnh đại diện, thông tin cá nhân & mật khẩu</p>
+          <h2 className="text-2xl font-bold text-white">Hồ Sơ, Thành Tựu & Bảo Mật</h2>
+          <p className="text-xs text-slate-400">Chỉnh sửa ảnh đại diện, huy hiệu thành tựu, gu đọc & mật khẩu</p>
           {(user?.google_id || user?.auth_provider === 'google' || user?.auth_provider === 'both') && (
             <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">
               <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
@@ -226,28 +281,51 @@ export default function UserProfileModal({
         </div>
 
         {/* Mode Switch Tabs */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-900/80 rounded-xl border border-white/10 mb-5">
+        <div className="grid grid-cols-3 gap-1 p-1 bg-slate-900/80 rounded-xl border border-white/10 mb-5">
           <button
             type="button"
             onClick={() => { setActiveTab('profile'); setMsg(''); setError(''); }}
-            className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer ${
               activeTab === 'profile'
                 ? 'bg-blue-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <User className="w-3.5 h-3.5" /> Hồ Sơ Cá Nhân
+            <User className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">Hồ Sơ</span>
+          </button>
+          <button
+            type="button"
+            data-testid="profile-tab-achievements"
+            onClick={() => {
+              setActiveTab('achievements');
+              setMsg('');
+              setError('');
+              fetchAchievementsAndFriends();
+            }}
+            className={`py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer relative ${
+              activeTab === 'achievements'
+                ? 'bg-amber-500 text-slate-950 shadow'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Trophy weight="fill" className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Thành Tựu</span>
+            {unclaimedCount > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black">
+                {unclaimedCount}
+              </span>
+            )}
           </button>
           <button
             type="button"
             onClick={() => { setActiveTab('security'); setMsg(''); setError(''); }}
-            className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer ${
               activeTab === 'security'
                 ? 'bg-indigo-600 text-white shadow'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <Key className="w-3.5 h-3.5" /> Đổi Mật Khẩu
+            <Key className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">Mật Khẩu</span>
           </button>
         </div>
 
@@ -533,6 +611,250 @@ export default function UserProfileModal({
               </button>
             </div>
           </form>
+        ) : activeTab === 'achievements' ? (
+          /* ACHIEVEMENTS, READING TASTE ANALYTICS & FRIENDS TAB (C2 + B1) */
+          <div data-testid="achievements-tab-panel" className="space-y-5">
+            {achLoading && !achData ? (
+              <div className="py-10 text-center text-xs text-slate-400">Đang phân tích hành trình đọc & thành tựu...</div>
+            ) : (
+              <>
+                {/* 4 KPI Summary Cards */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80">
+                    <div className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                      <BookOpenText className="w-3.5 h-3.5 text-sky-400" /> Truyện Đã Đọc
+                    </div>
+                    <div className="text-xl font-black text-white mt-0.5 font-mono">
+                      {achData?.summary?.books_read || 0}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80">
+                    <div className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                      <Books className="w-3.5 h-3.5 text-emerald-400" /> Kệ Cá Nhân
+                    </div>
+                    <div className="text-xl font-black text-emerald-300 mt-0.5 font-mono">
+                      {achData?.summary?.shelf_count || 0}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80">
+                    <div className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                      <ShoppingBag className="w-3.5 h-3.5 text-pink-400" /> Mượn / Mua
+                    </div>
+                    <div className="text-xl font-black text-pink-300 mt-0.5 font-mono">
+                      {(achData?.summary?.borrows_count || 0) + (achData?.summary?.orders_count || 0)}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-900/80 border border-amber-500/40">
+                    <div className="text-[10px] font-bold text-amber-300 flex items-center gap-1">
+                      <Trophy weight="fill" className="w-3.5 h-3.5 text-amber-400" /> Thành Tựu
+                    </div>
+                    <div className="text-xl font-black text-amber-300 mt-0.5 font-mono">
+                      {achData?.summary?.unlocked_count || 0}/{achData?.summary?.total_achievements || 12}
+                    </div>
+                  </div>
+                </div>
+
+                {/* SVG Donut Chart: Reading Taste Analytics */}
+                <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-700/80 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
+                      <ChartPieSlice weight="fill" className="w-4 h-4 text-violet-400" /> Biểu Đồ Gu Đọc Cá Nhân
+                    </h3>
+                    <span className="text-[10px] text-slate-400">Tổng hợp từ lịch sử đọc, kệ, mượn & mua</span>
+                  </div>
+
+                  {achData?.top_genres && achData.top_genres.length > 0 ? (
+                    <div className="flex flex-col sm:flex-row items-center gap-4">
+                      {(() => {
+                        const genres = achData.top_genres;
+                        const total = genres.reduce((s, g) => s + Number(g.count || 0), 0) || 1;
+                        const radius = 38;
+                        const circumference = 2 * Math.PI * radius;
+                        let offset = 0;
+                        return (
+                          <div className="relative w-28 h-28 shrink-0">
+                            <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90" data-testid="genre-donut-svg">
+                              <circle cx="50" cy="50" r={radius} fill="none" stroke="rgba(148,163,184,0.18)" strokeWidth="14" />
+                              {genres.map((g, idx) => {
+                                const frac = Number(g.count || 0) / total;
+                                const dash = frac * circumference;
+                                const seg = (
+                                  <circle
+                                    key={g.name || idx}
+                                    cx="50"
+                                    cy="50"
+                                    r={radius}
+                                    fill="none"
+                                    stroke={g.color || '#38bdf8'}
+                                    strokeWidth="14"
+                                    strokeDasharray={`${dash} ${circumference - dash}`}
+                                    strokeDashoffset={-offset}
+                                  />
+                                );
+                                offset += dash;
+                                return seg;
+                              })}
+                            </svg>
+                            <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                              <span className="text-base font-black text-white leading-none">{genres.length}</span>
+                              <span className="text-[9px] text-slate-400 font-bold">Thể loại</span>
+                            </div>
+                          </div>
+                        );
+                      })()}
+
+                      <div className="flex-1 w-full space-y-2">
+                        {achData.top_genres.map((g) => (
+                          <div key={g.name} className="space-y-1">
+                            <div className="flex items-center justify-between text-[11px] gap-2">
+                              <span className="font-bold text-slate-200 flex items-center gap-1.5 truncate">
+                                <span
+                                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                                  style={{ backgroundColor: g.color || '#38bdf8' }}
+                                />
+                                <span className="truncate">{g.name}</span>
+                              </span>
+                              <span className="font-mono text-slate-400 shrink-0">
+                                {g.percent}% ({g.count})
+                              </span>
+                            </div>
+                            <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                              <div
+                                className="h-full rounded-full transition-all"
+                                style={{ width: `${g.percent}%`, backgroundColor: g.color || '#38bdf8' }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="py-5 text-center text-xs text-slate-400 bg-slate-950/40 rounded-xl border border-white/5">
+                      Chưa có đủ dữ liệu gu đọc. Hãy đọc thử truyện, xếp vào kệ hoặc mượn sách để mở biểu đồ!
+                    </div>
+                  )}
+                </div>
+
+                {/* Social Friends Summary Strip (B1) */}
+                {friendsData && (
+                  <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-700/80 space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
+                        <Users className="w-4 h-4 text-sky-400" /> Kết Nối Cộng Đồng
+                      </span>
+                      <div className="flex items-center gap-3 text-[11px] text-slate-300">
+                        <span>Bạn bè: <strong className="text-emerald-300">{friendsData.counts?.mutual_friends || 0}</strong></span>
+                        <span>Đang theo dõi: <strong className="text-sky-300">{friendsData.counts?.following || 0}</strong></span>
+                        <span>Người theo dõi: <strong className="text-violet-300">{friendsData.counts?.followers || 0}</strong></span>
+                      </div>
+                    </div>
+                    {friendsData.following && friendsData.following.length > 0 && (
+                      <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                        {friendsData.following.slice(0, 6).map((f) => (
+                          <span
+                            key={f.id}
+                            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] text-slate-200 font-semibold"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            {f.name}
+                            {f.is_mutual_friend && (
+                              <span className="text-[9px] font-bold text-emerald-300">(Bạn bè)</span>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 12 Achievements Grid */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
+                      <Medal weight="fill" className="w-4 h-4 text-amber-400" /> Danh Sách 12 Huy Hiệu Thành Tựu
+                    </h3>
+                    {!isReader && (
+                      <span className="text-[10px] font-bold text-amber-300">Staff: Trưng bày thành tựu</span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {(achData?.achievements || []).map((ach) => {
+                      const rMeta = ACH_RARITY_META[ach.rarity] || ACH_RARITY_META.common;
+                      return (
+                        <div
+                          key={ach.key}
+                          data-testid={`ach-card-${ach.key}`}
+                          className={`p-3 rounded-xl border flex flex-col justify-between gap-2 transition ${
+                            ach.unlocked
+                              ? 'bg-slate-900/90 border-amber-500/45 shadow-sm'
+                              : 'bg-slate-950/60 border-slate-800 opacity-85'
+                          }`}
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-xs font-extrabold text-white leading-snug">{ach.title}</span>
+                              <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-black border shrink-0 ${rMeta.cls}`}>
+                                {rMeta.label}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 leading-snug">{ach.description}</p>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                              <span>Tiến độ: {ach.current}/{ach.target}</span>
+                              <span className={ach.unlocked ? 'text-emerald-400 font-bold' : ''}>{ach.percent}%</span>
+                            </div>
+                            <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all ${
+                                  ach.unlocked ? 'bg-gradient-to-r from-amber-400 to-emerald-400' : 'bg-blue-500/70'
+                                }`}
+                                style={{ width: `${ach.percent}%` }}
+                              />
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 pt-0.5">
+                              {isReader ? (
+                                <span className="text-[10px] font-bold text-amber-300 font-mono">
+                                  +{ach.reward_stones} LT · +{ach.reward_exp} EXP
+                                </span>
+                              ) : (
+                                <span className="text-[10px] text-slate-400">Huy hiệu danh dự</span>
+                              )}
+
+                              {ach.unlocked ? (
+                                isReader && !ach.reward_claimed ? (
+                                  <button
+                                    type="button"
+                                    data-testid={`claim-ach-${ach.key}`}
+                                    disabled={claimingKey === ach.key}
+                                    onClick={() => handleClaimAchievement(ach.key)}
+                                    className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-[10px] font-black flex items-center gap-1 cursor-pointer shadow"
+                                  >
+                                    <Gift className="w-3 h-3" />
+                                    {claimingKey === ach.key ? 'Đang nhận...' : `Nhận +${ach.reward_stones} LT`}
+                                  </button>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400">
+                                    <CheckCircle weight="fill" className="w-3.5 h-3.5" />
+                                    {isReader ? 'Đã nhận thưởng' : 'Đã mở khóa'}
+                                  </span>
+                                )
+                              ) : (
+                                <span className="text-[10px] font-semibold text-slate-500">Chưa đạt</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
         ) : (
           /* CHANGE PASSWORD TAB */
           <form onSubmit={handleChangePassword} className="space-y-4">

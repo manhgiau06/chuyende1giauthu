@@ -3,11 +3,13 @@ import { query, queryOne } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
 import { parseRequestData } from '@/lib/helpers';
 import { getRoomAndPermissions, formatAssetUrl, getDirectPeersMap } from '@/lib/chat';
+import { ensureP1Schema, hydrateAttachedBooksMap } from '@/lib/p1Features';
 
 export async function GET(request, { params }) {
   try {
     const { user, errorResponse } = await requireAuth(request);
     if (errorResponse) return errorResponse;
+    await ensureP1Schema();
 
     const { id } = await params;
     const roomId = Number(id);
@@ -21,7 +23,7 @@ export async function GET(request, { params }) {
     }
 
     const rows = await query(
-      `SELECT msg.id, msg.room_id, msg.user_id, msg.content, msg.is_pinned, msg.created_at,
+      `SELECT msg.id, msg.room_id, msg.user_id, msg.content, msg.attached_book_id, msg.is_pinned, msg.created_at,
               u.name AS sender_name,
               u.role AS sender_role,
               u.avatar_url AS sender_avatar_url,
@@ -39,11 +41,15 @@ export async function GET(request, { params }) {
       [roomId]
     );
 
+    const attachedBookMap = await hydrateAttachedBooksMap(rows.map((r) => r.attached_book_id));
+
     const messages = rows.map((r) => ({
       id: Number(r.id),
       room_id: Number(r.room_id),
       user_id: Number(r.user_id),
       content: r.content,
+      attached_book_id: r.attached_book_id ? Number(r.attached_book_id) : null,
+      attached_book: r.attached_book_id ? attachedBookMap.get(Number(r.attached_book_id)) || null : null,
       is_pinned: Boolean(r.is_pinned),
       created_at: r.created_at,
       sender: {
@@ -106,8 +112,21 @@ export async function POST(request, { params }) {
       );
     }
 
+    await ensureP1Schema();
     const { data } = await parseRequestData(request);
-    const content = String(data?.content || '').trim();
+    const rawContent = String(data?.content || '').trim();
+    const rawAttachedBookId = data?.attached_book_id ? Number(data.attached_book_id) : null;
+    let attachedBookId = null;
+
+    if (rawAttachedBookId && Number.isInteger(rawAttachedBookId) && rawAttachedBookId > 0) {
+      const bookExists = await queryOne('SELECT id FROM books WHERE id = ? LIMIT 1', [rawAttachedBookId]);
+      if (!bookExists) {
+        return NextResponse.json({ message: 'Đầu sách đính kèm không tồn tại.' }, { status: 404 });
+      }
+      attachedBookId = rawAttachedBookId;
+    }
+
+    const content = rawContent || (attachedBookId ? 'Đã chia sẻ một bộ truyện hay!' : '');
     if (!content) {
       return NextResponse.json({ message: 'Nội dung tin nhắn không được để trống.' }, { status: 422 });
     }
@@ -127,14 +146,14 @@ export async function POST(request, { params }) {
     }
 
     const res = await query(
-      `INSERT INTO chat_messages (room_id, user_id, content, is_pinned, is_deleted, created_at)
-       VALUES (?, ?, ?, 0, 0, ?)`,
-      [roomId, user.id, content, now]
+      `INSERT INTO chat_messages (room_id, user_id, content, attached_book_id, is_pinned, is_deleted, created_at)
+       VALUES (?, ?, ?, ?, 0, 0, ?)`,
+      [roomId, user.id, content, attachedBookId, now]
     );
     const msgId = Number(res.insertId);
 
     const row = await queryOne(
-      `SELECT msg.id, msg.room_id, msg.user_id, msg.content, msg.is_pinned, msg.created_at,
+      `SELECT msg.id, msg.room_id, msg.user_id, msg.content, msg.attached_book_id, msg.is_pinned, msg.created_at,
               u.name AS sender_name, u.role AS sender_role,
               u.avatar_url AS sender_avatar_url, u.avatar_frame_url AS sender_avatar_frame_url,
               u.active_title_name AS sender_title_name, u.active_title_icon AS sender_title_icon, u.active_title_color AS sender_title_color,
@@ -146,6 +165,8 @@ export async function POST(request, { params }) {
       [msgId]
     );
 
+    const attachedBookMap = await hydrateAttachedBooksMap(row?.attached_book_id ? [row.attached_book_id] : []);
+
     return NextResponse.json(
       {
         success: true,
@@ -154,6 +175,8 @@ export async function POST(request, { params }) {
           room_id: Number(row.room_id),
           user_id: Number(row.user_id),
           content: row.content,
+          attached_book_id: row.attached_book_id ? Number(row.attached_book_id) : null,
+          attached_book: row.attached_book_id ? attachedBookMap.get(Number(row.attached_book_id)) || null : null,
           is_pinned: Boolean(row.is_pinned),
           created_at: row.created_at,
           sender: {

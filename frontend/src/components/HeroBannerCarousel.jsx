@@ -406,16 +406,16 @@ export default function HeroBannerCarousel({
         <div
           key={`${activeSlide?.id}-${safeIndex}`}
           aria-live="polite"
-          className={`relative z-10 px-4 pt-5 pb-12 sm:px-8 sm:pt-8 sm:pb-14 md:px-12 md:pt-10 md:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center min-h-[340px] sm:min-h-[380px] touch-pan-y ${
+          className={`relative z-10 px-3.5 pt-3.5 pb-9 sm:px-8 sm:pt-8 sm:pb-14 md:px-12 md:pt-10 md:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-center min-h-0 sm:min-h-[380px] touch-pan-y ${
             slideDirection === 'next' ? 'hero-slide-next' : 'hero-slide-prev'
           }`}
         >
           {/* ================= LEFT COLUMN: 100% UNIFIED COPY & CTAs ================= */}
-          <div className="lg:col-span-7 space-y-3 sm:space-y-4">
-            {/* Row 1: Unified Badges */}
-            <div className={`flex flex-wrap items-center gap-2 ${isStaff ? 'pr-32 sm:pr-0' : ''}`}>
+          <div className="lg:col-span-7 space-y-2 sm:space-y-4">
+            {/* Row 1: Unified Badges (single horizontal row on mobile with fade hint) */}
+            <div className={`flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pr-4 sm:pr-0 [mask-image:linear-gradient(90deg,#000_0%,#000_92%,transparent_100%)] sm:[mask-image:none] ${isStaff ? 'pr-32 sm:pr-0' : ''}`}>
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-md border backdrop-blur-sm ${
+                className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-xs font-semibold rounded-md border backdrop-blur-sm whitespace-nowrap shrink-0 ${
                   isLight
                     ? 'bg-white/85 text-amber-800 border-amber-200/90'
                     : 'bg-[#151821]/80 text-amber-300 border-white/15'
@@ -431,7 +431,7 @@ export default function HeroBannerCarousel({
 
               {activeSlide?.book?.category?.name && (
                 <span
-                  className={`inline-flex items-center px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded-md border backdrop-blur-sm ${
+                  className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-xs font-medium rounded-md border backdrop-blur-sm whitespace-nowrap shrink-0 ${
                     isLight
                       ? 'bg-white/80 text-[#3B3256] border-[#D4C7EE]'
                       : 'bg-[#151821]/80 text-slate-200 border-white/15'
@@ -443,9 +443,9 @@ export default function HeroBannerCarousel({
             </div>
 
             {/* Row 2: Unified Heading + Highlight */}
-            <div className="space-y-1.5">
+            <div className="space-y-0.5 sm:space-y-1.5">
               <h2
-                className={`font-serif-book text-2xl sm:text-3xl md:text-[36px] font-bold leading-tight tracking-tight line-clamp-2 ${
+                className={`font-serif-book text-lg sm:text-3xl md:text-[36px] font-bold leading-snug sm:leading-tight tracking-tight line-clamp-2 ${
                   isLight ? 'text-[#18132B]' : 'text-white'
                 }`}
               >
@@ -453,7 +453,7 @@ export default function HeroBannerCarousel({
               </h2>
               {activeSlide?.highlight && (
                 <p
-                  className={`text-sm sm:text-base font-semibold ${
+                  className={`text-xs sm:text-base font-semibold truncate ${
                     isLight ? 'text-violet-800' : 'text-amber-400'
                   }`}
                 >
@@ -462,84 +462,84 @@ export default function HeroBannerCarousel({
               )}
             </div>
 
-            {/* Row 3: Unified Subtitle / Synopsis */}
+            {/* Row 3: Unified Subtitle / Synopsis (Desktop & Tablet — keeps mobile above the fold) */}
             <p
-              className={`text-sm md:text-[15px] leading-relaxed font-sans-book line-clamp-2 max-w-xl ${
+              className={`hidden sm:block text-sm md:text-[15px] leading-relaxed font-sans-book line-clamp-2 max-w-xl ${
                 isLight ? 'text-[#3B3256]' : 'text-slate-200'
               }`}
             >
               {activeSlide?.subtitle}
             </p>
 
-            {/* Row 4: Unified Neutral Meta Strip */}
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            {/* Row 4: Unified Neutral Meta Strip (single scrollable row on mobile with fade hint) */}
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 overflow-x-auto no-scrollbar pr-4 sm:pr-0 [mask-image:linear-gradient(90deg,#000_0%,#000_92%,transparent_100%)] sm:[mask-image:none]">
               {activeSlide?.book ? (
                 <>
                   {activeSlide.book.avg_rating ? (
-                    <span className={metaChipClass}>
+                    <span className={`${metaChipClass} whitespace-nowrap shrink-0`}>
                       <Star weight="fill" className="w-3.5 h-3.5 text-amber-500" />
                       {activeSlide.book.avg_rating} ({activeSlide.book.reviews_count || 0})
                     </span>
                   ) : null}
                   {Number(activeSlide.book.views_count || 0) > 0 && (
-                    <span className={metaChipClass}>
+                    <span className={`${metaChipClass} whitespace-nowrap shrink-0`}>
                       <Eye className="w-3.5 h-3.5" />
                       {Number(activeSlide.book.views_count).toLocaleString('vi-VN')} lượt đọc
                     </span>
                   )}
                   {activeSlide.book.is_salable && Number(activeSlide.book.sale_price) > 0 && (
-                    <span className={metaChipClass}>
+                    <span className={`${metaChipClass} whitespace-nowrap shrink-0`}>
                       Giá bìa: {formatVnd(activeSlide.book.sale_price)}
                     </span>
                   )}
                   {activeSlide.book.is_borrowable && Number(activeSlide.book.available_copies_count || 0) > 0 && (
-                    <span className={metaChipClass}>
+                    <span className={`${metaChipClass} whitespace-nowrap shrink-0`}>
                       Còn {activeSlide.book.available_copies_count} bản mượn
                     </span>
                   )}
                 </>
               ) : (
                 <>
-                  <span className={metaChipClass}>Tuyển chọn biên tập</span>
-                  <span className={metaChipClass}>Cập nhật mới nhất</span>
+                  <span className={`${metaChipClass} whitespace-nowrap shrink-0`}>Tuyển chọn biên tập</span>
+                  <span className={`${metaChipClass} whitespace-nowrap shrink-0`}>Cập nhật mới nhất</span>
                 </>
               )}
             </div>
 
-            {/* Row 5: Unified 2-Button CTA Bar (Identical Order & Role Across ALL Slides) */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            {/* Row 5: Unified 2-Button CTA Bar (equal 2-col on mobile, inline flex on sm+) */}
+            <div className={`${activeSlide?.book ? 'grid grid-cols-2' : 'flex'} sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 pt-0.5 sm:pt-1`}>
               <button
                 type="button"
                 onClick={() => handleCustomCta(activeSlide)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors cursor-pointer whitespace-nowrap"
               >
                 {activeSlide?.ctaUrl && !activeSlide?.book ? (
-                  <ArrowSquareOut className="w-4 h-4" />
+                  <ArrowSquareOut className="w-4 h-4 shrink-0" />
                 ) : (
-                  <BookOpenText className="w-4 h-4" />
+                  <BookOpenText className="w-4 h-4 shrink-0" />
                 )}
-                <span>{activeSlide?.ctaLabel || 'Xem Chi Tiết'}</span>
+                <span className="truncate">{activeSlide?.ctaLabel || 'Xem Chi Tiết'}</span>
               </button>
 
               {activeSlide?.book && (
                 <button
                   type="button"
                   onClick={() => onOpenFlipbook?.(activeSlide.book)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                     isLight
                       ? 'bg-white/90 hover:bg-white text-[#18132B] border-[#D4C7EE]'
                       : 'bg-[#1B1F2B]/90 hover:bg-slate-800 text-slate-100 border-white/15'
                   }`}
                 >
-                  <BookOpenText className="w-4 h-4" />
-                  <span>Đọc Thử 20 Trang</span>
+                  <BookOpenText className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Đọc Thử 20 Trang</span>
                 </button>
               )}
             </div>
           </div>
 
-          {/* ================= RIGHT COLUMN: UNIFIED 16:10 MEDIA STAGE ================= */}
-          <div className="lg:col-span-5">
+          {/* ================= RIGHT COLUMN: UNIFIED MEDIA STAGE (Compact Top Card on Mobile) ================= */}
+          <div className="lg:col-span-5 order-first lg:order-last">
             {activeSlide?.mediaType === 'video' ? (
               <div
                 data-keep-dark="true"
@@ -553,7 +553,7 @@ export default function HeroBannerCarousel({
                     handleCustomCta(activeSlide);
                   }
                 }}
-                className={`group relative aspect-[16/10] w-full rounded-2xl overflow-hidden border shadow-xl bg-[#0E1015] cursor-pointer ${
+                className={`group relative h-[156px] sm:h-auto sm:aspect-[16/10] w-full rounded-xl sm:rounded-2xl overflow-hidden border shadow-xl bg-[#0E1015] cursor-pointer ${
                   isLight ? 'border-[#D4C7EE]' : 'border-white/15'
                 }`}
               >
@@ -599,7 +599,7 @@ export default function HeroBannerCarousel({
                     handleCustomCta(activeSlide);
                   }
                 }}
-                className={`group relative aspect-[16/10] w-full rounded-2xl overflow-hidden border shadow-xl bg-[#0E1015] cursor-pointer ${
+                className={`group relative h-[156px] sm:h-auto sm:aspect-[16/10] w-full rounded-xl sm:rounded-2xl overflow-hidden border shadow-xl bg-[#0E1015] cursor-pointer ${
                   isLight ? 'border-[#D4C7EE]' : 'border-white/15'
                 }`}
               >
@@ -683,7 +683,7 @@ export default function HeroBannerCarousel({
                     handleCustomCta(activeSlide);
                   }
                 }}
-                className={`group relative aspect-[16/10] w-full rounded-2xl overflow-hidden border shadow-xl bg-[#0E1015] cursor-pointer ${
+                className={`group relative h-[156px] sm:h-auto sm:aspect-[16/10] w-full rounded-xl sm:rounded-2xl overflow-hidden border shadow-xl bg-[#0E1015] cursor-pointer ${
                   isLight ? 'border-[#D4C7EE]' : 'border-white/15'
                 }`}
               >

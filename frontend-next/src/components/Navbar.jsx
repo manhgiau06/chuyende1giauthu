@@ -134,8 +134,8 @@ export default function Navbar({
   const isReader = !user || user.role === 'reader';
 
   return (
-    <nav className="py-2 sm:py-2.5 px-3 sm:px-6 mb-4 sm:mb-6 border-b border-slate-800/90 bg-[#0B0F17]/95 backdrop-blur-md sticky top-0 z-40 shadow-xl select-none transition-colors duration-300">
-      <div className="max-w-[1600px] w-full mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 lg:gap-3">
+    <nav className="py-1.5 sm:py-2.5 px-3 sm:px-6 mb-3 sm:mb-6 border-b border-slate-800/90 bg-[#0B0F17]/95 backdrop-blur-md sticky top-0 z-40 shadow-xl select-none transition-colors duration-300">
+      <div className="max-w-[1600px] w-full mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 lg:gap-3">
         
         {/* ========================================================================= */}
         {/* 1. LEFT ZONE: Brand Logo & Desktop Navigation Links */}
@@ -577,7 +577,7 @@ export default function Navbar({
               type="button"
               onClick={onToggleTheme}
               data-testid="theme-toggle-btn"
-              className={`relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0 ${
+              className={`relative w-9 h-9 flex items-center justify-center rounded-xl border transition-colors cursor-pointer shrink-0 ${
                 theme === 'light'
                   ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-700'
                   : 'bg-[#1B1F2B] hover:bg-slate-800 border-[#252A36] text-amber-400 hover:text-amber-300'
@@ -596,7 +596,7 @@ export default function Navbar({
           {/* Notifications Button */}
           <button
             onClick={onOpenNotifications}
-            className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-[#1B1F2B] hover:bg-slate-800 border border-[#252A36] rounded-lg transition-colors text-slate-300 hover:text-white cursor-pointer"
+            className="relative w-9 h-9 flex items-center justify-center bg-[#1B1F2B] hover:bg-slate-800 border border-[#252A36] rounded-xl transition-colors text-slate-300 hover:text-white cursor-pointer shrink-0"
             title="Thông báo hệ thống"
           >
             <Bell className="w-4 h-4" />
@@ -623,7 +623,7 @@ export default function Navbar({
           {(!user || user.role === 'reader') && (
             <button
               onClick={onOpenCart}
-              className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-[#161F30] hover:bg-slate-800 border border-slate-700/80 rounded-xl transition-all text-slate-300 hover:text-emerald-400 shadow-xs cursor-pointer"
+              className="relative w-9 h-9 flex items-center justify-center bg-[#161F30] hover:bg-slate-800 border border-slate-700/80 rounded-xl transition-all text-slate-300 hover:text-emerald-400 shadow-xs cursor-pointer shrink-0"
               title="Giỏ hàng mua truyện"
             >
               <ShoppingBag className="w-4 h-4" />
@@ -945,9 +945,9 @@ export default function Navbar({
         </div>
 
         {/* ========================================================================= */}
-        {/* 4. MOBILE QUICK-ACTION STRIP (< lg): Scrollable labeled pills, 0 crowding */}
+        {/* 4. MOBILE QUICK-ACTION STRIP (< lg): Scrollable labeled pills with right fade hint */}
         {/* ========================================================================= */}
-        <div className="order-4 lg:hidden w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5 pb-0.5 snap-x">
+        <div className="order-4 lg:hidden w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5 pb-0.5 pr-6 snap-x [mask-image:linear-gradient(90deg,#000_0%,#000_92%,transparent_100%)]">
           {isReader && (
             <button
               type="button"

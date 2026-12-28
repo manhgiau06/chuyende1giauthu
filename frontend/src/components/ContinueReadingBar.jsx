@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpenText, X, CaretRight } from '@phosphor-icons/react';
-import { getImageUrl } from '../api';
+import { BookOpenText, X, CaretRight, CloudCheck } from '@phosphor-icons/react';
+import api, { getImageUrl } from '../api';
 
-export default function ContinueReadingBar({ onSelectBook }) {
+export default function ContinueReadingBar({ onSelectBook, user = null }) {
   const [history, setHistory] = useState(null);
   const [dismissed, setDismissed] = useState(false);
 
@@ -35,6 +35,47 @@ export default function ContinueReadingBar({ onSelectBook }) {
     };
   }, []);
 
+  // Cloud sync fallback when user logs in on another device or cleared localStorage
+  useEffect(() => {
+    if (!user?.id) return;
+    let active = true;
+    api
+      .get('/user/bookshelf')
+      .then((res) => {
+        if (!active) return;
+        const latest = res.data?.latest_reading;
+        if (!latest || !latest.book_id) return;
+        let localParsed = null;
+        try {
+          const raw = localStorage.getItem('manga_reading_history');
+          if (raw) localParsed = JSON.parse(raw);
+        } catch {}
+        const cloudTs = latest.updated_at ? new Date(latest.updated_at).getTime() : 0;
+        const localTs = localParsed?.updatedAt ? new Date(localParsed.updatedAt).getTime() : 0;
+        if (!localParsed?.bookId || cloudTs > localTs) {
+          const synced = {
+            bookId: latest.book_id,
+            title: latest.title,
+            cover: latest.cover_image,
+            chapterNumber: latest.chapter_number || 1,
+            page: latest.page_index || 0,
+            totalPages: latest.total_pages || 20,
+            updatedAt: latest.updated_at || new Date().toISOString(),
+            fromCloud: true,
+          };
+          setHistory(synced);
+          setDismissed(false);
+          try {
+            localStorage.setItem('manga_reading_history', JSON.stringify(synced));
+          } catch {}
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
+
   if (!history || dismissed) return null;
 
   return (
@@ -53,12 +94,17 @@ export default function ContinueReadingBar({ onSelectBook }) {
         <div className="min-w-0">
           <div className="text-[9px] sm:text-[10px] font-bold text-blue-400 uppercase tracking-wider flex items-center gap-1 truncate">
             <BookOpenText className="w-3 h-3 shrink-0" /> Đọc Tiếp
+            {history.fromCloud && (
+              <span className="inline-flex items-center gap-0.5 text-emerald-400 normal-case font-semibold">
+                <CloudCheck className="w-3 h-3" /> Cloud
+              </span>
+            )}
           </div>
           <div className="font-bold text-white text-[11px] sm:text-xs truncate" title={history.title}>
             {history.title}
           </div>
           <div className="text-[10px] sm:text-[11px] text-slate-400 font-mono truncate">
-            Ch.{Number(history.chapterNumber || 1)} · Tr.{Number(history.page || 0) + 1}/{history.totalPages || 3}
+            Ch.{Number(history.chapterNumber || 1)} · Tr.{Number(history.page || 0) + 1}/{history.totalPages || 20}
           </div>
         </div>
       </div>
