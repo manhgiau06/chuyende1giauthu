@@ -2211,14 +2211,20 @@ export default function VirtualCharacterStage({
 
       {/* Interactive Speech Bubble */}
       {speech && (
-        <div className="absolute top-2.5 inset-x-2.5 z-20 px-3 py-1.5 rounded-2xl bg-slate-950/90 text-white text-[11px] font-bold text-center border border-amber-400/50 shadow-lg animate-fadeIn">
+        <div
+          data-keep-dark="true"
+          className="absolute top-2.5 inset-x-2.5 z-20 px-3 py-1.5 rounded-2xl bg-[#0F172A]/95 text-white text-[11px] font-bold text-center border border-amber-400/60 shadow-lg animate-fadeIn"
+        >
           {speech}
         </div>
       )}
 
       {/* Nameplate */}
       {showNameplate && (
-        <div className="absolute inset-x-0 bottom-0 z-10 px-2.5 py-2 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent text-center">
+        <div
+          data-keep-dark="true"
+          className="absolute inset-x-0 bottom-0 z-10 px-2.5 py-2 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent text-center"
+        >
           <div className="text-[11px] sm:text-xs font-extrabold text-white truncate drop-shadow">
             {nickname}
           </div>

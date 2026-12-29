@@ -492,7 +492,7 @@ export default function RealisticFlipbookModal({
               <p className="text-xs italic text-[#6E5D46]">Nguyên tác: {book.author}</p>
               <div className="w-12 h-0.5 bg-[#C8B89A] mx-auto" />
               <p className="text-[11px] text-[#5C4E3A] leading-relaxed line-clamp-4 max-w-xs">
-                {book.description || 'Ấn phẩm đọc thử chính thức với hiệu ứng lật trang giấy 3D chân thực.'}
+                {book.description || 'Bản đọc thử 20 trang đầu chính thức tại Thư viện Tri Thức Số.'}
               </p>
             </div>
 

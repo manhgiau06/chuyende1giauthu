@@ -414,3 +414,62 @@ test('Gói P1 (C2): Hồ Sơ 12 Thành Tựu & Biểu Đồ Gu Đọc SVG tích 
   assert.match(profileModal, /profile-tab-achievements/, 'UserProfileModal phải có tab Thành Tựu');
   assert.match(profileModal, /genre-donut-svg/, 'UserProfileModal phải có biểu đồ SVG Gu Đọc Cá Nhân');
 });
+
+test('Giới thiệu sách mới: bỏ Gmail SMTP, gửi trực tiếp qua thông báo trên web', () => {
+  const modal = fs.readFileSync(
+    path.join(rootDir, 'frontend', 'src', 'components', 'BookBroadcastEmailModal.jsx'),
+    'utf8'
+  );
+  assert.doesNotMatch(modal, /Cài Đặt Gmail SMTP|gmail-config|App Password/i, 'Modal giới thiệu sách không còn tab Cài Đặt Gmail SMTP');
+  assert.match(modal, /Gửi Thông Báo Trên Web/, 'Modal giới thiệu sách phải dùng nút Gửi Thông Báo Trên Web');
+
+  const emailLib = fs.readFileSync(path.join(rootDir, 'frontend-next', 'src', 'lib', 'email.js'), 'utf8');
+  assert.match(emailLib, /mode:\s*'web_notification'/, 'sendBookShowcaseEmail phải phát thông báo trực tiếp trên web');
+});
+
+test('Khóa tài khoản Admin: thu hồi token ngay lập tức, trả 403 ACCOUNT_LOCKED & tự đăng xuất trên frontend', () => {
+  const authLib = fs.readFileSync(path.join(rootDir, 'frontend-next', 'src', 'lib', 'auth.js'), 'utf8');
+  assert.match(authLib, /revoked:locked/, 'auth.js phải kiểm tra token bị thu hồi do khóa tài khoản');
+  assert.match(authLib, /ACCOUNT_LOCKED/, 'auth.js phải trả mã lỗi ACCOUNT_LOCKED');
+
+  const statusRoute = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'admin', 'users', '[id]', 'status', 'route.js'),
+    'utf8'
+  );
+  assert.match(statusRoute, /revoked:locked/, 'Khóa tài khoản phải đánh dấu revoked:locked toàn bộ token của user');
+
+  const apiClient = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'api.js'), 'utf8');
+  assert.match(apiClient, /auth-session-revoked/, 'api.js phải có response interceptor bắt 403 ACCOUNT_LOCKED / 401');
+
+  const appFile = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'App.jsx'), 'utf8');
+  assert.match(appFile, /auth-session-revoked/, 'App.jsx phải tự động đăng xuất và bật thông báo khóa tài khoản');
+  assert.match(appFile, /verifyActiveSession/, 'App.jsx phải kiểm tra phiên hoạt động định kỳ và khi focus tab');
+});
+
+test('Đặt hàng & Giỏ hàng: chưa bấm Xác Nhận Đã Chuyển Khoản thì chưa tạo đơn và vẫn giữ nguyên giỏ hàng', () => {
+  const cartModal = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CartModal.jsx'), 'utf8');
+  assert.match(cartModal, /cart_checkout/, 'CartModal phải gọi /payments/create dạng cart_checkout trước khi tạo đơn');
+  assert.doesNotMatch(cartModal, /onClearCart\(\)/, 'CartModal không được xóa giỏ hàng trước khi khách bấm xác nhận chuyển khoản');
+
+  const bankModal = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'BankPaymentModal.jsx'), 'utf8');
+  assert.match(bankModal, /confirm_transfer:\s*true/, 'BankPaymentModal chỉ tạo đơn khi khách bấm Tôi Đã Chuyển Khoản Xong');
+  assert.match(bankModal, /clearCart:\s*true/, 'BankPaymentModal chỉ xóa giỏ hàng sau khi gửi xác nhận chuyển khoản thành công');
+  assert.match(bankModal, /view-pending-orders-btn/, 'BankPaymentModal phải có nút Xem Đơn Chờ Duyệt sau khi gửi xác nhận');
+  assert.doesNotMatch(bankModal, /Tự Động Đối Soát VietQR/, 'BankPaymentModal không còn nút tự động đối soát webhook');
+
+  const myBorrows = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'MyBorrowsModal.jsx'), 'utf8');
+  assert.match(myBorrows, /awaiting_approval/, 'MyBorrowsModal phải có bộ lọc đơn Chờ Thủ thư duyệt');
+  assert.match(myBorrows, /continue-transfer-btn/, 'MyBorrowsModal phải có nút Tiếp Tục Chuyển / Xem QR cho đơn chờ duyệt');
+
+  const payCreate = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'payments', 'create', 'route.js'),
+    'utf8'
+  );
+  assert.match(payCreate, /reused_existing/, 'POST /api/payments/create phải tái sử dụng mã VietQR pending cũ khi khách tiếp tục chuyển khoản');
+
+  const statusRoute = fs.readFileSync(
+    path.join(rootDir, 'frontend-next', 'src', 'app', 'api', 'orders', '[id]', 'status', 'route.js'),
+    'utf8'
+  );
+  assert.match(statusRoute, /ALLOWED_TRANSITIONS/, 'API cập nhật trạng thái đơn phải ép quy trình 1 chiều không cho quay lùi');
+});

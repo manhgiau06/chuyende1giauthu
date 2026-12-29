@@ -48,8 +48,8 @@ export async function GET(request) {
       books,
     });
   } catch (err) {
-    console.error('Preview book email error:', err);
-    return NextResponse.json({ message: 'Lỗi tải bản xem trước email' }, { status: 500 });
+    console.error('Preview book notification error:', err);
+    return NextResponse.json({ message: 'Lỗi tải bản xem trước thông báo' }, { status: 500 });
   }
 }
 
@@ -63,26 +63,15 @@ export async function POST(request) {
       book_ids = [],
       target_type = 'all_readers',
       reader_id = null,
-      custom_emails = [],
       subject = '',
       greeting_message = '',
-      app_url = 'http://127.0.0.1:5173',
+      app_url = '/',
     } = data;
-
-    // Parse custom emails if passed as comma/newline separated string
-    let parsedCustomEmails = custom_emails;
-    if (typeof custom_emails === 'string') {
-      parsedCustomEmails = custom_emails
-        .split(/[\n,;]+/)
-        .map(e => e.trim())
-        .filter(e => e && e.includes('@'));
-    }
 
     const result = await sendBookShowcaseEmail({
       bookIds: Array.isArray(book_ids) ? book_ids : [],
       targetType: target_type,
       readerId: reader_id,
-      customEmails: parsedCustomEmails,
       subject,
       greetingMessage: greeting_message,
       appUrl: app_url,
@@ -91,9 +80,9 @@ export async function POST(request) {
 
     return NextResponse.json(result);
   } catch (err) {
-    console.error('Broadcast book email error:', err);
+    console.error('Broadcast book notification error:', err);
     return NextResponse.json(
-      { message: err.message || 'Lỗi khi gửi email giới thiệu sách' },
+      { message: err.message || 'Lỗi khi gửi thông báo giới thiệu sách trên web' },
       { status: 500 }
     );
   }

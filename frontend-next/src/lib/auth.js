@@ -77,7 +77,7 @@ export async function createAuthToken(userId, ttlDays = 7) {
   return `${result.insertId}|${rawToken}`;
 }
 
-export async function getAuthUser(request) {
+export async function getAuthContext(request) {
   try {
     const authHeader = request.headers.get('authorization') || '';
     let bearer = '';
@@ -89,7 +89,7 @@ export async function getAuthUser(request) {
       bearer = (searchParams.get('token') || '').trim();
     }
 
-    if (!bearer) return null;
+    if (!bearer) return { user: null, locked: false };
 
     let rawToken = bearer;
     let tokenId = null;
@@ -115,17 +115,23 @@ export async function getAuthUser(request) {
       );
     }
 
-    if (!tokenRecord) return null;
+    if (!tokenRecord) return { user: null, locked: false };
+
+    // Explicitly revoked because Admin locked the account
+    if (String(tokenRecord.abilities || '').includes('revoked:locked')) {
+      return { user: null, locked: true };
+    }
 
     if (tokenRecord.expires_at && new Date(tokenRecord.expires_at) < new Date()) {
       await query('DELETE FROM personal_access_tokens WHERE id = ?', [tokenRecord.id]);
-      return null;
+      return { user: null, locked: false };
     }
 
     const user = await queryOne('SELECT * FROM users WHERE id = ? LIMIT 1', [
       tokenRecord.tokenable_id,
     ]);
-    if (!user || !user.is_active) return null;
+    if (!user) return { user: null, locked: false };
+    if (!user.is_active) return { user: null, locked: true };
 
     query('UPDATE personal_access_tokens SET last_used_at = ? WHERE id = ?', [
       new Date(),
@@ -133,15 +139,32 @@ export async function getAuthUser(request) {
     ]).catch(() => {});
 
     user._token_id = tokenRecord.id;
-    return formatUser(user);
+    return { user: formatUser(user), locked: false };
   } catch (err) {
     console.error('Auth error:', err);
-    return null;
+    return { user: null, locked: false };
   }
 }
 
+export async function getAuthUser(request) {
+  const ctx = await getAuthContext(request);
+  return ctx.user;
+}
+
 export async function requireAuth(request) {
-  const user = await getAuthUser(request);
+  const { user, locked } = await getAuthContext(request);
+  if (locked) {
+    return {
+      user: null,
+      errorResponse: NextResponse.json(
+        {
+          code: 'ACCOUNT_LOCKED',
+          message: 'Tài khoản của bạn đã bị khóa bởi Quản trị viên!',
+        },
+        { status: 403 }
+      ),
+    };
+  }
   if (!user) {
     return {
       user: null,

@@ -395,7 +395,7 @@ export default function BookDetailModal({
                 className="absolute inset-x-3 bottom-3 py-2.5 px-3 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 shadow-xl transition-all hover:scale-102 cursor-pointer border border-amber-300"
               >
                 <BookOpenText className="w-4 h-4" />
-                Mở Sách Giả Lật 3D (Trang Thật)
+                Đọc Thử
               </button>
             </div>
 

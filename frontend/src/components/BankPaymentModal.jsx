@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { X, QrCode, CheckCircle, ShieldCheck, Copy, Check, Bank, User, CreditCard, Clock, ArrowRight, ArrowsClockwise, Lightning } from '@phosphor-icons/react';
+import { X, QrCode, CheckCircle, Copy, Check, Bank, Clock, ArrowRight, ArrowsClockwise } from '@phosphor-icons/react';
 import api from '../api';
 
-export default function BankPaymentModal({ isOpen, onClose, paymentInfo, onSuccess }) {
+export default function BankPaymentModal({ isOpen, onClose, paymentInfo, onSuccess, onViewMyOrders }) {
   const [loading, setLoading] = useState(false);
-  const [webhookLoading, setWebhookLoading] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [copiedField, setCopiedField] = useState(null);
   const [msg, setMsg] = useState('');
@@ -25,9 +24,11 @@ export default function BankPaymentModal({ isOpen, onClose, paymentInfo, onSucce
       setError('');
       setLoading(false);
     }
-  }, [paymentInfo?.payment?.id, isOpen]);
+  }, [paymentInfo?.payment?.id, paymentInfo?.transaction_code, isOpen]);
 
   if (!isOpen || !paymentInfo) return null;
+
+  const isDraftOrder = Boolean(paymentInfo.is_draft_order && paymentInfo.draft_order_payload);
 
   const bankInfo = paymentInfo.bank_info || {
     bank_name: 'MB Bank (Ngân Hàng Quân Đội)',
@@ -45,42 +46,32 @@ export default function BankPaymentModal({ isOpen, onClose, paymentInfo, onSucce
   };
 
   const handleConfirmTransfer = async () => {
+    if (loading || confirmed) return;
     setLoading(true);
     setError('');
     try {
-      const res = await api.post(`/payments/${paymentInfo.payment?.id}/confirm-transfer`);
-      setConfirmed(true);
-      setMsg(res.data.message || 'Đã gửi xác nhận chuyển khoản đến Thủ thư!');
-      if (onSuccess) {
-        onSuccess(true); // true = awaiting approval
+      if (isDraftOrder) {
+        const res = await api.post('/orders', {
+          ...paymentInfo.draft_order_payload,
+          confirm_transfer: true,
+        });
+        setConfirmed(true);
+        setMsg(res.data.message || 'Đã tạo đơn hàng và gửi xác nhận chuyển khoản đến Thủ thư!');
+        if (onSuccess) {
+          onSuccess(true, { clearCart: true, order: res.data.order });
+        }
+      } else {
+        const res = await api.post(`/payments/${paymentInfo.payment?.id}/confirm-transfer`);
+        setConfirmed(true);
+        setMsg(res.data.message || 'Đã gửi xác nhận chuyển khoản đến Thủ thư!');
+        if (onSuccess) {
+          onSuccess(true, { clearCart: false });
+        }
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể gửi xác nhận, vui lòng thử lại!');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleAutoWebhookVerify = async () => {
-    setWebhookLoading(true);
-    setError('');
-    try {
-      const res = await api.post('/payments/webhook', {
-        transaction_code: bankInfo.transfer_content || paymentInfo.transaction_code,
-        amount: bankInfo.amount,
-        content: `CHUYEN KHOAN ${bankInfo.transfer_content || paymentInfo.transaction_code}`,
-      });
-      setMsg(res.data.message || 'Đối soát tự động VietQR thành công!');
-      if (onSuccess) {
-        onSuccess(false); // false = paid immediately
-      }
-      setTimeout(() => {
-        onClose();
-      }, 1400);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Lỗi đối soát Webhook tự động!');
-    } finally {
-      setWebhookLoading(false);
     }
   };
 
@@ -209,23 +200,37 @@ export default function BankPaymentModal({ isOpen, onClose, paymentInfo, onSucce
         {/* Action Button */}
         {confirmed ? (
           <div className="text-center space-y-2.5">
-            <div className="p-3 bg-blue-50 text-blue-700 rounded-2xl text-xs font-bold border border-blue-200 flex items-center justify-center gap-2">
-              <Clock className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>Giao dịch đang chờ Thủ thư đối soát & phê duyệt. Bạn có thể đóng cửa sổ này.</span>
+            <div className="p-3 bg-blue-50 text-blue-800 rounded-2xl text-xs font-semibold border border-blue-200 flex items-start gap-2 text-left">
+              <Clock className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+              <span>
+                <strong>Đang chờ Thủ thư duyệt thanh toán.</strong> Nếu bạn lỡ bấm xác nhận nhưng chưa kịp chuyển tiền, bạn vẫn có thể quét mã <strong>VietQR phía trên</strong> để tiếp tục chuyển khoản ngay bây giờ (đúng số tiền &amp; nội dung <code className="font-mono font-bold">{bankInfo.transfer_content}</code>).
+              </span>
             </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmed(false)}
-                className="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all w-1/2 flex items-center justify-center gap-1.5 cursor-pointer"
-                title="Bấm nếu bạn muốn gửi lại xác nhận chuyển khoản"
-              >
-                <ArrowsClockwise className="w-3.5 h-3.5" /> Gửi Lại Xác Nhận
-              </button>
+            <div className="flex flex-wrap gap-2">
+              {onViewMyOrders && (
+                <button
+                  type="button"
+                  data-testid="view-pending-orders-btn"
+                  onClick={onViewMyOrders}
+                  className="py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs rounded-xl transition-all flex-1 cursor-pointer shadow-sm"
+                >
+                  Xem Đơn Chờ Duyệt
+                </button>
+              )}
+              {!isDraftOrder && (
+                <button
+                  type="button"
+                  onClick={() => setConfirmed(false)}
+                  className="py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all flex-1 flex items-center justify-center gap-1.5 cursor-pointer"
+                  title="Bấm sau khi bạn vừa hoàn tất chuyển khoản để nhắc lại Thủ thư"
+                >
+                  <ArrowsClockwise className="w-3.5 h-3.5" /> Gửi Lại Xác Nhận
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onClose}
-                className="py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all w-1/2 cursor-pointer shadow-sm"
+                className="py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition-all flex-1 cursor-pointer shadow-sm"
               >
                 Đóng Cửa Sổ
               </button>
@@ -234,29 +239,24 @@ export default function BankPaymentModal({ isOpen, onClose, paymentInfo, onSucce
         ) : (
           <div className="space-y-2.5">
             <button
-              onClick={handleAutoWebhookVerify}
-              disabled={webhookLoading || loading}
-              className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
-            >
-              <Lightning className="w-4 h-4" />
-              {webhookLoading
-                ? 'Đang đối soát Webhook VietQR...'
-                : 'Tự Động Đối Soát VietQR (Duyệt Tức Thì Qua Webhook)'}
-            </button>
-
-            <button
+              type="button"
               onClick={handleConfirmTransfer}
-              disabled={loading || webhookLoading}
-              className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs rounded-2xl shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+              disabled={loading}
+              className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
             >
               {loading ? (
-                'Đang gửi xác nhận...'
+                'Đang tạo đơn & gửi xác nhận...'
               ) : (
                 <>
-                  Tôi Đã Chuyển Khoản Xong — Gửi Thủ Thư Duyệt Thủ Công <ArrowRight className="w-4 h-4" />
+                  Tôi Đã Chuyển Khoản Xong — Gửi Thủ Thư Duyệt <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
+            {isDraftOrder && (
+              <p className="text-[11px] text-center text-slate-500">
+                Nếu bạn đóng cửa sổ này mà chưa bấm xác nhận chuyển khoản, đơn hàng sẽ chưa được gửi và sách vẫn giữ nguyên trong giỏ hàng.
+              </p>
+            )}
           </div>
         )}
 

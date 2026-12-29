@@ -63,7 +63,7 @@ function getVipCardTier(user) {
     icon: '',
     borrowLimit: '3 cuốn / 14 ngày',
     renewLimit: '01 lần (+7 ngày)',
-    perk: 'Mượn miễn phí & Đọc thử Sách Lật 3D không giới hạn',
+    perk: 'Mượn miễn phí & Đọc thử truyện không giới hạn',
     frontBg: 'from-[#172554] via-[#1e3a8a] to-[#0f766e]',
     backBg: 'from-[#0f172a] via-[#172554] to-[#134e4a]',
     borderClass: 'border-cyan-400/50 shadow-[0_0_30px_rgba(56,189,248,0.22)]',

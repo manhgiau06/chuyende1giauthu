@@ -11,6 +11,9 @@ export async function POST(request, { params }) {
 
     const { id } = await params;
     const bookId = Number(id);
+    if (!Number.isInteger(bookId) || bookId <= 0) {
+      return NextResponse.json({ message: 'Mã đầu sách không hợp lệ.' }, { status: 422 });
+    }
 
     const existing = await queryOne(
       'SELECT id FROM wishlists WHERE reader_id = ? AND book_id = ? LIMIT 1',
@@ -32,7 +35,14 @@ export async function POST(request, { params }) {
         [user.id, bookId, now, now]
       );
     } catch (insertErr) {
-      if (!String(insertErr.message || '').includes('UNIQUE')) {
+      const msg = String(insertErr?.message || insertErr?.sqlMessage || '');
+      const isDuplicate =
+        insertErr?.code === 'ER_DUP_ENTRY' ||
+        insertErr?.errno === 1062 ||
+        insertErr?.sqlState === '23000' ||
+        msg.includes('Duplicate entry') ||
+        msg.includes('UNIQUE');
+      if (!isDuplicate) {
         throw insertErr;
       }
     }

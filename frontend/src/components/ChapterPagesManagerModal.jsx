@@ -119,7 +119,7 @@ export default function ChapterPagesManagerModal({ isOpen, onClose, book }) {
             </div>
             <div className="min-w-0">
               <h3 className="font-bold text-white text-sm sm:text-base truncate">
-                Quản Lý Trang Đọc Thử Sách Lật 3D — {book.title}
+                Quản Lý Trang Đọc Thử — {book.title}
               </h3>
               <p className="text-xs text-slate-400">
                 Tải lên ảnh trang Manga thật (.jpg, .png, .webp) hoặc thêm trang văn bản nguyên tác

@@ -270,9 +270,16 @@ export async function hydrateOrders(orders) {
   const orderIds = orders.map((o) => o.id);
   const placeholders = orderIds.map(() => '?').join(',');
 
-  const [items, deliveries] = await Promise.all([
+  const [items, deliveries, orderPayments] = await Promise.all([
     query(`SELECT * FROM order_items WHERE order_id IN (${placeholders})`, orderIds),
     query(`SELECT * FROM deliveries WHERE order_id IN (${placeholders})`, orderIds),
+    query(
+      `SELECT id, payable_id, payment_method, transaction_code, amount, status, transfer_confirmed_at, paid_at, created_at
+       FROM payments
+       WHERE payable_type = 'App\\\\Models\\\\Order' AND payable_id IN (${placeholders})
+       ORDER BY id DESC`,
+      orderIds
+    ).catch(() => []),
   ]);
 
   const bookIds = [...new Set(items.map((i) => i.book_id).filter(Boolean))];
@@ -337,6 +344,23 @@ export async function hydrateOrders(orders) {
     };
   }
 
+  const latestPaymentByOrder = {};
+  for (const p of orderPayments || []) {
+    const oid = Number(p.payable_id);
+    if (!latestPaymentByOrder[oid]) {
+      latestPaymentByOrder[oid] = {
+        id: Number(p.id),
+        payment_method: p.payment_method,
+        transaction_code: p.transaction_code,
+        amount: Number(p.amount || 0),
+        status: p.status,
+        transfer_confirmed_at: p.transfer_confirmed_at,
+        paid_at: p.paid_at,
+        created_at: p.created_at,
+      };
+    }
+  }
+
   return orders.map((o) => ({
     ...o,
     order_code: o.order_number || o.order_code,
@@ -348,5 +372,6 @@ export async function hydrateOrders(orders) {
     reader: o.reader_id ? usersMap[o.reader_id] || null : null,
     items: itemsByOrder[o.id] || [],
     delivery: deliveryByOrder[o.id] || null,
+    latest_payment: latestPaymentByOrder[Number(o.id)] || null,
   }));
 }

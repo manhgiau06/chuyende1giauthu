@@ -30,10 +30,14 @@ export async function PUT(request, { params }) {
     ]);
 
     if (!newActive) {
+      // Mark all active tokens as revoked:locked so any open tab gets 403 ACCOUNT_LOCKED immediately
       await query(
-        `DELETE FROM personal_access_tokens WHERE tokenable_type = 'App\\\\Models\\\\User' AND tokenable_id = ?`,
-        [userId]
+        `UPDATE personal_access_tokens SET abilities = '["revoked:locked"]', updated_at = ? WHERE tokenable_id = ?`,
+        [new Date(), userId]
       );
+    } else {
+      // On unlock, clean up old revoked tokens so the user logs in fresh
+      await query('DELETE FROM personal_access_tokens WHERE tokenable_id = ?', [userId]);
     }
 
     const updated = await queryOne('SELECT * FROM users WHERE id = ? LIMIT 1', [userId]);

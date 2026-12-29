@@ -438,8 +438,8 @@ export default function VirtualCompanionWalker({
         {/* Speech Bubble (never mirrored, right-aligned on mobile so it never clips off-screen!) */}
         {speech && (
           <div
-            data-keep-dark="true"
-            className="mb-1 min-w-[128px] max-w-[180px] sm:max-w-[215px] px-2.5 sm:px-3 py-1.5 rounded-2xl bg-slate-950/92 text-white text-[10px] sm:text-[11px] font-bold text-center border border-violet-400/60 shadow-xl animate-fadeIn leading-snug pointer-events-none"
+            data-testid="companion-speech-bubble"
+            className="companion-speech-bubble mb-1 min-w-[128px] max-w-[180px] sm:max-w-[215px] px-2.5 sm:px-3 py-1.5 rounded-2xl bg-[#0F172A]/95 text-white text-[10px] sm:text-[11px] font-bold text-center border border-violet-400/70 shadow-xl animate-fadeIn leading-snug pointer-events-none"
           >
             {speech}
           </div>

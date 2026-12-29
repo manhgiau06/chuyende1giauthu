@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense, lazy } from 'react';
 import { IconContext, MagnifyingGlass, BookOpenText, CheckCircle, Plus, CaretLeft, CaretRight, SlidersHorizontal, ArrowCounterClockwise, House, Funnel, ArrowsDownUp } from '@phosphor-icons/react';
 import api from './api';
 import Navbar from './components/Navbar';
@@ -69,6 +69,7 @@ export default function App() {
   // Modals visibility
   const [selectedBook, setSelectedBook] = useState(null);
   const [isMyBorrowsOpen, setIsMyBorrowsOpen] = useState(false);
+  const [myBorrowsInitialTab, setMyBorrowsInitialTab] = useState('tickets');
   const [isDigitalCardOpen, setIsDigitalCardOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isTrackDeliveryOpen, setIsTrackDeliveryOpen] = useState(false);
@@ -259,6 +260,94 @@ export default function App() {
     }
   };
 
+  const clearSessionLocally = () => {
+    localStorage.removeItem('token');
+    setUser(null);
+    setWishlistBookIds([]);
+    setNotificationCount(0);
+    setActiveTab('catalog');
+    setSelectedBook(null);
+    setFlipbookBook(null);
+    setIsMyBorrowsOpen(false);
+    setIsCartOpen(false);
+    setIsProfileOpen(false);
+    setIsWishlistOpen(false);
+    setIsNotificationLogOpen(false);
+    setIsDigitalCardOpen(false);
+    setIsFindBookOpen(false);
+    setIsAvatarFrameOpen(false);
+    setIsVirtualCharacterOpen(false);
+    setIsDailyCheckinOpen(false);
+    setIsShopOpen(false);
+    setIsLuckyWheelOpen(false);
+    setIsLeaderboardOpen(false);
+    setIsReleaseScheduleOpen(false);
+    setIsChatGroupsOpen(false);
+    setIsCategoryManageOpen(false);
+    setIsAddBookOpen(false);
+    setIsSendNotificationOpen(false);
+    setIsBroadcastEmailOpen(false);
+    setPaymentInfo(null);
+  };
+
+  // Global force-logout listener when Admin locks account or revokes token
+  useEffect(() => {
+    const handleSessionRevoked = (ev) => {
+      const detail = ev?.detail || {};
+      clearSessionLocally();
+      const notice = detail.locked
+        ? detail.message || 'Tài khoản của bạn đã bị khóa bởi Quản trị viên!'
+        : detail.message || 'Phiên đăng nhập đã hết hạn hoặc bị thu hồi. Vui lòng đăng nhập lại.';
+      showToast(notice);
+      openLoginModal(notice);
+    };
+
+    const handleTokenStorageSync = (ev) => {
+      if (ev.key === 'token' && !ev.newValue) {
+        clearSessionLocally();
+      }
+    };
+
+    window.addEventListener('auth-session-revoked', handleSessionRevoked);
+    window.addEventListener('storage', handleTokenStorageSync);
+    return () => {
+      window.removeEventListener('auth-session-revoked', handleSessionRevoked);
+      window.removeEventListener('storage', handleTokenStorageSync);
+    };
+  }, []);
+
+  // Live session liveness check while logged in (kicks out locked users automatically!)
+  useEffect(() => {
+    if (!user?.id) return;
+
+    let checking = false;
+    const verifyActiveSession = async () => {
+      if (checking || !localStorage.getItem('token')) return;
+      checking = true;
+      try {
+        await api.get('/auth/me');
+      } catch {
+        // Response interceptor in api.js handles 403 ACCOUNT_LOCKED / 401 force-logout
+      } finally {
+        checking = false;
+      }
+    };
+
+    const onFocus = () => verifyActiveSession();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') verifyActiveSession();
+    };
+
+    const intervalId = setInterval(verifyActiveSession, 10000);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [user?.id]);
+
   // Check auth user on mount
   useEffect(() => {
     const checkAuth = async () => {
@@ -304,8 +393,12 @@ export default function App() {
     }
   };
 
+  const wishlistPendingRef = useRef(new Set());
+
   const handleToggleWishlist = async (bookId) => {
     if (!requireLogin('Vui lòng đăng nhập để lưu truyện vào danh sách yêu thích!')) return;
+    if (wishlistPendingRef.current.has(bookId)) return;
+    wishlistPendingRef.current.add(bookId);
     try {
       const res = await api.post(`/wishlist/${bookId}/toggle`);
       if (res.data.is_wishlisted) {
@@ -316,7 +409,9 @@ export default function App() {
         showToast('Đã xóa khỏi danh sách yêu thích');
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Không thể thực hiện!');
+      showToast(err.response?.data?.message || 'Không thể cập nhật yêu thích!');
+    } finally {
+      wishlistPendingRef.current.delete(bookId);
     }
   };
 
@@ -425,28 +520,7 @@ export default function App() {
     try {
       await api.post('/auth/logout');
     } catch {}
-    localStorage.removeItem('token');
-    setUser(null);
-    setWishlistBookIds([]);
-    setNotificationCount(0);
-    setActiveTab('catalog');
-    setIsMyBorrowsOpen(false);
-    setIsCartOpen(false);
-    setIsProfileOpen(false);
-    setIsWishlistOpen(false);
-    setIsNotificationLogOpen(false);
-    setIsDigitalCardOpen(false);
-    setIsFindBookOpen(false);
-    setIsAvatarFrameOpen(false);
-    setIsDailyCheckinOpen(false);
-    setIsShopOpen(false);
-    setIsLuckyWheelOpen(false);
-    setIsChatGroupsOpen(false);
-    setIsCategoryManageOpen(false);
-    setIsAddBookOpen(false);
-    setIsSendNotificationOpen(false);
-    setIsBroadcastEmailOpen(false);
-    setPaymentInfo(null);
+    clearSessionLocally();
     showToast('Đã đăng xuất thành công!');
   };
 
@@ -565,13 +639,18 @@ export default function App() {
             }
             setIsCartOpen(true);
           })}
-          onOpenMyBorrows={() => requireLogin('Vui lòng đăng nhập để xem Tủ Truyện & Đơn Mua của bạn!', () => setIsMyBorrowsOpen(true))}
+          onOpenMyBorrows={() =>
+            requireLogin('Vui lòng đăng nhập để xem Tủ Truyện & Đơn Mua của bạn!', () => {
+              setMyBorrowsInitialTab('tickets');
+              setIsMyBorrowsOpen(true);
+            })
+          }
           onOpenTrackDelivery={() => setIsTrackDeliveryOpen(true)}
           onOpenProfile={() => requireLogin('Vui lòng đăng nhập để xem hồ sơ cá nhân!', () => setIsProfileOpen(true))}
           onOpenAddCategory={() => requireLogin('Vui lòng đăng nhập tài khoản quản trị để quản lý thể loại!', () => setIsCategoryManageOpen(true))}
           onOpenAddBook={() => requireLogin('Vui lòng đăng nhập tài khoản quản trị để thêm sách mới!', () => setIsAddBookOpen(true))}
           onOpenSendNotification={() => requireLogin('Vui lòng đăng nhập để gửi thông báo!', () => setIsSendNotificationOpen(true))}
-          onOpenBookBroadcastEmail={() => requireLogin('Vui lòng đăng nhập để gửi email giới thiệu sách!', () => handleOpenBroadcastEmail(null))}
+          onOpenBookBroadcastEmail={() => requireLogin('Vui lòng đăng nhập để gửi thông báo giới thiệu sách!', () => handleOpenBroadcastEmail(null))}
           onOpenWishlist={() => requireLogin('Vui lòng đăng nhập để xem danh sách truyện yêu thích!', () => setIsWishlistOpen(true))}
           onOpenNotifications={() => requireLogin('Vui lòng đăng nhập để xem thông báo tài khoản!', () => {
             setIsNotificationLogOpen(true);
@@ -1025,6 +1104,7 @@ export default function App() {
         {isMyBorrowsOpen && (
           <MyBorrowsModal
             isOpen={isMyBorrowsOpen}
+            initialTab={myBorrowsInitialTab}
             onClose={() => setIsMyBorrowsOpen(false)}
             onOpenPayment={handleOpenPayment}
             user={user}
@@ -1057,6 +1137,7 @@ export default function App() {
             onRemoveFromCart={handleRemoveFromCart}
             onClearCart={() => setCart([])}
             onOpenPayment={handleOpenPayment}
+            onOpenDraftPayment={(draftPaymentInfo) => setPaymentInfo(draftPaymentInfo)}
             user={user}
           />
         )}
@@ -1078,9 +1159,17 @@ export default function App() {
             isOpen={!!paymentInfo}
             onClose={() => setPaymentInfo(null)}
             paymentInfo={paymentInfo}
-            onSuccess={(awaitingApproval) => {
+            onViewMyOrders={() => {
+              setPaymentInfo(null);
+              setMyBorrowsInitialTab('orders');
+              setIsMyBorrowsOpen(true);
+            }}
+            onSuccess={(awaitingApproval, meta) => {
+              if (meta?.clearCart) {
+                setCart([]);
+              }
               if (awaitingApproval) {
-                showToast('Đã gửi thông tin chuyển khoản! Vui lòng đợi thủ thư duyệt.');
+                showToast('Đã tạo đơn hàng & gửi xác nhận chuyển khoản! Vui lòng đợi thủ thư duyệt.');
               } else {
                 showToast('Thanh toán đơn hàng/phí phạt thành công!');
                 fetchNotificationCount();
@@ -1298,7 +1387,10 @@ export default function App() {
               setBroadcastPreselectedBookId(null);
             }}
             preselectedBookId={broadcastPreselectedBookId}
-            onBroadcastSuccess={(data) => showToast(data.message)}
+            onBroadcastSuccess={(data) => {
+              showToast(data.message);
+              fetchNotificationCount();
+            }}
           />
         )}
 

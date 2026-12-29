@@ -60,6 +60,14 @@ export async function POST(request) {
       );
     }
 
+    const userRow = await queryOne('SELECT id, is_active FROM users WHERE id = ? LIMIT 1', [otpRow.user_id]);
+    if (!userRow || !userRow.is_active) {
+      return NextResponse.json(
+        { code: 'ACCOUNT_LOCKED', message: 'Tài khoản này đang bị khóa. Không thể đặt lại mật khẩu.' },
+        { status: 403 }
+      );
+    }
+
     const now = new Date();
     const hashed = hashPassword(newPassword);
 

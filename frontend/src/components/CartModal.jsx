@@ -11,7 +11,8 @@ export default function CartModal({
   onUpdateQuantity,
   onRemoveFromCart, 
   onClearCart, 
-  onOpenPayment, 
+  onOpenPayment,
+  onOpenDraftPayment,
   user 
 }) {
   const [shippingAddress, setShippingAddress] = useState(user?.address || '');
@@ -79,19 +80,26 @@ export default function CartModal({
         giftBox ? `[Dịch vụ: Gói quà nghệ thuật & thiệp - Lời chúc: "${giftNote}"]` : ''
       ].filter(Boolean).join(' | ');
 
-      const res = await api.post('/orders', {
+      // Chỉ kiểm tra tồn kho & tạo mã VietQR tạm — CHƯA tạo đơn và CHƯA xóa giỏ hàng
+      // Đơn hàng chỉ được ghi nhận khi khách bấm "Tôi Đã Chuyển Khoản Xong" trong hộp thoại thanh toán
+      const res = await api.post('/payments/create', {
+        type: 'cart_checkout',
+        payment_method: 'bank_transfer',
         items: itemsPayload,
-        shipping_address: shippingAddress + (noteDetails ? ` — ${noteDetails}` : ''),
-        recipient_name: recipientName,
-        recipient_phone: recipientPhone,
+        shipping_address: shippingAddress.trim(),
+        recipient_name: recipientName.trim(),
+        recipient_phone: recipientPhone.trim(),
+        notes: noteDetails || null,
+        wrap_plastic: Boolean(wrapPlastic),
+        gift_box: Boolean(giftBox),
       });
 
-      const orderId = res.data.order.id;
-      onClearCart();
       onClose();
-      onOpenPayment('order', orderId);
+      if (onOpenDraftPayment) {
+        onOpenDraftPayment(res.data);
+      }
     } catch (err) {
-      setError(err.response?.data?.message || 'Có lỗi khi đặt hàng, vui lòng thử lại!');
+      setError(err.response?.data?.message || 'Có lỗi khi chuẩn bị thanh toán, vui lòng thử lại!');
     } finally {
       setLoading(false);
     }

@@ -196,14 +196,22 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
   };
 
   const handleUpdateOrderStatus = async (orderId, newOrderStatus, newDeliveryStatus) => {
+    setError('');
+    setMsg('');
     try {
-      await api.post(`/orders/${orderId}/status`, {
+      const statusLabelMap = {
+        picking: 'Đang lấy hàng & đóng gói',
+        shipping: 'Đang vận chuyển giao khách',
+        delivered: 'Giao hàng thành công',
+      };
+      const res = await api.post(`/orders/${orderId}/status`, {
+        status: newOrderStatus,
         order_status: newOrderStatus,
         delivery_status: newDeliveryStatus,
-        note: `Thủ thư cập nhật trạng thái: ${newDeliveryStatus}`,
+        note: `Thủ thư cập nhật trạng thái: ${statusLabelMap[newDeliveryStatus] || newDeliveryStatus}`,
         location: 'Kho Bưu cục Thư Viện',
       });
-      setMsg(`Đã cập nhật trạng thái đơn hàng #${orderId}!`);
+      setMsg(res.data?.message || `Đã cập nhật trạng thái đơn hàng #${orderId}!`);
       fetchData();
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể cập nhật đơn hàng!');
@@ -296,7 +304,7 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
             </div>
 
             <p className="text-xs sm:text-sm text-blue-100/90 font-normal leading-relaxed">
-              Hệ thống điều phối kho sách hỗn hợp, duyệt phiếu mượn & trả, theo dõi tiến độ giao hàng và đối soát thanh toán chuyển khoản VietQR tự động.
+              Hệ thống điều phối kho sách hỗn hợp, duyệt phiếu mượn & trả, theo dõi tiến độ giao hàng và duyệt thanh toán chuyển khoản VietQR.
             </p>
           </div>
 
@@ -504,16 +512,16 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                 </p>
               </div>
 
-              {/* Actions: Broadcast Gmail & Add Book */}
+              {/* Actions: Broadcast Web Notification & Add Book */}
               <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => onOpenBookBroadcastEmail?.(null)}
-                  className="px-3.5 py-2.5 bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-rose-500/20 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer justify-center"
-                  title="Gửi email giới thiệu sách mới tới độc giả qua Gmail"
+                  className="px-3.5 py-2.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-500/20 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer justify-center"
+                  title="Gửi thông báo giới thiệu sách mới trực tiếp trên web tới độc giả"
                 >
-                  <EnvelopeSimple className="w-4 h-4" />
-                  <span>Giới Thiệu Sách Qua Gmail</span>
+                  <Bell weight="fill" className="w-4 h-4" />
+                  <span>Thông Báo Sách Mới</span>
                 </button>
 
                 <button 
@@ -764,13 +772,13 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                               <Eye className="w-4 h-4" />
                             </button>
 
-                            {/* Broadcast this book via Gmail */}
+                            {/* Broadcast this book via Web Notification */}
                             <button
                               onClick={() => onOpenBookBroadcastEmail?.(b.id)}
-                              className="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-white rounded-lg transition-all cursor-pointer shadow-none hover:shadow-xs"
-                              title="Gửi Gmail giới thiệu riêng cuốn sách này tới độc giả"
+                              className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-white rounded-lg transition-all cursor-pointer shadow-none hover:shadow-xs"
+                              title="Gửi thông báo giới thiệu cuốn sách này trên web tới độc giả"
                             >
-                              <EnvelopeSimple className="w-4 h-4" />
+                              <Bell className="w-4 h-4" />
                             </button>
 
                             {/* Update / Edit */}
@@ -976,7 +984,34 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                       </td>
                     </tr>
                   ) : (
-                    orders.map(o => (
+                    orders.map((o) => {
+                      const orderStatus = o.order_status || 'pending';
+                      const delStatus = o.delivery?.status || 'pending';
+                      const delMeta =
+                        orderStatus === 'cancelled' || delStatus === 'failed'
+                          ? { label: 'Đã hủy / Thất bại', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
+                          : delStatus === 'delivered' || orderStatus === 'completed'
+                          ? { label: 'Đã giao', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+                          : delStatus === 'shipping' || orderStatus === 'shipping'
+                          ? { label: 'Đang giao', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
+                          : delStatus === 'picking' || orderStatus === 'processing'
+                          ? { label: 'Đang lấy hàng', cls: 'bg-blue-50 text-blue-700 border-blue-200' }
+                          : { label: 'Chờ xử lý', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
+
+                      const isCancelled = orderStatus === 'cancelled';
+                      const isCompleted = orderStatus === 'completed';
+                      // Quy trình 1 chiều: pending -> processing (Lấy Hàng) -> shipping (Đang Giao) -> completed (Đã Giao)
+                      const canPick = orderStatus === 'pending';
+                      const canShip = orderStatus === 'processing';
+                      const canDeliver = orderStatus === 'shipping';
+
+                      const isAwaitingPayApprove =
+                        o.payment_status !== 'paid' &&
+                        !isCancelled &&
+                        o.latest_payment?.status === 'pending' &&
+                        Boolean(o.latest_payment?.transfer_confirmed_at);
+
+                      return (
                       <tr key={o.id} className="hover:bg-slate-50/70 transition-colors">
                         <td className="p-4 font-bold text-slate-900 font-mono">{o.order_number}</td>
                         <td className="p-4">
@@ -987,17 +1022,23 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                           {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(o.total_amount)}
                         </td>
                         <td className="p-4">
-                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${
                             o.payment_status === 'paid' 
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
-                              : 'bg-amber-50 text-amber-700 border border-amber-200'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+                              : isAwaitingPayApprove
+                              ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                              : 'bg-amber-50 text-amber-700 border-amber-200'
                           }`}>
-                            {o.payment_status === 'paid' ? 'Đã thanh toán' : 'Chưa thanh toán'}
+                            {o.payment_status === 'paid'
+                              ? 'Đã thanh toán'
+                              : isAwaitingPayApprove
+                              ? 'Chờ duyệt CK'
+                              : 'Chưa thanh toán'}
                           </span>
                         </td>
                         <td className="p-4">
-                          <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                            {o.delivery?.status || 'Chờ lấy'}
+                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${delMeta.cls}`}>
+                            {delMeta.label}
                           </span>
                           <div className="text-[10px] text-slate-400 mt-1 font-mono">{o.delivery?.tracking_number}</div>
                         </td>
@@ -1009,27 +1050,81 @@ export default function LibrarianView({ user, onOpenBookBroadcastEmail, onSwitch
                           >
                             <Printer className="w-3 h-3 text-indigo-600" /> In Hóa Đơn
                           </button>
-                          <button 
-                            onClick={() => handleUpdateOrderStatus(o.id, 'processing', 'picking')} 
-                            className="py-1 px-2.5 text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-lg border border-blue-200 transition-colors cursor-pointer"
+                          <button
+                            type="button"
+                            disabled={!canPick}
+                            onClick={() => canPick && handleUpdateOrderStatus(o.id, 'processing', 'picking')}
+                            title={
+                              canPick
+                                ? 'Bước 1: Chuyển sang Đang lấy hàng & đóng gói'
+                                : isCompleted
+                                ? 'Đơn đã giao — không thể quay lại bước Lấy Hàng'
+                                : orderStatus === 'processing'
+                                ? 'Đơn đang ở bước Lấy Hàng'
+                                : 'Đã qua bước Lấy Hàng'
+                            }
+                            className={`py-1 px-2.5 text-[11px] font-bold rounded-lg border transition-colors ${
+                              canPick
+                                ? 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-300 cursor-pointer'
+                                : orderStatus === 'processing'
+                                ? 'bg-blue-600 text-white border-blue-600 cursor-default shadow-xs'
+                                : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
+                            }`}
                           >
-                            Lấy Hàng
+                            {['processing', 'shipping', 'completed'].includes(orderStatus) ? '✓ Lấy Hàng' : 'Lấy Hàng'}
                           </button>
-                          <button 
-                            onClick={() => handleUpdateOrderStatus(o.id, 'shipping', 'shipping')} 
-                            className="py-1 px-2.5 text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold rounded-lg border border-sky-200 transition-colors cursor-pointer"
+                          <button
+                            type="button"
+                            disabled={!canShip}
+                            onClick={() => canShip && handleUpdateOrderStatus(o.id, 'shipping', 'shipping')}
+                            title={
+                              canShip
+                                ? 'Bước 2: Bàn giao vận chuyển (Đang Giao)'
+                                : orderStatus === 'pending'
+                                ? 'Vui lòng hoàn tất bước Lấy Hàng trước'
+                                : isCompleted
+                                ? 'Đơn đã giao — không thể quay lại bước Đang Giao'
+                                : orderStatus === 'shipping'
+                                ? 'Đơn đang ở bước Đang Giao'
+                                : 'Không khả dụng'
+                            }
+                            className={`py-1 px-2.5 text-[11px] font-bold rounded-lg border transition-colors ${
+                              canShip
+                                ? 'bg-sky-50 hover:bg-sky-100 text-sky-700 border-sky-300 cursor-pointer'
+                                : orderStatus === 'shipping'
+                                ? 'bg-indigo-600 text-white border-indigo-600 cursor-default shadow-xs'
+                                : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
+                            }`}
                           >
-                            Đang Giao
+                            {['shipping', 'completed'].includes(orderStatus) ? '✓ Đang Giao' : 'Đang Giao'}
                           </button>
-                          <button 
-                            onClick={() => handleUpdateOrderStatus(o.id, 'completed', 'delivered')} 
-                            className="py-1 px-2.5 text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition-colors cursor-pointer"
+                          <button
+                            type="button"
+                            disabled={!canDeliver}
+                            onClick={() => canDeliver && handleUpdateOrderStatus(o.id, 'completed', 'delivered')}
+                            title={
+                              canDeliver
+                                ? 'Bước 3: Xác nhận Giao hàng thành công (Hoàn tất)'
+                                : isCompleted
+                                ? 'Đơn hàng đã giao thành công (Đã chốt quy trình)'
+                                : isCancelled
+                                ? 'Đơn hàng đã bị hủy'
+                                : 'Vui lòng chuyển qua Đang Giao trước khi xác nhận Đã Giao'
+                            }
+                            className={`py-1 px-2.5 text-[11px] font-bold rounded-lg border transition-colors ${
+                              canDeliver
+                                ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 cursor-pointer shadow-xs'
+                                : isCompleted
+                                ? 'bg-emerald-100 text-emerald-800 border-emerald-300 cursor-default'
+                                : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
+                            }`}
                           >
-                            Đã Giao
+                            {isCompleted ? '✓ Đã Giao' : 'Đã Giao'}
                           </button>
                         </td>
                       </tr>
-                    ))
+                      );
+                    })
                   )}
                 </tbody>
               </table>

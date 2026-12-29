@@ -174,7 +174,13 @@ export default function NotificationLogModal({ isOpen, onClose }) {
                         </h4>
                         {!isExpanded && (
                           <p className="text-xs text-slate-500 line-clamp-1 mt-1 font-normal">
-                            {mail.content}
+                            {String(mail.content || '')
+                              .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+                              .replace(/<[^>]+>/g, ' ')
+                              .replace(/&amp;/g, '&')
+                              .replace(/&nbsp;/g, ' ')
+                              .replace(/\s+/g, ' ')
+                              .trim()}
                           </p>
                         )}
                       </div>

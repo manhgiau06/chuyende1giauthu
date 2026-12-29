@@ -28,7 +28,10 @@ export async function POST(request) {
 
     if (!user.is_active) {
       return NextResponse.json(
-        { message: 'Tài khoản của bạn đã bị khóa.' },
+        {
+          code: 'ACCOUNT_LOCKED',
+          message: 'Tài khoản của bạn đã bị khóa bởi Quản trị viên.',
+        },
         { status: 403 }
       );
     }

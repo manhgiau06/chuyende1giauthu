@@ -1301,6 +1301,14 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: #A1A1AA; 
 .title-glow-void { background: linear-gradient(120deg, #09090b, #3b0764, #18181b, #701a75) !important; background-size: 240% 240% !important; color: #f5d0fe !important; border-color: rgba(232, 121, 249, 0.85) !important; text-shadow: 0 0 10px rgba(217, 70, 239, 0.95); box-shadow: 0 0 16px rgba(192, 38, 211, 0.6), 0 0 30px rgba(88, 28, 135, 0.65); animation: titleGradientFlow 4s ease infinite; }
 .title-glow-rainbow { background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #06b6d4, #6366f1, #ec4899, #ef4444) !important; background-size: 320% 320% !important; color: #ffffff !important; border-color: rgba(255, 255, 255, 0.92) !important; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7), 0 0 10px rgba(255, 255, 255, 0.9); animation: titleGradientFlow 4.5s linear infinite, titlePulseRainbow 2.8s ease-in-out infinite; }
 
+/* Virtual Chibi Companion speech bubble — high contrast in Light Mode */
+html[data-theme="light"] .companion-speech-bubble {
+  background-color: #FFFFFF !important;
+  color: #1E1B4B !important;
+  border-color: #8B5CF6 !important;
+  box-shadow: 0 10px 26px rgba(109, 40, 217, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+
 /* ==========================================================================
    MOBILE & TOUCH UX OPTIMIZATIONS
    ========================================================================== */

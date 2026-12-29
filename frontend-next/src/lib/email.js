@@ -163,99 +163,54 @@ export function buildBookShowcaseEmailHtml({ books = [], greetingMessage = '', r
   }).join('');
 
   return `
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Giới Thiệu Sách Mới - Thư Viện Online</title>
-</head>
-<body style="margin: 0; padding: 0; background-color: #faf8f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b;">
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #faf8f5; padding: 25px 10px;">
-    <tr>
-      <td align="center">
-        <table width="640" cellpadding="0" cellspacing="0" border="0" style="max-width: 640px; width: 100%; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #e7ded5; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
-          
-          <!-- Header Banner -->
-          <tr>
-            <td style="background: linear-gradient(135deg, #1e293b 0%, #24354a 50%, #0f172a 100%); padding: 36px 32px; text-align: center; color: #ffffff;">
-              <span style="display: inline-block; background: rgba(255,255,255,0.12); color: #fcd34d; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; padding: 5px 14px; border-radius: 30px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.2);">
-                ★ THƯ VIỆN TRI THỨC SỐ 4.0 ★
-              </span>
-              <h1 style="margin: 0 0 10px 0; font-family: 'Georgia', serif; font-size: 26px; font-weight: bold; color: #ffffff; letter-spacing: -0.5px;">
-                Tác Phẩm Mới Cập Bến Thư Viện
-              </h1>
-              <p style="margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.5;">
-                Đắm mình vào từng trang sách — Mượn tiện lợi & Đọc chu đáo
-              </p>
-            </td>
-          </tr>
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b; max-width: 640px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0;">
+  <!-- Header Banner -->
+  <div style="background: linear-gradient(135deg, #1e293b 0%, #312e81 55%, #0f172a 100%); padding: 24px 24px; text-align: center; color: #ffffff;">
+    <span style="display: inline-block; background: rgba(255,255,255,0.14); color: #fcd34d; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; padding: 4px 12px; border-radius: 30px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.2);">
+      ★ THÔNG BÁO SÁCH MỚI — TRI THỨC SỐ ★
+    </span>
+    <h1 style="margin: 0 0 6px 0; font-size: 21px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px;">
+      Tác Phẩm Mới Cập Bến Thư Viện
+    </h1>
+    <p style="margin: 0; font-size: 12px; color: #cbd5e1; line-height: 1.5;">
+      Đọc thử 20 trang đầu miễn phí • Mượn sách tiện lợi &amp; Giao nhanh toàn quốc
+    </p>
+  </div>
 
-          <!-- Main Body -->
-          <tr>
-            <td style="padding: 30px 32px 20px 32px;">
-              <!-- Greeting -->
-              <p style="font-size: 15px; line-height: 1.6; color: #334155; margin: 0 0 16px 0;">
-                Kính gửi <strong>${recipientName}</strong>,
-              </p>
-              <div style="font-size: 14px; line-height: 1.65; color: #475569; margin: 0 0 24px 0; background: #f8fafc; border-left: 4px solid #2563eb; padding: 14px 18px; border-radius: 0 12px 12px 0;">
-                ${greetingMessage || 'Ban Quản Trị Thư Viện xin trân trọng giới thiệu đến bạn những tác phẩm sách mới đặc sắc vừa được nhập kho tuần này. Các ấn phẩm đã sẵn sàng trên kệ để bạn mượn đọc trực tuyến hoặc nhận tại quầy.'}
-              </div>
+  <!-- Main Body -->
+  <div style="padding: 20px 22px;">
+    <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0 0 12px 0;">
+      Xin chào <strong>${recipientName}</strong>,
+    </p>
+    <div style="font-size: 13px; line-height: 1.65; color: #334155; margin: 0 0 18px 0; background: #f8fafc; border-left: 4px solid #4f46e5; padding: 12px 14px; border-radius: 0 10px 10px 0;">
+      ${greetingMessage || 'Ban Quản Trị & Thủ Thư xin giới thiệu đến bạn những tựa sách mới đặc sắc vừa cập bến kho truyện tuần này. Hãy khám phá và đọc thử ngay trên web!'}
+    </div>
 
-              <!-- Books Listing -->
-              <h2 style="font-family: 'Georgia', serif; font-size: 18px; color: #0f172a; margin: 0 0 16px 0; padding-bottom: 8px; border-bottom: 2px solid #f1f5f9; display: flex; align-items: center;">
-                📖 Danh Mục Sách Nổi Bật Mới Nhất
-              </h2>
+    <h2 style="font-size: 15px; font-weight: 800; color: #0f172a; margin: 0 0 12px 0; padding-bottom: 6px; border-bottom: 2px solid #f1f5f9;">
+      Danh Mục Sách Nổi Bật Mới Nhất
+    </h2>
 
-              ${formattedBooks}
+    ${formattedBooks}
+  </div>
 
-              <!-- Call To Action Button -->
-              <div style="text-align: center; margin: 32px 0 20px 0;">
-                <a href="${appUrl}" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: bold; padding: 14px 36px; border-radius: 14px; box-shadow: 0 6px 20px rgba(37,99,235,0.35);">
-                  🚀 Khám Phá Toàn Bộ Kho Sách Ngay
-                </a>
-                <p style="font-size: 12px; color: #94a3b8; margin: 10px 0 0 0;">
-                  (Hệ thống mở cửa phục vụ & mượn sách trực tuyến 24/7)
-                </p>
-              </div>
-            </td>
-          </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 24px 32px; text-align: center; color: #64748b; font-size: 12px; line-height: 1.6;">
-              <p style="margin: 0 0 6px 0; font-weight: bold; color: #1e293b;">
-                HỆ THỐNG QUẢN LÝ THƯ VIỆN TRI THỨC SỐ
-              </p>
-              <p style="margin: 0 0 10px 0;">
-                Mượn sách giấy online • Look Inside đọc thử 5 trang • Bọc sách plastic chống ẩm • Tra cứu vận đơn
-              </p>
-              <p style="margin: 0; font-size: 11px; color: #94a3b8;">
-                Email này được gửi từ Ban Quản Trị & Thủ Thư Thư Viện. Nếu bạn không muốn nhận thông báo này trong tương lai, vui lòng quản lý tại mục Cài đặt tài khoản.
-              </p>
-            </td>
-          </tr>
-
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
+  <!-- Footer -->
+  <div style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 20px; text-align: center; color: #64748b; font-size: 11px; line-height: 1.5;">
+    <strong style="color: #1e293b;">THƯ VIỆN TRI THỨC SỐ MANGA</strong> — Thông báo được gửi trực tiếp trên hệ thống web bởi Ban Quản Trị &amp; Thủ Thư.
+  </div>
+</div>
   `;
 }
 
 /**
- * Gửi thư giới thiệu sách mới qua Gmail SMTP (kèm lưu email_logs)
+ * Gửi thông báo giới thiệu sách mới trực tiếp trên web (lưu vào bảng thông báo email_logs của độc giả)
  */
 export async function sendBookShowcaseEmail({
   bookIds = [],
-  targetType = 'all_readers', // 'all_readers', 'active_borrowers', 'single_reader', 'custom_emails'
+  targetType = 'all_readers', // 'all_readers', 'active_borrowers', 'single_reader'
   readerId = null,
-  customEmails = [],
   subject = '',
   greetingMessage = '',
-  appUrl = 'http://127.0.0.1:5173',
+  appUrl = '/',
 }) {
   // 1. Lấy danh sách sách được chọn (hoặc lấy 4 sách mới nhất)
   let books = [];
@@ -281,10 +236,10 @@ export async function sendBookShowcaseEmail({
     throw new Error('Không tìm thấy đầu sách nào để giới thiệu!');
   }
 
-  // 2. Xác định danh sách người nhận
+  // 2. Xác định danh sách độc giả nhận thông báo trên web
   let recipients = [];
   if (targetType === 'single_reader' && readerId) {
-    const r = await queryOne('SELECT id, name, email FROM users WHERE id = ?', [Number(readerId)]);
+    const r = await queryOne('SELECT id, name, email FROM users WHERE id = ? AND is_active = 1', [Number(readerId)]);
     if (r) recipients.push(r);
   } else if (targetType === 'active_borrowers') {
     recipients = await query(
@@ -293,49 +248,18 @@ export async function sendBookShowcaseEmail({
        JOIN borrow_tickets bt ON bt.reader_id = u.id 
        WHERE u.role = 'reader' AND u.is_active = 1 AND bt.status IN ('borrowed', 'overdue')`
     );
-  } else if (targetType === 'custom_emails' && Array.isArray(customEmails) && customEmails.length > 0) {
-    recipients = customEmails.map((email) => ({
-      id: null,
-      name: email.split('@')[0],
-      email: email.trim(),
-    }));
   } else {
     // all_readers
     recipients = await query("SELECT id, name, email FROM users WHERE role = 'reader' AND is_active = 1");
   }
 
   if (!recipients || recipients.length === 0) {
-    throw new Error('Không tìm thấy người nhận phù hợp trong hệ thống!');
+    throw new Error('Không tìm thấy độc giả phù hợp để gửi thông báo trên web!');
   }
 
-  const emailSubject = subject.trim() || `[Thư Viện Online] 📚 Khám Phá ${books.length} Tựa Sách Mới Tuyệt Vời Vừa Cập Bến!`;
-  const gmailConfig = await getGmailConfig();
-
-  let transporter = null;
-  let smtpActive = false;
-
-  if (gmailConfig.is_configured) {
-    try {
-      const nodemailer = getNodemailer();
-      if (nodemailer) {
-        transporter = nodemailer.createTransport({
-          service: 'gmail',
-          auth: {
-            user: gmailConfig.gmail_user,
-            pass: gmailConfig.gmail_app_password.replace(/\s+/g, ''),
-          },
-        });
-        smtpActive = true;
-      }
-    } catch (err) {
-      console.warn('Gmail SMTP createTransport warning:', err.message);
-    }
-  }
-
+  const notifSubject = subject.trim() || `[Sách Mới] Khám Phá ${books.length} Tựa Sách Mới Nhất Vừa Cập Bến!`;
   const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
   let sentCount = 0;
-  let errorCount = 0;
-  const sendErrors = [];
 
   for (const recipient of recipients) {
     const htmlBody = buildBookShowcaseEmailHtml({
@@ -345,55 +269,27 @@ export async function sendBookShowcaseEmail({
       appUrl,
     });
 
-    // Gửi email thực qua Gmail nếu có cấu hình
-    if (smtpActive && transporter && recipient.email) {
-      try {
-        await transporter.sendMail({
-          from: `"${gmailConfig.gmail_sender_name}" <${gmailConfig.gmail_user}>`,
-          to: recipient.email,
-          subject: emailSubject,
-          html: htmlBody,
-          text: `${greetingMessage}\n\nDanh sách sách mới:\n` + books.map((b) => `- ${b.title} (${b.author}) - ${b.sale_price}đ`).join('\n'),
-        });
-      } catch (sendErr) {
-        console.error(`Gửi Gmail tới ${recipient.email} thất bại:`, sendErr.message);
-        errorCount++;
-        sendErrors.push(`${recipient.email}: ${sendErr.message}`);
-      }
-    }
-
-    // Luôn lưu vào email_logs để độc giả có thể đọc trong app
-    if (recipient.id) {
-      try {
-        await query(
-          "INSERT INTO email_logs (reader_id, type, subject, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-          [
-            recipient.id,
-            'new_books_showcase',
-            emailSubject,
-            htmlBody,
-            now,
-            now,
-          ]
-        );
-      } catch (logErr) {
-        console.warn('Lỗi ghi email_logs:', logErr.message);
-      }
-    }
-
+    await query(
+      'INSERT INTO email_logs (reader_id, type, subject, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [
+        recipient.id,
+        'new_books_showcase',
+        notifSubject,
+        htmlBody,
+        now,
+        now,
+      ]
+    );
     sentCount++;
   }
 
   return {
     success: true,
     sent_count: sentCount,
-    error_count: errorCount,
-    mode: smtpActive ? 'gmail_smtp' : 'system_log',
-    sender_email: gmailConfig.gmail_user || 'Chưa cấu hình Gmail (chế độ mô phỏng & lưu hòm thư nội bộ)',
+    error_count: 0,
+    mode: 'web_notification',
     books_count: books.length,
-    message: smtpActive
-      ? `Đã gửi thành công qua Gmail tới ${sentCount} người nhận!`
-      : `Đã lưu thông báo giới thiệu sách tới ${sentCount} độc giả (chế độ thông báo nội bộ. Cấu hình Mật khẩu ứng dụng Gmail để chuyển tiếp thư thực tế).`,
+    message: `Đã gửi thông báo giới thiệu ${books.length} đầu sách tới ${sentCount} độc giả trên web!`,
   };
 }
 

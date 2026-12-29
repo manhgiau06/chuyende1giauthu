@@ -98,9 +98,9 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
             subject: `[Sách Mới] Tác phẩm "${res.data.book.title}" vừa cập bến Thư Viện Online!`,
             greeting_message: `Ban Quản Trị Thư Viện trân trọng giới thiệu đến bạn đầu sách mới "${res.data.book.title}" của tác giả ${res.data.book.author || 'nổi tiếng'}.`,
           });
-          extraMsg = ' và đã gửi email giới thiệu tới độc giả qua Gmail!';
+          extraMsg = ' và đã gửi thông báo giới thiệu tới độc giả trên web!';
         } catch (e) {
-          console.warn('Lỗi gửi email sau khi thêm sách:', e);
+          console.warn('Lỗi gửi thông báo sau khi thêm sách:', e);
         }
       }
 
@@ -418,8 +418,8 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
             />
           </div>
 
-          {/* Quick Broadcast via Gmail Checkbox */}
-          <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-2xl flex items-center justify-between gap-3">
+          {/* Quick Broadcast via Web Notification Checkbox */}
+          <div className="p-3 bg-indigo-50/70 border border-indigo-200/80 rounded-2xl flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <input
                 type="checkbox"
@@ -429,11 +429,11 @@ export default function AddBookModal({ isOpen, onClose, categories = [], onBookC
                 className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer"
               />
               <label htmlFor="broadcastAfterAdd" className="text-xs font-bold text-slate-800 cursor-pointer select-none">
-                Gửi email giới thiệu sách này đến độc giả qua Gmail ngay sau khi tạo
+                Gửi thông báo giới thiệu sách này đến độc giả trên web ngay sau khi tạo
               </label>
             </div>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-800 shrink-0">
-              Gmail Auto
+            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-200/80 text-indigo-800 shrink-0">
+              Thông báo Web
             </span>
           </div>
 

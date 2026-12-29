@@ -313,14 +313,14 @@ export default function HomepageHighlights({
                     </span>
                     <button
                       type="button"
-                      aria-label={`Đọc thử 3D ${b.title}`}
+                      aria-label={`Đọc thử ${b.title}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (onOpenFlipbook) onOpenFlipbook(b);
                       }}
                       className="px-2.5 py-1 rounded-lg bg-[#151821] hover:bg-slate-800 border border-[#252A36] text-slate-300 text-[10px] font-semibold flex items-center gap-0.5 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
                     >
-                      Đọc 3D <CaretRight className="w-3 h-3" />
+                      Đọc thử <CaretRight className="w-3 h-3" />
                     </button>
                   </div>
                 </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, TrendUp, BookOpenText, Warning, DownloadSimple, UserPlus, GearSix, CheckCircle, Lightning, Users, Lock, LockOpen, Key, Trash, MagnifyingGlass, X, UserCheck, ShieldWarning, ShieldCheck, EnvelopeSimple, Diamond, ShoppingBag, ArrowsLeftRight } from '@phosphor-icons/react';
+import { Shield, TrendUp, BookOpenText, Warning, DownloadSimple, UserPlus, GearSix, CheckCircle, Lightning, Users, Lock, LockOpen, Key, Trash, MagnifyingGlass, X, UserCheck, ShieldWarning, ShieldCheck, EnvelopeSimple, Bell, Diamond, ShoppingBag, ArrowsLeftRight } from '@phosphor-icons/react';
 import api, { getImageUrl } from '../api';
 import AdminShopPanel from './AdminShopPanel';
 import AvatarFrame from './AvatarFrame';
@@ -210,11 +210,11 @@ export default function AdminView({ user, onOpenBookBroadcastEmail, onSwitchTab 
           <button
             type="button"
             onClick={() => onOpenBookBroadcastEmail?.(null)}
-            className="px-3.5 py-2 bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 hover:opacity-95 text-white rounded-2xl text-xs font-bold transition-all shadow-md shadow-rose-500/20 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 cursor-pointer"
-            title="Gửi email giới thiệu sách mới tới độc giả qua Gmail"
+            className="px-3.5 py-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:opacity-95 text-white rounded-2xl text-xs font-bold transition-all shadow-md shadow-indigo-500/20 hover:scale-[1.02] active:scale-95 flex items-center gap-1.5 cursor-pointer"
+            title="Gửi thông báo giới thiệu sách mới trực tiếp tới độc giả trên web"
           >
-            <EnvelopeSimple className="w-4 h-4" />
-            <span>Giới Thiệu Sách Qua Gmail</span>
+            <Bell weight="fill" className="w-4 h-4" />
+            <span>Thông Báo Sách Mới</span>
           </button>
 
           <div className="flex gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-sm">

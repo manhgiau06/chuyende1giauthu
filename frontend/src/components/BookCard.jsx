@@ -62,7 +62,7 @@ export default function BookCard({
               onOpenFlipbook(book);
             }}
             className="opacity-95 sm:opacity-0 sm:group-hover:opacity-100 sm:translate-y-1 sm:group-hover:translate-y-0 transition-all duration-200 absolute bottom-2 sm:bottom-2.5 inset-x-2.5 sm:inset-x-4 py-1.5 px-2 sm:px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[10px] sm:text-[11px] flex items-center justify-center gap-1 sm:gap-1.5 z-20 cursor-pointer"
-            title="Mở đọc thử cuốn sách giả lật 3D như thật"
+            title="Đọc thử 20 trang đầu"
           >
             <BookOpenText className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">Đọc thử</span>

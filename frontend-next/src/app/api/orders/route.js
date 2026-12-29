@@ -68,11 +68,26 @@ export async function POST(request) {
     }
 
     const { data } = await parseRequestData(request);
-    const recipientName = data.recipient_name || data.customer_name || user.name;
-    const recipientPhone = data.recipient_phone || data.customer_phone || user.phone || '';
-    const shippingAddress = data.shipping_address || user.address || '';
+    const recipientName = String(data.recipient_name || data.customer_name || user.name || '').trim().slice(0, 191);
+    const recipientPhone = String(data.recipient_phone || data.customer_phone || user.phone || '').trim().slice(0, 191);
+    const rawShippingAddress = String(data.shipping_address || user.address || '').trim();
     const items = Array.isArray(data.items) ? data.items : [];
-    const notes = data.notes || data.note || null;
+    const wrapPlastic = Boolean(data.wrap_plastic);
+    const giftBox = Boolean(data.gift_box);
+    const confirmTransfer = Boolean(data.confirm_transfer);
+    const rawTxnCode = String(data.transaction_code || '').trim().slice(0, 64);
+    const rawNotes = String(data.notes || data.note || '').trim();
+
+    // Keep shipping_address within VARCHAR(191) and preserve any overflow cleanly in notes (TEXT)
+    const shippingAddress = rawShippingAddress.slice(0, 191);
+    const combinedNotesParts = [];
+    if (rawShippingAddress.length > 191) {
+      combinedNotesParts.push(`Địa chỉ đầy đủ: ${rawShippingAddress}`);
+    }
+    if (rawNotes) {
+      combinedNotesParts.push(rawNotes);
+    }
+    const notes = combinedNotesParts.length > 0 ? combinedNotesParts.join(' | ') : null;
 
     if (!recipientName || !recipientPhone || !shippingAddress || items.length === 0) {
       return NextResponse.json(
@@ -106,6 +121,7 @@ export async function POST(request) {
       const invMap = Object.fromEntries(inventories.map((inv) => [inv.book_id, inv]));
 
       let subtotalAmount = 0;
+      let totalBookCount = 0;
       for (const item of items) {
         const bookId = Number(item.book_id);
         const book = bookMap[bookId];
@@ -122,10 +138,13 @@ export async function POST(request) {
           );
         }
         subtotalAmount += Number(book.sale_price || 0) * qty;
+        totalBookCount += qty;
       }
 
+      const plasticFee = wrapPlastic ? totalBookCount * 5000 : 0;
+      const giftFee = giftBox ? 15000 : 0;
       const shippingFee = subtotalAmount >= 200000 ? 0 : defaultShipFee;
-      const totalAmount = Math.max(0, subtotalAmount + shippingFee);
+      const totalAmount = Math.max(0, subtotalAmount + plasticFee + giftFee + shippingFee);
       const now = new Date();
       const orderNumber = `ORD-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
@@ -176,16 +195,34 @@ export async function POST(request) {
         [delRes.insertId, now, now]
       );
 
-      return newOrderId;
+      let createdPaymentId = null;
+      if (confirmTransfer) {
+        const txnCode =
+          rawTxnCode || `PAY-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+        const payRes = await tx.query(
+          `INSERT INTO payments (payable_type, payable_id, reader_id, payment_method, transaction_code, amount, status, transfer_confirmed_at, created_at, updated_at)
+           VALUES (?, ?, ?, 'bank_transfer', ?, ?, 'pending', ?, ?, ?)`,
+          ['App\\Models\\Order', newOrderId, user.id, txnCode, totalAmount, now, now, now]
+        );
+        createdPaymentId = payRes.insertId;
+      }
+
+      return { newOrderId, createdPaymentId };
     });
 
-    const rawOrder = await queryOne('SELECT * FROM orders WHERE id = ? LIMIT 1', [orderId]);
+    const rawOrder = await queryOne('SELECT * FROM orders WHERE id = ? LIMIT 1', [orderId.newOrderId]);
     const [hydrated] = await hydrateOrders([rawOrder]);
+    const createdPayment = orderId.createdPaymentId
+      ? await queryOne('SELECT * FROM payments WHERE id = ? LIMIT 1', [orderId.createdPaymentId])
+      : null;
 
     return NextResponse.json(
       {
-        message: 'Đặt mua sách thành công',
+        message: confirmTransfer
+          ? 'Đã tạo đơn hàng và gửi xác nhận chuyển khoản đến Thủ thư!'
+          : 'Đặt mua sách thành công',
         order: hydrated,
+        payment: createdPayment,
       },
       { status: 201 }
     );

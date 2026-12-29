@@ -10,7 +10,7 @@ const DEFAULT_VIDEO_SLIDES = [
     title: 'Đại Tiệc Siêu Phẩm Shonen & Hành Động',
     highlight: 'One Piece • JoJo Part 7 Màu • Solo Leveling',
     subtitle:
-      'Hành trình phiêu lưu bùng nổ từ Đại Hải Trình tới trường đua Steel Ball Run bản màu — hỗ trợ lật xem thử 20 trang đầu sắc nét ngay trên trình đọc 3D.',
+      'Hành trình phiêu lưu bùng nổ từ Đại Hải Trình tới trường đua Steel Ball Run bản màu — hỗ trợ đọc thử 20 trang đầu sắc nét miễn phí ngay trên web.',
     badge: 'Video Trailer • Shonen',
     media_type: 'video',
     media_url: '/banners/trailer-shonen-legends.mp4',
@@ -37,7 +37,7 @@ const DEFAULT_VIDEO_SLIDES = [
   },
   {
     id: 'video-fantasy-collection',
-    title: 'Thế Giới Kỳ Ảo & Trải Nghiệm Lật Trang 3D',
+    title: 'Thế Giới Kỳ Ảo & Đọc Thử Miễn Phí',
     highlight: 'Frieren • Dandadan • Record of Ragnarok',
     subtitle:
       'Đắm mình vào các bộ truyện tranh màu và hành động kỳ ảo ăn khách nhất năm — giao nhanh toàn quốc, Freeship tự động đơn từ 200.000đ.',
@@ -54,7 +54,7 @@ const DEFAULT_VIDEO_SLIDES = [
 
 const SPOTLIGHT_BADGES = [
   'Siêu Phẩm Đề Cử',
-  'Đọc Thử 20 Trang Thật',
+  'Đọc Thử 20 Trang',
   'Bán Chạy Tuần Này',
   'Kinh Điển Không Thể Bỏ Lỡ',
   'Tuyển Tập Nổi Bật',
@@ -215,7 +215,7 @@ export default function HeroBannerCarousel({
         highlight: book.author ? `Tác giả: ${book.author}` : '',
         subtitle:
           book.description ||
-          'Bản in tuyển chọn sắc nét, hỗ trợ đọc thử miễn phí 20 trang đầu ngay trên trình đọc lật trang 3D và giao nhanh toàn quốc.',
+          'Bản in tuyển chọn sắc nét, hỗ trợ đọc thử miễn phí 20 trang đầu và giao nhanh toàn quốc.',
         mediaType: 'image',
         mediaUrl: book.cover_image,
         posterUrl: book.cover_image,

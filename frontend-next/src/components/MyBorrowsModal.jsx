@@ -43,6 +43,7 @@ export default function MyBorrowsModal({
   const [readingHistory, setReadingHistory] = useState([]);
   const [shelfCounts, setShelfCounts] = useState({ all: 0, reading: 0, plan_to_read: 0, completed: 0, favorite_collect: 0 });
   const [shelfFilter, setShelfFilter] = useState('all');
+  const [orderFilter, setOrderFilter] = useState('all'); // 'all' | 'awaiting_approval' | 'unpaid' | 'active' | 'done'
   const [loading, setLoading] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [msg, setMsg] = useState('');
@@ -220,12 +221,33 @@ export default function MyBorrowsModal({
             </button>
             {isReader && (
               <button
+                data-testid="tab-orders"
                 onClick={() => setActiveTab('orders')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
                   activeTab === 'orders' ? 'bg-pink-600 text-white shadow' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 <ShoppingBag className="w-3.5 h-3.5" /> Đơn Mua ({orders.length})
+                {orders.filter(
+                  (o) =>
+                    o.payment_status !== 'paid' &&
+                    o.order_status !== 'cancelled' &&
+                    o.latest_payment?.status === 'pending' &&
+                    Boolean(o.latest_payment?.transfer_confirmed_at)
+                ).length > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">
+                    {
+                      orders.filter(
+                        (o) =>
+                          o.payment_status !== 'paid' &&
+                          o.order_status !== 'cancelled' &&
+                          o.latest_payment?.status === 'pending' &&
+                          Boolean(o.latest_payment?.transfer_confirmed_at)
+                      ).length
+                    }{' '}
+                    chờ duyệt
+                  </span>
+                )}
               </button>
             )}
             <button
@@ -424,7 +446,7 @@ export default function MyBorrowsModal({
 
               {readingHistory.length === 0 ? (
                 <div className="text-center py-8 px-4 text-slate-400 bg-slate-900/40 rounded-2xl border border-white/5 text-xs">
-                  Chưa có lịch sử đọc được đồng bộ. Mở sách lật 3D bất kỳ và lật trang để hệ thống tự động ghi nhớ!
+                  Chưa có lịch sử đọc được đồng bộ. Mở đọc thử truyện bất kỳ và lật trang để hệ thống tự động ghi nhớ!
                 </div>
               ) : (
                 <div className="space-y-2.5">
@@ -594,11 +616,79 @@ export default function MyBorrowsModal({
             <div className="text-center py-12 text-slate-400 bg-slate-900/40 rounded-2xl border border-white/5">
               Bạn chưa có đơn mua sách nào. Thêm Manga vào giỏ hàng để đặt mua bản in sưu tầm nhé!
             </div>
-          ) : (
+          ) : (() => {
+            const classifyOrder = (o) => {
+              const latestPay = o.latest_payment || null;
+              const isPaid = o.payment_status === 'paid';
+              const isAwaitingApproval =
+                !isPaid &&
+                o.order_status !== 'cancelled' &&
+                latestPay?.status === 'pending' &&
+                Boolean(latestPay?.transfer_confirmed_at);
+              const isPaymentRejected =
+                !isPaid && o.order_status !== 'cancelled' && latestPay?.status === 'failed';
+              const isUnpaidNotSent = !isPaid && o.order_status !== 'cancelled' && !isAwaitingApproval;
+              const isActiveShipping =
+                ['processing', 'shipping'].includes(o.order_status) ||
+                (o.order_status === 'pending' && isPaid);
+              const isDoneOrCancelled = ['completed', 'cancelled'].includes(o.order_status);
+              return { latestPay, isPaid, isAwaitingApproval, isPaymentRejected, isUnpaidNotSent, isActiveShipping, isDoneOrCancelled };
+            };
+
+            const counts = {
+              all: orders.length,
+              awaiting_approval: orders.filter((o) => classifyOrder(o).isAwaitingApproval).length,
+              unpaid: orders.filter((o) => classifyOrder(o).isUnpaidNotSent).length,
+              active: orders.filter((o) => classifyOrder(o).isActiveShipping).length,
+              done: orders.filter((o) => classifyOrder(o).isDoneOrCancelled).length,
+            };
+
+            const filteredOrders = orders.filter((o) => {
+              const c = classifyOrder(o);
+              if (orderFilter === 'awaiting_approval') return c.isAwaitingApproval;
+              if (orderFilter === 'unpaid') return c.isUnpaidNotSent;
+              if (orderFilter === 'active') return c.isActiveShipping;
+              if (orderFilter === 'done') return c.isDoneOrCancelled;
+              return true;
+            });
+
+            return (
             <div className="space-y-4">
-              {orders.map((o) => {
+              {/* Filter Bar for Order Payment & Approval Status */}
+              <div data-testid="orders-status-filters" className="flex items-center gap-1.5 flex-wrap">
+                {[
+                  { key: 'all', label: `Tất cả (${counts.all})` },
+                  { key: 'awaiting_approval', label: `Chờ Thủ thư duyệt (${counts.awaiting_approval})` },
+                  { key: 'unpaid', label: `Chưa chuyển khoản (${counts.unpaid})` },
+                  { key: 'active', label: `Đang xử lý / Giao (${counts.active})` },
+                  { key: 'done', label: `Hoàn thành / Hủy (${counts.done})` },
+                ].map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    data-testid={`order-filter-${f.key}`}
+                    onClick={() => setOrderFilter(f.key)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+                      orderFilter === f.key
+                        ? f.key === 'awaiting_approval'
+                          ? 'bg-amber-500 text-slate-950 border-amber-400 shadow'
+                          : 'bg-pink-600 text-white border-pink-400 shadow'
+                        : 'bg-slate-900/60 text-slate-400 border-white/10 hover:text-white'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+
+              {filteredOrders.length === 0 ? (
+                <div className="text-center py-10 text-slate-400 bg-slate-900/40 rounded-2xl border border-white/5 text-xs">
+                  Không có đơn hàng nào trong mục lọc này.
+                </div>
+              ) : (
+              filteredOrders.map((o) => {
                 const statusMeta = ORDER_STATUS_META[o.order_status] || ORDER_STATUS_META.pending;
-                const isPaid = o.payment_status === 'paid';
+                const { latestPay, isPaid, isAwaitingApproval, isPaymentRejected } = classifyOrder(o);
                 const canPay = !isPaid && o.order_status !== 'cancelled';
                 const canCancel = ['pending', 'processing'].includes(o.order_status);
                 const canConfirm =
@@ -609,7 +699,9 @@ export default function MyBorrowsModal({
                 return (
                   <div
                     key={o.id}
-                    className="p-4 bg-slate-900/70 rounded-2xl border border-white/10 hover:border-pink-500/30 transition-all flex flex-col lg:flex-row justify-between gap-4"
+                    className={`p-4 bg-slate-900/70 rounded-2xl border transition-all flex flex-col lg:flex-row justify-between gap-4 ${
+                      isAwaitingApproval ? 'border-amber-500/45' : 'border-white/10 hover:border-pink-500/30'
+                    }`}
                   >
                     <div className="space-y-3 flex-1 min-w-0">
                       {/* Header row */}
@@ -621,18 +713,50 @@ export default function MyBorrowsModal({
                           {statusMeta.label}
                         </span>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                          data-testid={isAwaitingApproval ? 'order-awaiting-approval-badge' : undefined}
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${
                             isPaid
                               ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                              : isAwaitingApproval
+                              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                              : isPaymentRejected
+                              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
                               : 'bg-orange-500/15 text-orange-300 border border-orange-500/30'
                           }`}
                         >
-                          {isPaid ? 'Đã thanh toán' : 'Chưa thanh toán'}
+                          {isAwaitingApproval && <Clock className="w-3 h-3" />}
+                          {isPaid
+                            ? 'Đã thanh toán'
+                            : isAwaitingApproval
+                            ? 'Chờ Thủ thư duyệt thanh toán'
+                            : isPaymentRejected
+                            ? 'Thanh toán bị từ chối — Chuyển lại'
+                            : 'Chưa chuyển khoản'}
                         </span>
                         <span className="text-[11px] text-slate-400 ml-auto">
                           {o.created_at ? new Date(o.created_at).toLocaleString('vi-VN') : ''}
                         </span>
                       </div>
+
+                      {/* Awaiting Approval Info Box + Continue Transfer Guide */}
+                      {isAwaitingApproval && (
+                        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="space-y-0.5">
+                            <div className="font-bold flex items-center gap-1.5 flex-wrap">
+                              <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                              <span>Đang chờ Thủ thư đối soát chuyển khoản</span>
+                              {latestPay?.transaction_code && (
+                                <span className="font-mono px-1.5 py-0.5 rounded bg-slate-900/70 text-amber-300 border border-amber-500/30">
+                                  {latestPay.transaction_code}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-slate-300">
+                              Chưa kịp chuyển tiền trước khi bấm xác nhận? Bấm <strong>Tiếp Tục Chuyển / Xem QR</strong> để quét lại đúng mã VietQR này.
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       {/* Order items */}
                       <div className="space-y-1.5">
@@ -713,10 +837,16 @@ export default function MyBorrowsModal({
 
                       {canPay && (
                         <button
+                          data-testid={isAwaitingApproval ? 'continue-transfer-btn' : 'pay-order-now-btn'}
                           onClick={() => onOpenPayment('order', o.id)}
-                          className="px-3 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer shadow flex-1 lg:flex-none"
+                          className={`px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer shadow flex-1 lg:flex-none ${
+                            isAwaitingApproval
+                              ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950'
+                              : 'bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white'
+                          }`}
                         >
-                          <CreditCard className="w-3.5 h-3.5" /> Thanh Toán Ngay
+                          <CreditCard className="w-3.5 h-3.5" />
+                          {isAwaitingApproval ? 'Tiếp Tục Chuyển / Xem QR' : 'Thanh Toán Ngay'}
                         </button>
                       )}
 
@@ -751,9 +881,11 @@ export default function MyBorrowsModal({
                     </div>
                   </div>
                 );
-              })}
+              })
+              )}
             </div>
-          )
+            );
+          })()
         ) : activeTab === 'reservations' ? (
           /* RESERVATIONS TAB */
           reservations.length === 0 ? (
@@ -840,24 +972,31 @@ export default function MyBorrowsModal({
             </div>
           )
         ) : (
-          /* EMAILS TAB */
+          /* WEB NOTIFICATIONS / INBOX TAB */
           emails.length === 0 ? (
             <div className="text-center py-12 text-slate-400 bg-slate-900/40 rounded-2xl border border-white/5">
-              Chưa có email thông báo nào được gửi. Worker 07:00 AM sẽ tự động quét và gửi mail nhắc trước hạn 2 ngày & quá hạn.
+              Chưa có thông báo nào từ thư viện. Các thông báo sách mới, nhắc hạn trả và trạng thái đơn sẽ hiển thị tại đây.
             </div>
           ) : (
             <div className="space-y-3">
               {emails.map((e) => (
                 <div key={e.id} className="p-4 bg-slate-900/60 rounded-xl border border-white/10 space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-white text-sm flex items-center gap-2">
-                      <EnvelopeSimple className="w-4 h-4 text-indigo-400" /> {e.subject}
+                      <Bell className="w-4 h-4 text-indigo-400 shrink-0" /> {e.subject}
                     </span>
-                    <span className="text-[10px] text-slate-400">{new Date(e.created_at).toLocaleString('vi-VN')}</span>
+                    <span className="text-[10px] text-slate-400 shrink-0">{new Date(e.created_at).toLocaleString('vi-VN')}</span>
                   </div>
-                  <pre className="text-xs text-slate-300 font-sans whitespace-pre-wrap bg-slate-950/60 p-3 rounded-lg border border-white/5">
-                    {e.content}
-                  </pre>
+                  {e.content && e.content.trim().startsWith('<') ? (
+                    <div
+                      className="rounded-xl bg-white p-2.5 overflow-x-auto max-h-[380px] overflow-y-auto border border-white/10"
+                      dangerouslySetInnerHTML={{ __html: e.content }}
+                    />
+                  ) : (
+                    <pre className="text-xs text-slate-300 font-sans whitespace-pre-wrap bg-slate-950/60 p-3 rounded-lg border border-white/5">
+                      {e.content}
+                    </pre>
+                  )}
                 </div>
               ))}
             </div>
